@@ -1,21 +1,21 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Only the Finest</title>
-<meta name="claude:search" content="A live party game for a night out with friends. Crews take turns choosing a secret stop, everyone guesses where they are headed, then rates each place for fun, venue, drink and an overall finest score. Friends far away can guess, suggest activities and vote. Dark wine red with a painter's palette that fills in as the night goes on. Similar to a pub crawl scorecard.">
+<meta name="claude:search" content="A live party game for a night out with friends. Crews take turns choosing a secret stop, everyone guesses where they are headed, then rates each place for fun, venue, drink and an overall finest score. Friends far away can guess, suggest activities and vote. Mock black-tie look: velvet red, champagne gold, a crowned hot dog on a silver platter and six glasses that fill as the night goes on. Similar to a pub crawl scorecard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#3a0a1c"><meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Gloock&family=Figtree:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#3a0a1c;--card:#54142b;--deep:#26050f;--ink:#fff0ee;--soft:#f0b9bf;--sun:#ffe14d;--sky:#8fd8ff;--rule:#7c2a45}
+:root{color-scheme:dark;--bg:#3a0a1c;--card:#54142b;--deep:#26050f;--ink:#fff0ee;--soft:#f0b9bf;--sun:#f4d58a;--sky:#fff6e6;--rule:#7c2a45}
 *{box-sizing:border-box;min-width:0}
 html{height:100%}
-body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:17px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:18px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
 main,header{max-width:620px;margin:auto;padding:0 18px}
-h1,h2,h3,.big{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.08;margin:0;overflow-wrap:anywhere}
-h1{font-size:clamp(34px,10vw,48px)}h2{font-size:30px}h3{font-size:21px}
+h1,h2,h3,.big{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.08;margin:0;overflow-wrap:anywhere}
+h1{font-family:'Pinyon Script',Gloock,cursive;font-size:clamp(46px,14vw,66px);line-height:1;color:var(--sun);text-align:center}h2{font-size:30px}h3{font-size:21px}
 p{margin:8px 0}.soft{color:var(--soft)}.small{font-size:15px}
 section{background:var(--card);border-radius:22px;padding:20px;margin:14px 0}
-section.hot{background:var(--sun);color:#2b0713}section.hot .soft{color:#6b3410}
+section.hot{border:0;box-shadow:inset 0 0 0 5px var(--sun),inset 0 0 0 6.5px #a87a35;background:var(--sun);color:#2b0713}section.hot .soft{color:#6b3410}
 section.dark{background:var(--deep)}
 button,input,select{font:inherit;color:inherit}
 button{min-height:48px;border:0;border-radius:14px;padding:10px 16px;font-weight:800;background:var(--rule);color:var(--ink);cursor:pointer;touch-action:manipulation}
@@ -31,13 +31,15 @@ input,select{width:100%;min-height:50px;margin-top:5px;border:2px solid var(--ru
 input::placeholder{color:#c88f9a}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 auto}.row .fix{flex:none}
 .list{list-style:none;margin:8px 0 0;padding:0}.list li{display:flex;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--rule)}.list li>:first-child{flex:1;overflow-wrap:anywhere}
-.num{font-family:Caprasimo,Georgia,serif;font-size:26px;line-height:1;color:var(--sun)}
+.num{font-family:Gloock,Georgia,serif;font-size:26px;line-height:1;color:var(--sun)}
 .five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:6px}
 .five button{padding:0;font-size:20px}.on,.five button.on{background:var(--sun);color:#2b0713}
 nav{position:fixed;inset:auto 0 0;background:var(--deep);padding:8px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:6px;z-index:5}
 nav[hidden]{display:none}main>h2{margin-top:16px}
 nav button{background:none;flex:1;max-width:150px;font-size:15px;padding:6px 2px}nav button.on{background:var(--rule);color:var(--ink)}
-#palette{display:block;width:100%;height:auto;margin:8px 0 2px}
+#hero,#glasses{display:block;width:100%;height:auto;margin:6px 0 2px}
+.pick{display:block;width:100%;text-align:left;margin-top:10px;min-height:58px;font-size:19px}.ends{display:flex;justify-content:space-between}.mid{text-align:center}
+section>details:only-child>summary{padding:4px 0;min-height:32px}section:has(>details:only-child:not([open])){padding-block:12px}
 #note{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));margin:auto;max-width:580px;background:var(--sky);color:#0b2230;padding:13px 16px;border-radius:14px;font-weight:600;z-index:6}
 #note[hidden]{display:none}
 .tag{display:inline-block;border-radius:99px;padding:3px 11px;font-size:14px;font-weight:800;background:var(--rule)}.tag.y{background:var(--sun);color:#2b0713}
@@ -54,7 +56,7 @@ code{overflow-wrap:anywhere;font-size:15px}
 {
 // ── Settings. Paste your Firebase address here to skip that field when starting a night. ──
 const DEFAULT_DB = '';
-const VERSION = '1.1';
+const VERSION = '2.0';
 
 const G = window.OTF, $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -63,10 +65,12 @@ const mem = { get(k) { try { return JSON.parse(localStorage.getItem('otf:' + k))
 const framed = (() => { try { return self !== top; } catch { return true; } })();
 const FUN = { fun: 'Fun', venue: 'Venue', drink: 'Drink', finest: 'Only the finest' };
 const MODES = { walk: 'Walking', ride: 'Rideshare or cab', drive: 'Sober driver or a friend' };
-const COLORS = ['#ffe14d', '#8fd8ff', '#ff7f6e', '#b79bff', '#ffb0d0', '#ffa63d'];
-const SPARKS = ['One-minute napkin portrait of the person on your left. Table votes the finest', 'Everyone gives a ten-second toast. It has to end with “only the finest”', 'Swap seats so nobody sits next to their partner', 'Tell the story of how you met, told by the other person', 'Order for someone else without telling them what it is', 'Ask the bartender for their finest story', 'Recreate an old photo of the group', 'Pick one song that sums up the group and get it played', 'Two truths and a lie, wedding edition', 'Sculpt something from what is on the table. Art class rules', 'Call the friend who should be here', 'Next round: everyone talks like an art critic'];
+const COLORS = ['#f0b63c', '#e8687a', '#f7dc8b', '#c8743a', '#f4a7b9', '#e6903a'];
+const TITLES = ['Keeper of the Good Napkins', 'Heir to the Corner Booth', 'Ambassador of the Nacho Plate', 'Curator of Free Peanuts', 'Patron of the Happy Hour', 'Sommelier of Whatever’s on Tap', 'Duke or Duchess of Extra Ranch', 'Minister of the Coat Pile', 'Guardian of the Good Parking Spot', 'Connoisseur of Gas Station Wine', 'First in Line at the Buffet', 'Chairperson of the Jukebox'];
+const titleOf = id => TITLES[[...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % TITLES.length];
+const SPARKS = ['Pinkies up for this whole drink. First to forget gives a toast', 'Everyone gives a ten-second toast. It has to end with “only the finest”', 'Introduce the person on your left as if they were royalty', 'Swap seats so nobody sits next to their partner', 'Tell the story of how you met, told by the other person', 'Describe your drink like a very serious wine critic', 'Order for someone else without telling them what it is', 'Ask the bartender for their finest story', 'Recreate an old photo of the group', 'Pick one song that sums up the group and get it played', 'Two truths and a lie, wedding edition', 'Best posh accent orders the next snack', 'Call the friend who should be here', 'Give the cheapest thing on the menu a five-star review out loud'];
 
-let S = {}, room = null, host = null, tab = 'tonight', link = 'off', pid = mem.get('pid'), q = [], es = null, beat = 0, flushing = false, dirty = false, sealed = false, editing = false, found = null, geo = null, seenReload = null, crewCount = 2, noteT, retryT;
+let S = {}, room = null, host = null, tab = 'tonight', link = 'off', pid = mem.get('pid'), q = [], es = null, beat = 0, flushing = false, dirty = false, helping = 0, editing = false, found = null, geo = null, seenReload = null, crewCount = 2, noteT, retryT;
 if (!pid) { pid = 'p' + rid(12); mem.set('pid', pid); }
 
 // ── Database connection ──
@@ -165,7 +169,7 @@ function rideHome() {
 function pickForm(st, save) {
   return `<section>${F('k-pick', 'Where are we going?', 'Name of the place', st.pick)}${F('k-addr', 'Address', 'Street and town, or paste it', st.addr).replace('maxlength="90"', 'maxlength="160"')}
   <div style="margin-top:8px">${B('findaddr', found === 'busy' ? 'Looking…' : 'Find the address')}</div>${Array.isArray(found) ? found.length ? found.map((f, i) => `<button class="hit" data-a="useaddr" data-v="${i}">${esc(f.name)}<br><span class="soft small">${esc(f.addr)}</span></button>`).join('') + '<p class="small soft">Search by <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>' : '<p class="soft">Couldn’t find it. Add the town and try again, or paste the address from your maps app.</p>' : ''}
-  ${F('k-hint', 'One hint for the guessers', 'They have a pool table and bad art', st.hint)}${save}</section>`;
+  ${F('k-hint', 'One hint for the guessers', 'Fine dining, if you squint', st.hint)}${save}</section>`;
 }
 async function search(t) {
   const near = await new Promise(ok => { const w = whereNow(); if (w && coords(w)) return ok(w); if (!navigator.geolocation) return ok(null); setTimeout(() => ok(null), 9000); navigator.geolocation.getCurrentPosition(p => ok({ lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2) }), () => ok(null), { timeout: 8000, maximumAge: 6e5 }); });
@@ -182,20 +186,25 @@ async function search(t) {
   } catch { return []; }
 }
 
-// ── The palette: one paint well per stop ──
-function palette() {
-  const P = [[70, 150], [104, 78], [180, 48], [262, 52], [326, 98], [318, 170]], n = G.max(S), cur = G.now(S);
-  const wells = P.slice(0, n).map(([x, y], i) => {
-    const k = i + 1, st = G.stage(S, k), r = st === 'done' && G.rating(S, k), live = !S.over && k === cur && st !== 'done', fill = st === 'done' || live;
-    return `<g><ellipse cx="${x}" cy="${y + 3}" rx="31" ry="27" fill="#a86a38"/><ellipse cx="${x}" cy="${y}" rx="30" ry="26" fill="#c98a50"/>${fill ? `<path class="${live ? 'live' : ''}" fill="${COLORS[i]}" d="M${x - 25} ${y + 3}c-4-14 8-24 21-23 9-7 27 0 28 13 6 9 0 24-12 25-9 7-34 5-37-15z"/><path d="M${x - 14} ${y - 8}q6-8 15-7" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".7"/>` : ''}<text x="${x}" y="${y + 8}" text-anchor="middle" font-family="Caprasimo,Georgia,serif" font-size="22" fill="#2b0713">${r ? r.score.toFixed(1) : k}</text></g>`;
-  }).join('');
-  return `<svg id="palette" viewBox="0 0 390 236" role="img" aria-label="Painter's palette showing ${n} stops, now on stop ${cur}"><path d="M34 140C28 66 98 8 200 8c104 0 168 48 168 108 0 58-44 96-92 98-32 1-34-26-62-30-30-4-40 32-84 34-52 2-91-32-96-78z" fill="#8f552b" transform="translate(0 8)"/><path d="M34 140C28 66 98 8 200 8c104 0 168 48 168 108 0 58-44 96-92 98-32 1-34-26-62-30-30-4-40 32-84 34-52 2-91-32-96-78z" fill="#e8b17a"/><path d="M52 118C62 60 120 22 200 21" stroke="#ffd9ae" stroke-width="5" stroke-linecap="round" fill="none"/><ellipse cx="146" cy="172" rx="25" ry="18" fill="#3a0a1c"/><path d="M122 168q24-20 48 0" stroke="#8f552b" stroke-width="5" fill="none"/>${wells}<g transform="translate(12 30) rotate(-14 215 130) scale(.82)"><rect x="150" y="122" width="128" height="10" rx="5" fill="#8fd8ff"/><rect x="150" y="122" width="128" height="4" rx="2" fill="#d2f0ff"/><rect x="272" y="119" width="26" height="16" rx="2" fill="#e6e1e4"/><path d="M298 118c22-2 32 4 44 9-12 6-24 11-44 9z" fill="#ffe14d"/></g></svg>`;
+// ── The pictures: a crowned hot dog on silver, and one glass per stop ──
+function hero() {
+  return `<svg id="hero" viewBox="0 0 390 200" role="img" aria-label="A hot dog wearing a crown, served on a silver platter"><ellipse cx="195" cy="172" rx="172" ry="21" fill="#26050f"/><ellipse cx="195" cy="160" rx="166" ry="25" fill="#9b98a3"/><ellipse cx="195" cy="154" rx="166" ry="25" fill="#e4e1e8"/><ellipse cx="195" cy="152" rx="134" ry="17" fill="#bdbac6"/><path d="M42 150q30-15 78-19" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M88 124c-6-32 20-45 107-45s113 13 107 45c-4 24-30 30-107 30s-103-6-107-30z" fill="#c9853f"/><path d="M92 112c4-24 34-32 103-32s99 8 103 32c-20-13-52-17-103-17s-83 4-103 17z" fill="#efb76b"/><rect x="66" y="92" width="258" height="38" rx="19" fill="#b8432f"/><path d="M84 101q110-9 222 0" stroke="#e98068" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M90 119c12-22 22-22 34 0s22 2 34-6 22 26 36 4 22-14 34 2 24 14 34-4 20-12 32 2" stroke="#f6cf45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M90 132c4 20 40 22 105 22s101-2 105-22c-24 9-54 11-105 11s-81-2-105-11z" fill="#dc9a4e"/>
+  <g transform="rotate(-9 195 60)"><path d="M150 84l-10-52 27 22 28-38 28 38 27-22-10 52z" fill="#f4d58a"/><path d="M195 16l28 38 27-22-10 52h-45z" fill="#d9ab4e"/><rect x="149" y="78" width="92" height="13" rx="4" fill="#f9e6b4"/><circle cx="140" cy="31" r="6" fill="#fff0ee"/><circle cx="195" cy="15" r="7" fill="#e8687a"/><circle cx="250" cy="31" r="6" fill="#fff0ee"/><circle cx="172" cy="84" r="4" fill="#b8432f"/><circle cx="195" cy="84" r="4" fill="#54142b"/><circle cx="218" cy="84" r="4" fill="#b8432f"/></g></svg>`;
 }
+function glasses() {
+  const n = G.max(S), cur = G.now(S), w = 390 / n;
+  return `<svg id="glasses" viewBox="0 0 390 88" role="img" aria-label="${S.over ? 'The night is done' : `Stop ${cur} of ${n}`}">${Array.from({ length: n }, (_, i) => {
+    const k = i + 1, st = G.stage(S, k), x = w * i + w / 2, rt = st === 'done' && G.rating(S, k), live = !S.over && k === cur && st !== 'done';
+    return `<g transform="translate(${x} 0)"><path d="M-23 10c0 20 9 29 23 29s23-9 23-29z" fill="${st === 'done' ? COLORS[i] : '#6d213a'}"/>${live ? `<path class="live" d="M-21 20c3 13 10 19 21 19s18-6 21-19z" fill="${COLORS[i]}"/>` : ''}<path d="M-23 10c0 20 9 29 23 29s23-9 23-29zM0 39v17M-12 57h24" stroke="${live ? '#f4d58a' : '#d9a9ae'}" stroke-width="${live ? 3 : 2}" stroke-linecap="round" fill="none"/><text y="79" text-anchor="middle" font-family="Gloock,Georgia,serif" font-size="${rt || live ? 21 : 17}" fill="${rt || live ? '#f4d58a' : '#f0b9bf'}">${rt ? rt.score.toFixed(1) : k}</text></g>`;
+  }).join('')}</svg>`;
+}
+const HOW = `<section><details id="d-how"><summary>How does this work?</summary><p>One crew secretly picks the next place. Everyone else guesses where.</p><p>You go, have a drink of any kind, then rate the place.</p><p>The best places make the list. The rest are beneath us.</p></details></section>`;
 
 // ── Screens ──
 function start() {
   const db = mem.get('db') || '', on = DEFAULT_DB || framed;
-  return `${palette()}<section><h2>Start the night</h2><p class="soft">You set it up once. Everyone else just opens your link.</p>
+  return `${hero()}<section><h2>Start the night</h2><p class="soft">You set it up once. Everyone else just opens your link.</p>
   ${F('n-me', 'Your name', 'Capn')}
   ${Array.from({ length: crewCount }, (_, i) => F('n-c' + i, i ? `Crew ${i + 1}` : 'Crew 1, picks the first stop', i ? 'The home team' : 'The out-of-towners')).join('')}
   ${crewCount < 6 ? B('addcrew', 'Add another crew', 'plain') : ''}
@@ -206,9 +215,9 @@ function start() {
   ${framed ? '<p class="small soft">This is the practice copy. It stays on this phone and doesn’t sync.</p>' : ''}</section>`;
 }
 function join() {
-  return `${palette()}<section><h2>${S.crews ? 'You’re invited' : loaded ? 'Nothing here yet' : 'Finding the party…'}</h2>
-  ${link === 'denied' ? '<p>The database is refusing this page. Whoever set it up needs to publish the rules.</p>' : !S.crews ? `<p class="soft">${loaded ? 'This link has no night behind it. Ask for a fresh one.' : 'One second.'}</p>` : `<p class="soft">Say who you are. No account, no app.</p>${F('j-me', 'Your name', 'First name is plenty')}
-  <label for="j-crew">Who are you with?</label><select id="j-crew">${G.crews(S).map(c => c.id === 'away' ? '' : `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}<option value="away">Far away, playing along</option></select>${B('join', 'I’m in', 'go')}`}</section>`;
+  return `${hero()}<section><h2 class="mid">${S.crews ? 'Your presence is requested' : loaded ? 'Nothing here yet' : 'Finding the party…'}</h2>
+  ${link === 'denied' ? '<p>The database is refusing this page. Whoever set it up needs to publish the rules.</p>' : !S.crews ? `<p class="soft">${loaded ? 'This link has no night behind it. Ask for a fresh one.' : 'One moment.'}</p>` : `<p class="soft mid">Black tie optional. Pants preferred.</p>${F('j-me', '1. Type your first name', 'First name')}
+  <p style="font-weight:600;margin-top:18px">2. Tap who you’re with</p>${G.crews(S).filter(c => c.id !== 'away').map(c => B('join', esc(c.name), 'pick on', c.id)).join('')}${B('join', 'I’m far away, playing along', 'pick', 'away')}<p class="small soft">That’s it. No account, no app.</p>`}</section>${S.crews ? HOW : ''}`;
 }
 
 function reveal(n) {
@@ -220,57 +229,59 @@ function reveal(n) {
 
 function tonight() {
   if (S.over) return finale();
-  const n = G.now(S), st = G.stop(S, n), stage = G.stage(S, n), pk = G.picker(S, n), mine = me().crew === (pk || {}).id, who = esc(names(n)), first = n === 1, peeked = !!(st.peek || {})[pid];
+  const n = G.now(S), st = G.stop(S, n), stage = G.stage(S, n), pk = G.picker(S, n), mine = me().crew === (pk || {}).id, who = esc(names(n)), first = n === 1, peeked = !!(st.peek || {})[pid], run = mine || helping === n;
   const gs = G.guesses(S, n), myG = ((S.guesses || {})['s' + n] || {})[pid]; let h = '';
-  if (stage === 'plan') h = mine || sealed ? `<section class="hot"><h2>Stop ${n} is yours</h2><p class="soft">Seal it. Nobody sees the name until you arrive.</p></section>${pickForm({}, B('seal', 'Seal the pick', 'go'))}`
-    : `<section class="hot"><h2>${who} ${/s$/i.test(names(n)) ? 'are' : 'is'} choosing stop ${n}</h2><p class="soft">Phones down until the hint lands.</p></section>${away() ? '' : B('forthem', 'Enter it for them', 'plain')}`;
-  if (stage === 'guess') h = `<section class="hot"><p class="soft">Stop ${n}, picked by ${who}</p><h2>${st.hint ? `“${esc(st.hint)}”` : 'No hint. Bold.'}</h2></section>
-    ${mine && editing ? pickForm(st, B('savepick', 'Save changes', 'go')) : ''}<section>${mine ? `<h3>${gs.length} ${gs.length === 1 ? 'guess' : 'guesses'} in</h3>${rideTo(st)}${editing ? '' : B('editpick', st.addr ? 'Change the pick' : 'Add the address', st.addr ? 'plain' : '')}<p class="soft">Stump everyone for +${G.PTS.stumped}. Keep a straight face.</p>` : peeked ? `<h3>You’ve seen it. Say nothing.</h3>${rideTo(st)}<p class="soft">${myG ? `Your guess stays: ${esc(myG)}.` : 'No guess for you this round.'}</p>` : `<h3>Where are we headed?</h3>${F('g-t', 'Your guess, locked when we leave', 'Name of the place', myG || '')}${B('guess', myG ? 'Change my guess' : 'Lock it in', 'go')}<p class="soft">${myG ? `You said ${esc(myG)}. ` : ''}Right guess: +${G.PTS.guess} for your crew.</p>${away() ? '' : B('peek', 'I need the address. Ends my guessing', 'plain')}`}</section>
-    ${away() ? '' : first ? `<section><h3>Everyone at stop 1?</h3>${B('arrive', 'We’re all here, reveal it', 'go')}</section>` : `<section><h3>Leaving? How are we getting there?</h3><p class="soft">Close picks earn +${G.PTS.hop}: under ${S.hopMin || 15} minutes on foot or by rideshare. For a drive, the map’s estimate decides, so there’s nothing to race.</p><div class="row">${B('leave', 'Walking', '', 'walk')}${B('leave', 'Rideshare or cab', '', 'ride')}</div><div class="row" style="margin-top:8px">${B('leave', 'Sober driver or a friend, map says close', '', 'near')}${B('leave', 'Sober driver or a friend, further out', '', 'far')}</div></section>`}`;
-  if (stage === 'travel') h = `<section class="hot"><h2>On the move</h2><p class="soft">${esc(MODES[st.mode] || '')}. Guesses are locked. Coats, tabs, everybody accounted for.</p></section>${away() ? '<section><p>They’re between stops. Good time to add an idea for when they land.</p></section>' : `<section>${mine || peeked ? rideTo(st) : B('peek', 'Show me the address')}</section>${B('arrive', 'We’ve arrived, reveal it', 'go')}`}`;
-  if (stage === 'here') h = `<section class="hot"><p class="soft">Stop ${n}, picked by ${who}</p><h2>${esc(st.pick)}</h2><p class="soft">Order something. Anything counts, zero-proof too. Then phones down.</p></section>${reveal(n)}${away() ? '' : `<section><h3>Still on your way?</h3>${rideTo(st)}</section><section><h3>Finishing up?</h3>${B('stage', 'Open the vote', 'go', 'vote')}</section>`}`;
+  // One crew runs each stop. Everyone else sees who they are waiting on.
+  const lead = (html, wait) => away() ? '' : run ? html : `<p class="soft mid">${wait}<br>${B('helper', 'Do it for them', 'plain')}</p>`;
+  if (stage === 'plan') h = run ? `<section class="hot"><h2>${mine ? `Stop ${n} is yours` : `Picking stop ${n} for ${who}`}</h2><p class="soft">Pick a place and keep it secret. Nobody sees it until you arrive.</p></section>${pickForm({}, B('seal', 'Lock in our secret place', 'go'))}`
+    : `<section class="hot"><h2>${who} ${/s$/i.test(names(n)) ? 'are' : 'is'} choosing stop ${n}</h2><p class="soft">Nothing for you to do. Look distinguished.</p></section>${lead('', 'Are they struggling?')}`;
+  if (stage === 'guess') h = `<section class="hot"><p class="soft">A hint from ${who}</p><h2>${st.hint ? `“${esc(st.hint)}”` : 'No hint. How mysterious.'}</h2></section>
+    ${mine && editing ? pickForm(st, B('savepick', 'Save changes', 'go')) : ''}<section>${mine ? `<h3>Your secret place</h3>${rideTo(st)}${editing ? '' : B('editpick', st.addr ? 'Change it' : 'Add the address', st.addr ? 'plain' : '')}<p class="soft">${gs.length} ${gs.length === 1 ? 'guess' : 'guesses'} in. If nobody gets it, you win ${G.PTS.stumped} points. Reveal nothing.</p>` : peeked ? `<h3>You’ve seen it. Say nothing.</h3>${rideTo(st)}<p class="soft">${myG ? `Your guess stays: ${esc(myG)}.` : 'No guess for you this round.'}</p>` : `<h3>Where are we headed?</h3>${F('g-t', 'Your best guess', 'Name of the place', myG || '')}${B('guess', myG ? 'Change my guess' : 'Send my guess', 'go')}<p class="soft">${myG ? `You said ${esc(myG)}. ` : ''}Get it right and your crew wins ${G.PTS.guess} points.</p>${away() ? '' : B('peek', 'I need the address. Ends my guessing', 'plain')}`}</section>
+    ${lead(first ? `<section><h3>Everyone here?</h3>${B('arrive', 'We’re all here, reveal it', 'go')}</section>` : `<section><h3>Time to go? How are you getting there?</h3>${B('leave', 'Walking', 'pick on', 'walk')}${B('leave', 'Uber, Lyft or cab', 'pick on', 'ride')}${B('leave', 'Someone sober is driving, short trip', 'pick on', 'near')}${B('leave', 'Someone sober is driving, longer trip', 'pick on', 'far')}<p class="soft small">Picking somewhere within ${S.hopMin || 15} minutes wins ${G.PTS.hop} points. For a drive, go by the map’s estimate. No rushing.</p></section>`, first ? `${who} will reveal it once everyone’s there.` : `${who} will tap when it’s time to go.`)}`;
+  if (stage === 'travel') h = `<section class="hot"><h2>Your carriage awaits</h2><p class="soft">${esc(MODES[st.mode] || '')}. Guessing is closed. Get your coats and pay the tab.</p></section>${away() ? '<section><p>They’re between stops. Good time to send an idea for when they land.</p></section>' : `<section>${mine || peeked ? rideTo(st) : B('peek', 'Show me the address')}</section>`}${lead(B('arrive', 'We’ve arrived, reveal it', 'go'), `${who} will reveal it when you arrive.`)}`;
+  if (stage === 'here') h = `<section class="hot"><p class="soft">Welcome to stop ${n}</p><h2>${esc(st.pick)}</h2><p class="soft">Order something. Anything counts, zero-proof too. Then phones away and pinkies up.</p></section>${lead(`<section><h3>Finishing up?</h3>${B('stage', 'Time to rate it', 'go', 'vote')}</section>`, `${who} will start the ratings when you’re finishing up.`)}${reveal(n)}${away() ? '' : `<section><details id="d-late"><summary>Still on your way? Get the address</summary>${rideTo(st)}</details></section>`}`;
   if (stage === 'vote') {
-    const r = ((S.ratings || {})['s' + n] || {})[pid] || {}, all = out(), inn = all.filter(([p]) => G.CATS.every(c => (((S.ratings || {})['s' + n] || {})[p] || {})[c])).length, full = G.CATS.every(c => r[c]);
-    h = `<section class="hot"><p class="soft">${inn} of ${all.length} votes in</p><h2>${esc(st.pick)}: was it the finest?</h2></section>` + (away() ? '<section><p>Only people in the room rate the room. Result coming up.</p></section>'
-      : `<section>${G.CATS.map(c => `<h3 style="margin-top:14px">${FUN[c]}${c === 'finest' ? ' <span class="small soft">counts double</span>' : ''}</h3><div class="five" role="group" aria-label="${FUN[c]}">${[1, 2, 3, 4, 5].map(v => `<button data-a="rate" data-v="${c}:${v}" class="${r[c] === v ? 'on' : ''}" aria-pressed="${r[c] === v}">${v}</button>`).join('')}</div>`).join('')}<p class="soft small">1 is rough, 5 is the finest. Saves as you tap.</p></section>
-      ${full ? `<section class="dark"><h2>Phones down</h2><p class="soft">Your vote is in.${inn < all.length ? ` Waiting on ${all.length - inn}.` : ''}</p></section>` : ''}${B('close', inn < all.length ? `Close the vote with ${inn} in` : 'Close the vote', 'go', n)}`);
+    const r = ((S.ratings || {})['s' + n] || {})[pid] || {}, all = out(), inn = all.filter(([p]) => G.CATS.every(c => (((S.ratings || {})['s' + n] || {})[p] || {})[c])).length, full = G.CATS.every(c => r[c]), left = G.CATS.filter(c => !r[c]).length;
+    h = `<section class="hot"><h2>${esc(st.pick)}: was it the finest?</h2><p class="soft">${inn} of ${all.length} votes in</p></section>` + (away() ? '<section><p>Only people in the room rate the room. Result coming up.</p></section>'
+      : `<section><p class="soft">Tap one number in each row.</p>${G.CATS.map(c => `<h3 style="margin-top:14px">${FUN[c]}</h3><div class="five" role="group" aria-label="${FUN[c]}">${[1, 2, 3, 4, 5].map(v => `<button data-a="rate" data-v="${c}:${v}" class="${r[c] === v ? 'on' : ''}" aria-pressed="${r[c] === v}">${v}</button>`).join('')}</div>`).join('')}<div class="ends small soft"><span>1 is ghastly</span><span>5 is the finest</span></div></section>
+      ${full ? `<section class="dark"><h2>Thank you. Phones away.</h2><p class="soft">Your vote is saved.${inn < all.length ? ` Waiting on ${all.length - inn}.` : ''}</p></section>` : left < 4 ? `<p class="mid soft">${left} more to tap</p>` : ''}${lead(B('close', inn < all.length ? `Finish with ${inn} of ${all.length} votes` : 'Everyone’s voted. See the score', 'go', n), `${who} will show the score when everyone’s voted.`)}`);
   }
   const last = n > 1 && ['plan', 'guess'].includes(stage) && G.rating(S, n - 1);
   const on = G.ideas(S).filter(i => i.state === 'on');
-  return palette() + (last ? `<p><b>${esc(G.stop(S, n - 1).pick)}</b> scored <b class="num">${last.score.toFixed(1)}</b></p>` : '') + h
+  return glasses() + (last ? `<p class="mid"><b>${esc(G.stop(S, n - 1).pick)}</b> scored <b class="num">${last.score.toFixed(1)}</b></p>` : '') + h
     + (on.length ? `<section><h3>Happening now</h3><ul class="list">${on.map(i => `<li><span>${esc(i.text)} <span class="soft small">from ${esc(i.by)}</span></span>${away() ? '' : B('idea', 'Done', '', i.id + ':done')}</li>`).join('')}</ul></section>` : '') + (away() ? '' : rideHome()) + toasts();
 }
 function toasts() {
   const t = Object.values(S.toasts || {}).sort((a, b) => b.at - a.at).slice(0, 5);
-  return `<section><h3>Raise a glass</h3>${F('t-t', 'Send a toast to everyone', 'To the ones who drove four hours')}${B('toast', 'Send it')}<ul class="list">${t.map(x => `<li><span>${esc(x.text)} <span class="soft small">${esc(x.by)}</span></span></li>`).join('')}</ul></section>`;
+  return `<section>${t.length ? `<h3>Toasts</h3><ul class="list" style="margin-bottom:8px">${t.map(x => `<li><span>“${esc(x.text)}” <span class="soft small">${esc(x.by)}</span></span></li>`).join('')}</ul>` : ''}<details id="d-toast"><summary>Raise a toast</summary>${F('t-t', 'Everyone sees this', 'To the ones who drove four hours')}<div style="margin-top:10px">${B('toast', 'Send it')}</div></details></section>`;
 }
 function ideasTab() {
-  const all = G.ideas(S), li = i => `<li><span>${esc(i.text)}<br><span class="soft small">${esc(i.by)}, ${i.state === 'open' ? `${i.up} yes, ${i.down} no, needs ${i.need} more yes than no` : i.state === 'on' ? 'voted in' : 'done, +' + G.PTS.idea}</span></span>${i.state === 'open' ? `<button class="fix ${((i.votes || {})[pid]) > 0 ? 'on' : ''}" data-a="vote" data-v="${esc(i.id)}:1">Yes</button><button class="fix ${((i.votes || {})[pid]) < 0 ? 'on' : ''}" data-a="vote" data-v="${esc(i.id)}:-1">No</button>` : i.state === 'on' && !away() ? B('idea', 'Done', 'fix', i.id + ':done') + B('idea', 'Drop', 'fix', i.id + ':off') : ''}</li>`;
+  const all = G.ideas(S), li = i => `<li><span>${esc(i.text)}<br><span class="soft small">${esc(i.by)}, ${i.state === 'open' ? `${i.up} yes, ${i.down} no` : i.state === 'on' ? 'voted in' : 'done, +' + G.PTS.idea}</span></span>${i.state === 'open' ? `<button class="fix ${((i.votes || {})[pid]) > 0 ? 'on' : ''}" data-a="vote" data-v="${esc(i.id)}:1">Yes</button><button class="fix ${((i.votes || {})[pid]) < 0 ? 'on' : ''}" data-a="vote" data-v="${esc(i.id)}:-1">No</button>` : i.state === 'on' && !away() ? B('idea', 'Done', 'fix', i.id + ':done') + B('idea', 'Drop', 'fix', i.id + ':off') : ''}</li>`;
   const grp = (s, t) => { const x = all.filter(i => i.state === s); return x.length ? `<section><h3>${t}</h3><ul class="list">${x.map(li).join('')}</ul></section>` : ''; };
-  return `<h2>Steer the night</h2><p class="soft">Anyone can throw one in, from the next stool or another state. Voted-in ideas happen. A done one earns +${G.PTS.idea}.</p><section>${F('i-t', 'Your idea', 'Everyone draws the bartender on a napkin')}<div class="row" style="margin-top:10px">${B('addidea', 'Put it to a vote', 'on')}${B('spark', 'Give me one')}</div></section>${grp('on', 'Happening now')}${grp('open', 'Up for a vote')}${grp('done', 'Done')}${all.length ? '' : '<p class="soft">Nothing yet. First idea gets the attention.</p>'}`;
+  return `<h2>Got an idea?</h2><p class="soft">Suggest something for the group to do. If enough people say yes, it’s happening.</p><section>${F('i-t', 'Your idea', 'Everyone orders in a posh accent')}<div class="row" style="margin-top:10px">${B('addidea', 'Ask everyone', 'on')}${B('spark', 'Think of one for me')}</div></section>${grp('on', 'Happening now')}${grp('open', 'Up for a vote')}${grp('done', 'Done')}${all.length ? '' : '<p class="soft">Nothing yet. First idea gets the attention.</p>'}`;
 }
 function finestList() {
   const r = G.ranking(S);
-  return r.length ? r.map(x => `<section class="${x.verdict === 'finest' ? 'hot' : ''}"><div class="row"><h3 style="flex:1">${esc(x.name)}</h3><span class="num fix" style="color:inherit">${x.score.toFixed(1)}</span></div><p class="small">Fun ${x.fun.toFixed(1)}, venue ${x.venue.toFixed(1)}, drink ${x.drink.toFixed(1)}, finest ${x.finest.toFixed(1)}</p><p class="small">${x.verdict === 'finest' ? '<b>Only the finest</b>' : x.verdict === 'out' ? '<b>Below the line, off the list</b>' : 'Waiting on the line'}, picked by ${esc((x.crew || {}).name)}</p>${G.stop(S, x.n).addr ? `<p class="small"><a href="${esc(maps(G.stop(S, x.n)))}" target="_blank" rel="noopener">${esc(G.stop(S, x.n).addr)}</a></p>` : ''}</section>`).join('') : '<p class="soft">Rated stops land here, best first.</p>';
+  return r.length ? r.map(x => `<section class="${x.verdict === 'finest' ? 'hot' : ''}"><div class="row"><h3 style="flex:1">${esc(x.name)}</h3><span class="num fix" style="color:inherit">${x.score.toFixed(1)}</span></div><p class="small">Fun ${x.fun.toFixed(1)}, venue ${x.venue.toFixed(1)}, drink ${x.drink.toFixed(1)}, finest ${x.finest.toFixed(1)}</p><p class="small">${x.verdict === 'finest' ? '<b>Only the finest</b>' : x.verdict === 'out' ? '<b>Beneath us. Off the list</b>' : 'Waiting on the line'}, picked by ${esc((x.crew || {}).name)}</p>${G.stop(S, x.n).addr ? `<p class="small"><a href="${esc(maps(G.stop(S, x.n)))}" target="_blank" rel="noopener">${esc(G.stop(S, x.n).addr)}</a></p>` : ''}</section>`).join('') : '<p class="soft">Rated stops land here, best first.</p>';
 }
 function lineCard() {
   const l = G.line(S), m = (S.lines || {})[pid];
-  return `<section class="dark"><h3>Draw the line</h3><p>${l ? `Right now a place needs <b class="num">${l.at.toFixed(1)}</b> to stay on the list. That’s the middle of ${l.votes} ${l.votes === 1 ? 'vote' : 'votes'}.` : 'What score does a place need to earn a return visit? Everyone picks, the middle answer wins.'}</p>${away() ? '' : `<div class="five">${[5, 6, 7, 8, 9].map(v => `<button data-a="line" data-v="${v}" class="${m === v ? 'on' : ''}" aria-pressed="${m === v}">${v}</button>`).join('')}</div>`}</section>`;
+  return `<section class="dark"><h3>How fine is fine enough?</h3><p>${l ? `Right now a place needs <b class="num">${l.at.toFixed(1)}</b> to stay on the list. That’s the middle of ${l.votes} ${l.votes === 1 ? 'vote' : 'votes'}.` : 'What score does a place need to earn a return visit? Everyone picks, the middle answer wins.'}</p>${away() ? '' : `<div class="five">${[5, 6, 7, 8, 9].map(v => `<button data-a="line" data-v="${v}" class="${m === v ? 'on' : ''}" aria-pressed="${m === v}">${v}</button>`).join('')}</div>`}</section>`;
 }
-const finestTab = () => `<h2>The finest list</h2><p class="soft">Scores are out of 10. The finest vote counts double.</p>${lineCard()}${finestList()}${G.ranking(S).length ? B('copyres', 'Copy the results') : ''}`;
+const finestTab = () => `<h2>The finest list</h2><p class="soft">Scores are out of 10. “Only the finest” counts double.</p>${finestList()}${lineCard()}${G.ranking(S).length ? B('copyres', 'Copy the results') : ''}`;
 function board() {
   const p = G.points(S);
   return G.crews(S).map(c => ({ ...c, pts: p.totals[c.id] })).sort((a, b) => b.pts - a.pts);
 }
 function finale() {
   const b = board(), top = b.filter(c => c.pts === b[0].pts).map(c => c.name).join(' and '), r = G.ranking(S)[0];
-  return `${palette()}<section class="hot"><h2>${r ? `${esc(r.name)} takes the night` : 'That’s the night'}</h2><p class="soft">${r ? `${r.score.toFixed(1)} out of 10. ` : ''}Top of the points: ${esc(top)}.</p></section>${lineCard()}${finestList()}${B('copyres', 'Copy the results', 'go')}<p class="soft">Get everyone home safe: walk, ride or sober driver.</p>${away() ? '' : rideHome()}${toasts()}`;
+  return `${hero()}${glasses()}<section class="hot"><h2>${r ? `${esc(r.name)} takes the night` : 'That’s the night'}</h2><p class="soft">${r ? `${r.score.toFixed(1)} out of 10. ` : ''}Top of the points: ${esc(top)}.</p></section>${lineCard()}${finestList()}${B('copyres', 'Copy the results', 'go')}<p class="soft">Get everyone home safe: walk, ride or sober driver.</p>${away() ? '' : rideHome()}${toasts()}`;
 }
 function crewsTab() {
-  const p = G.points(S), who = c => Object.values(S.players || {}).filter(x => x.crew === c).map(x => x.name).join(', '), n = G.now(S);
-  return `<h2>Crews</h2><section><ul class="list">${board().map(c => `<li><span><b>${esc(c.name)}</b><br><span class="soft small">${esc(who(c.id) || 'Nobody yet')}</span></span><span class="num">${c.pts}</span></li>`).join('')}</ul>${p.log.length ? `<details><summary>Where the points came from</summary><ul class="list">${p.log.map(l => `<li><span>${esc(crewName(l.crew))}<br><span class="soft small">${esc(l.why)}</span></span><b>${l.pts > 0 ? '+' : ''}${l.pts}</b></li>`).join('')}</ul></details>` : ''}</section>
+  const p = G.points(S), who = c => Object.entries(S.players || {}).filter(([, x]) => x.crew === c).map(([id, x]) => `${x.name}, ${titleOf(id)}`), n = G.now(S);
+  return `<h2>Crews</h2><section><ul class="list">${board().map(c => `<li><span><b>${esc(c.name)}</b><br><span class="soft small">${who(c.id).map(esc).join('<br>') || 'Nobody yet'}</span></span><span class="num">${c.pts}</span></li>`).join('')}</ul>${p.log.length ? `<details><summary>Where the points came from</summary><ul class="list">${p.log.map(l => `<li><span>${esc(crewName(l.crew))}<br><span class="soft small">${esc(l.why)}</span></span><b>${l.pts > 0 ? '+' : ''}${l.pts}</b></li>`).join('')}</ul></details>` : ''}</section>
   ${host ? `<section><h3>Bring people in</h3>${qr(shareLink())}<p class="soft">Scan it, or send the link. Works from anywhere.</p>${B('copylink', 'Copy the link', 'go')}<p class="small"><code>${esc(shareLink())}</code></p></section>` : '<section><h3>Practice night</h3><p class="soft">This copy lives on this phone only.</p>' + B('quit', 'Clear it and start over') + '</section>'}
-  ${away() ? '' : `<section><details id="d-run"><summary>Run the night</summary>
+  ${away() ? '' : `<section><details id="d-run"><summary>Host tools: fix or change things</summary>
   <p class="soft">Changes hit every phone right away.</p>
   <div class="row">${B('back', 'Undo one step')}${S.over ? B('reopen', 'Reopen the night') : B('end', 'End the night here')}</div>
   <label for="h-crew">Who picks stop ${n}?</label><select id="h-crew" data-c="crew">${G.crews(S).filter(c => c.id !== 'away').map(c => `<option value="${esc(c.id)}"${(G.picker(S, n) || {}).id === c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
@@ -281,7 +292,7 @@ function crewsTab() {
   <label for="h-ac">Give or take points</label><select id="h-ac">${G.crews(S).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>${F('h-why', 'What for?', 'Best toast of the night')}<div class="row" style="margin-top:8px">${B('adj', '+1', '', 1)}${B('adj', '+3', '', 3)}${B('adj', '−1', '', -1)}</div>
   ${F('h-new', 'Add a crew', 'Late arrivals')}${B('newcrew', 'Add them')}
   ${host ? B('reload', 'Load the newest version on every phone', 'plain') : ''}</details></section>`}
-  <section><details id="d-me"><summary>You’re ${esc(me().name)}</summary>${F('m-n', 'Name', '', me().name)}<label for="m-c">Crew</label><select id="m-c">${G.crews(S).map(c => `<option value="${esc(c.id)}"${c.id === me().crew ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select>${B('saveme', 'Save')}</details><p class="small soft">Anyone with the link can see and change this night. Version ${VERSION}.</p></section>`;
+  <section><details id="d-me"><summary>You’re ${esc(me().name)}, ${titleOf(pid)}</summary>${F('m-n', 'Name', '', me().name)}<label for="m-c">Crew</label><select id="m-c">${G.crews(S).map(c => `<option value="${esc(c.id)}"${c.id === me().crew ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select><div style="margin-top:10px">${B('saveme', 'Save')}</div></details><p class="small soft">Anyone with the link can see and change this night. Version ${VERSION}.</p></section>`;
 }
 function qr(t) { const m = window.makeQR(t); if (!m) return ''; const n = m.length + 8; let d = ''; m.forEach((r, y) => r.forEach((v, x) => { if (v) d += `M${x + 4} ${y + 4}h1v1h-1z`; })); return `<svg class="qr" viewBox="0 0 ${n} ${n}" role="img" aria-label="QR code for tonight's link" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n}v${n}H0z"/><path fill="#000" d="${d}"/></svg>`; }
 
@@ -295,10 +306,10 @@ function render(force) {
   if (key === lastKey) document.querySelectorAll('#app input,#app select:not([data-c])').forEach(e => { keep[e.id] = e.value; });
   if (key !== lastKey && !lastKey.startsWith([room, !!ready, tab, S.now].join() + ',' + G.stage(S, G.now(S)))) scrollTo(0, 0);
   lastKey = key;
-  $('head').innerHTML = `<div class="row" style="padding:14px 0 0"><h1 style="flex:1 1 100%">${esc(S.title || 'Only the Finest')}</h1>${ready ? `<span class="small soft"><span id="link">${linkText()}</span></span>` : ''}</div>`;
+  $('head').innerHTML = `<div class="row" style="padding:14px 0 0"><h1 style="flex:1 1 100%">${esc(S.title || 'Only the Finest')}</h1>${ready ? `<span class="small soft mid" id="link">${linkText()}</span>` : ''}</div>`;
   $('app').innerHTML = !room ? start() : !ready ? join() : { tonight, ideas: ideasTab, finest: finestTab, crews: crewsTab }[tab]();
   $('nav').hidden = !ready; const wait = ready ? G.ideas(S).filter(i => i.state === 'open' && !(i.votes || {})[pid]).length : 0;
-  $('nav').innerHTML = [['tonight', 'Tonight'], ['ideas', 'Ideas' + (wait ? ` (${wait})` : '')], ['finest', 'Finest'], ['crews', 'Crews']].map(([k, t]) => B('tab', t, tab === k ? 'on' : '', k)).join('');
+  $('nav').innerHTML = [['tonight', 'Tonight'], ['ideas', 'Ideas' + (wait ? ` (${wait})` : '')], ['finest', 'The list'], ['crews', 'Crews']].map(([k, t]) => B('tab', t, tab === k ? 'on' : '', k)).join('');
   for (const id in keep) if ($(id) && keep[id]) $(id).value = keep[id];
   open.forEach(id => { if ($(id)) $(id).open = true; });
 }
@@ -325,10 +336,10 @@ const ACT = {
   addcrew() { crewCount++; const k = {}; document.querySelectorAll('#app input').forEach(e => { k[e.id] = e.value; }); render(true); for (const i in k) if ($(i)) $(i).value = k[i]; },
   create() { newNight(true); }, practice() { newNight(false); },
   quit() { mem.set('practice', null); room = null; S = {}; tab = 'tonight'; render(true); },
-  join() { const name = val('j-me'); if (!name) return note('Add your name first.'); const crew = $('j-crew').value; write({ ['players/' + pid]: { name: name.slice(0, 30), crew } }); mem.set('last', location.hash); },
+  join(v) { const name = val('j-me'); if (!name) { $('j-me').focus(); return note('Type your first name, then tap again.'); } const crew = v; write({ ['players/' + pid]: { name: name.slice(0, 30), crew } }); mem.set('last', location.hash); },
   saveme() { const name = val('m-n'); if (name) { write({ ['players/' + pid]: { name: name.slice(0, 30), crew: $('m-c').value } }); note('Saved.'); } },
-  forthem() { sealed = true; render(true); },
-  seal() { const p = val('k-pick'), n = G.now(S); if (!p) return note('Name the place first.'); sealed = false; const c = G.picker(S, n); write(stp(n, { ...place(), peek: null, pick: p, hint: val('k-hint') || null, stage: 'guess', crew: c ? c.id : null })); },
+  helper() { helping = G.now(S); render(true); },
+  seal() { const p = val('k-pick'), n = G.now(S); if (!p) return note('Name the place first.'); helping = 0; const c = G.picker(S, n); write(stp(n, { ...place(), peek: null, pick: p, hint: val('k-hint') || null, stage: 'guess', crew: c ? c.id : null })); },
   editpick() { editing = true; found = null; const st = G.stop(S, G.now(S)); geo = coords(st) ? { addr: st.addr, lat: st.lat, lon: st.lon } : null; render(true); },
   savepick() { const p = val('k-pick'); if (!p) return note('Name the place first.'); editing = false; write(stp(G.now(S), { ...place(), pick: p, hint: val('k-hint') || null })); note('Pick updated.'); },
   async findaddr() {
@@ -370,12 +381,12 @@ const ACT = {
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a !== 'spark' && document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName)) document.activeElement.blur(); ACT[b.dataset.a](b.dataset.v); });
 document.addEventListener('change', e => { const c = e.target.dataset.c; if (!c) return; const v = e.target.value; e.target.blur(); write(c === 'crew' ? stp(G.now(S), { crew: v }) : { [c]: +v }); note('Changed for everyone.'); });
-document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return; const go = { 't-t': 'toast', 'i-t': 'addidea', 'g-t': 'guess', 'j-me': 'join' }[e.target.id]; if (go) { e.target.blur(); ACT[go](); } });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return; const go = { 't-t': 'toast', 'i-t': 'addidea', 'g-t': 'guess' }[e.target.id]; if (go) { e.target.blur(); ACT[go](); } });
 
 // ── Boot ──
 function boot() {
   const m = decodeURIComponent(location.hash.slice(1)).match(/^([a-z0-9]{16,24})(?:\/(.+))?$/), h = m && cleanDb(m[2] || DEFAULT_DB);
-  if (es) es.close(); es = null; S = {}; loaded = false; seenReload = null; sealed = false;
+  if (es) es.close(); es = null; S = {}; loaded = false; seenReload = null; helping = 0; editing = false; found = null;
   if (m && h) { room = m[1]; host = h; q = mem.get('q:' + room) || []; render(true); connect(); }
   else { host = null; const p = mem.get('practice'); if (p && p.crews && !m) { room = 'practice'; S = p; loaded = true; } else room = null; render(true); if (m) note('That link is missing its database. Ask for a fresh one.'); }
 }

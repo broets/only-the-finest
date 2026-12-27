@@ -22,7 +22,7 @@ with sync_playwright() as p:
     A.screenshot(path='/tmp/1.png',full_page=True); link=A.url; print(link)
     B=phone('B');C=phone('C');Z=phone('Z')
     for g,n,c in((B,'Bro','c1'),(C,'Sis','c1'),(Z,'Remote <b>','away')):
-        g.goto(link); g.fill('#j-me',n); g.select_option('#j-crew',c); tap(g,'join'); g.locator('#nav').wait_for()
+        g.goto(link); g.fill('#j-me',n); g.screenshot(path='/tmp/j.png',full_page=True); tap(g,'join',c); g.locator('#nav').wait_for()
     tap(A,'tab','tonight'); see(A,'choosing stop 1'); 
     B.fill('#k-pick','The Tin Cup'); B.fill('#k-hint','Bad art'); tap(B,'findaddr'); B.locator('.hit').first.click(timeout=15000)
     assert B.input_value('#k-addr')=='12 Main <St>, Testville, New York',B.input_value('#k-addr'); assert B.input_value('#k-hint')=='Bad art'
@@ -32,7 +32,7 @@ with sync_playwright() as p:
     see(A,'Bad art'); see(Z,'Bad art'); assert 'Tin Cup' not in A.inner_text('body')
     # typing survives live updates
     A.focus('#g-t'); A.keyboard.type('tin '); 
-    Z.fill('#t-t','Cheers <img src=x onerror=alert(1)>'); tap(Z,'toast'); time.sleep(.5); A.keyboard.type('cup'); assert A.input_value('#g-t')=='tin cup'
+    Z.locator('#d-toast summary').click(); Z.fill('#t-t','Cheers <img src=x onerror=alert(1)>'); tap(Z,'toast'); time.sleep(.5); A.keyboard.type('cup'); assert A.input_value('#g-t')=='tin cup'
     tap(A,'guess'); see(A,'You said tin cup'); see(A,'Cheers <img')
     A.screenshot(path='/tmp/2.png',full_page=True); ov(A,'guess')
     assert 'Testville' not in A.inner_text('body') and 'Testville' not in Z.inner_text('body') and Z.locator('[data-a=peek]').count()==0
@@ -41,18 +41,18 @@ with sync_playwright() as p:
     tap(A,'peek'); see(A,'Say nothing'); see(A,'Testville'); assert A.locator('#g-t').count()==0; A.screenshot(path='/tmp/9.png',full_page=True); ov(A,'peek')
     tap(B,'editpick'); assert B.input_value('#k-addr').startswith('12 Main'); fail[0]=1; tap(B,'findaddr'); B.get_by_text('find it.').first.wait_for(timeout=20000)
     B.fill('#k-addr','99 Other Rd'); tap(B,'savepick'); see(A,'99 Other Rd'); assert 'latitude' not in A.get_by_role('link',name='Uber').first.get_attribute('href')
-    tap(B,'arrive'); see(A,'The Tin Cup'); assert 'Tin%20Cup' in A.get_by_role('link',name='Text').get_attribute('href'); print('rides ok'); see(A,'Got it')
+    tap(B,'arrive'); see(A,'The Tin Cup'); A.screenshot(path='/tmp/h.png',full_page=True); assert 'Tin%20Cup' in A.get_by_role('link',name='Text').get_attribute('href'); print('rides ok'); see(A,'Got it')
     tap(C,'stage','vote'); see(A,'0 of 3 votes in')
     assert Z.locator('[data-a=rate]').count()==0
     for g,v in((A,5),(B,4),(C,5)):
         for c in('fun','venue','drink','finest'): tap(g,'rate',f'{c}:{v}')
     see(A,'3 of 3 votes in'); A.screenshot(path='/tmp/3.png',full_page=True); ov(A,'vote')
-    tap(A,'close'); see(A,'Stop 2 is yours'); see(B,'choosing stop 2')
+    assert A.locator('[data-a=close]').count()==0; tap(A,'helper'); tap(A,'close'); see(A,'Stop 2 is yours'); see(B,'choosing stop 2')
     # outage: write while down, then recover
     get('_down?1'); A.fill('#k-pick','Backroom'); tap(A,'seal'); time.sleep(1); get('_down?0'); B.get_by_text('No hint').first.wait_for(timeout=15000); print('outage ok')
     for g in(A,B,C,Z): g.wait_for_function("document.getElementById('link').textContent=='Live'",timeout=15000)
-    B.fill('#g-t','zoo'); tap(B,'guess'); see(A,'1 guess in'); tap(A,'leave','walk'); see(Z,'On the move'); tap(A,'arrive'); see(B,'Close pick: +3')
-    tap(A,'tab','crews'); A.locator('#d-run summary').click(); tap(A,'back'); see(B,'On the move'); tap(A,'back'); see(B,'Where are we headed'); tap(B,'leave','near'); tap(B,'arrive'); see(B,'Close pick by the map')
+    B.fill('#g-t','zoo'); tap(B,'guess'); see(A,'1 guess in'); tap(A,'leave','walk'); see(Z,'Your carriage awaits'); tap(A,'arrive'); see(B,'Close pick: +3')
+    tap(A,'tab','crews'); A.locator('#d-run summary').click(); tap(A,'back'); see(B,'Your carriage awaits'); tap(A,'back'); see(B,'Where are we headed'); assert B.locator('[data-a=leave]').count()==0; tap(A,'tab','tonight'); A.screenshot(path='/tmp/g.png',full_page=True); tap(A,'leave','near'); tap(A,'arrive'); see(B,'Close pick by the map')
     # ideas
     tap(Z,'tab','ideas'); tap(Z,'spark'); Z.fill('#i-t','Napkin portraits'); tap(Z,'addidea')
     for g in(A,B): tap(g,'tab','ideas'); see(g,'Napkin portraits'); g.locator('[data-a=vote]').first.click()
@@ -64,6 +64,6 @@ with sync_playwright() as p:
     tap(A,'end'); see(Z,'Top of the points') if Z.locator('[data-a=tab].on').inner_text()=='Tonight' else (tap(Z,'tab','tonight'),see(Z,'takes the night')); A.screenshot(path='/tmp/7.png',full_page=True)
     A.reload(); see(A,'takes the night'); 
     tap(A,'tab','crews'); A.locator('#d-run summary').click(); tap(A,'reopen'); see(Z,'Backroom')
-    X=phone('X'); X.goto(U); X.fill('#n-me','Solo'); tap(X,'practice'); see(X,'choosing stop 1'); tap(X,'forthem'); X.fill('#k-pick','Q'); tap(X,'seal'); X.reload(); see(X,'Where are we headed'); print('practice ok')
+    X=phone('X'); X.goto(U); X.fill('#n-me','Solo'); tap(X,'practice'); see(X,'choosing stop 1'); tap(X,'helper'); X.fill('#k-pick','Q'); tap(X,'seal'); X.reload(); see(X,'Where are we headed'); print('practice ok')
     b.close()
 print('ERRORS',errs)
