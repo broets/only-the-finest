@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Only the Finest</title>
-<meta name="claude:search" content="A live party game for a night out with friends. Crews take turns choosing a secret stop, everyone guesses where they are headed, then rates each place for fun, venue, drink and an overall finest score. Friends far away can guess, suggest activities and vote. Mock black-tie look: velvet red, champagne gold, a crowned hot dog on a silver platter and six glasses that fill as the night goes on. Similar to a pub crawl scorecard.">
+<meta name="claude:search" content="A live party game for a night out with friends. Crews take turns choosing a secret stop, everyone guesses where they are headed, then rates each place for fun, venue, drink and an overall finest score. Friends far away can guess, suggest activities and vote. Black and gold holiday look: Christmas lights, golden lilacs and wheat in a Rochester flour sack, and six glasses that fill as the night goes on. Similar to a pub crawl scorecard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#3a0a1c"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c0b09"><meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finest"><meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
-<meta property="og:title" content="Only the Finest"><meta property="og:description" content="Your presence is requested. Black tie optional. Pants preferred."><meta property="og:image" content="https://broets.github.io/only-the-finest/card.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="icon.png?v=2"><link rel="icon" href="icon.png?v=2">
+<meta property="og:title" content="Only the Finest"><meta property="og:description" content="Your presence is requested. Black tie optional, ugly sweater welcome."><meta property="og:image" content="https://broets.github.io/only-the-finest/card.png?v=2"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Gloock&family=Figtree:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#3a0a1c;--card:#54142b;--deep:#26050f;--ink:#fff0ee;--soft:#f0b9bf;--sun:#f4d58a;--sky:#fff6e6;--rule:#7c2a45}
+:root{color-scheme:dark;--bg:#0c0b09;--card:#1b1814;--deep:#050504;--ink:#fbf5e6;--soft:#cdbf9f;--sun:#e6bd55;--sky:#fff6e0;--rule:#3d3426}
 *{box-sizing:border-box;min-width:0}
 html{height:100%}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:18px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
@@ -18,12 +18,12 @@ h1,h2,h3,.big{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.08;
 h1{font-family:'Pinyon Script',Gloock,cursive;font-size:clamp(46px,14vw,66px);line-height:1;color:var(--sun);text-align:center}h2{font-size:30px}h3{font-size:21px}
 p{margin:8px 0}.soft{color:var(--soft)}.small{font-size:15px}
 section{background:var(--card);border-radius:22px;padding:20px;margin:14px 0}
-section.hot{border:0;box-shadow:inset 0 0 0 5px var(--sun),inset 0 0 0 6.5px #a87a35;background:var(--sun);color:#2b0713}section.hot .soft{color:#6b3410}
+section.hot{border:0;box-shadow:inset 0 0 0 5px var(--sun),inset 0 0 0 6.5px #8a6420;background:var(--sun);color:#171208}section.hot .soft{color:#574010}
 section.dark{background:var(--deep)}
 button,input,select{font:inherit;color:inherit}
 button{min-height:48px;border:0;border-radius:14px;padding:10px 16px;font-weight:800;background:var(--rule);color:var(--ink);cursor:pointer;touch-action:manipulation}
-button.go{width:100%;background:var(--sun);color:#2b0713;font-size:19px;min-height:56px;margin-top:10px}
-.hot button.go{background:#2b0713;color:var(--sun)}
+button.go{width:100%;background:var(--sun);color:#171208;font-size:19px;min-height:56px;margin-top:10px}
+.hot button.go{background:#171208;color:var(--sun)}
 a.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;padding:10px 14px;font-weight:800;background:var(--rule);color:var(--ink);text-decoration:none;text-align:center}
 .hit{display:block;width:100%;text-align:left;margin-top:8px;font-weight:600}a{color:inherit}
 button.plain{background:none;text-decoration:underline;font-weight:600;padding-inline:4px}
@@ -31,38 +31,39 @@ button:disabled{opacity:.45}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 label{display:block;font-weight:600;margin-top:12px}
 input,select{width:100%;min-height:50px;margin-top:5px;border:2px solid var(--rule);border-radius:14px;padding:10px 13px;background:var(--deep);color:var(--ink);font-size:17px}
-input::placeholder{color:#c88f9a}
+input::placeholder{color:#9c8f74}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 auto}.row .fix{flex:none}
 .list{list-style:none;margin:8px 0 0;padding:0}.list li{display:flex;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--rule)}.list li>:first-child{flex:1;overflow-wrap:anywhere}
 .num{font-family:Gloock,Georgia,serif;font-size:26px;line-height:1;color:var(--sun)}
 .five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:6px}
-.five button{padding:0;font-size:20px}.on,.five button.on{background:var(--sun);color:#2b0713}
+.five button{padding:0;font-size:20px}.on,.five button.on{background:var(--sun);color:#171208}
 nav{position:fixed;inset:auto 0 0;background:var(--deep);padding:8px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:6px;z-index:5}
 nav[hidden]{display:none}main>h2{margin-top:16px}
 nav button{background:none;flex:1;max-width:150px;font-size:15px;padding:6px 2px}nav button.on{background:var(--rule);color:var(--ink)}
 #hero,#glasses{display:block;width:100%;height:auto;margin:6px 0 2px}
 .pick{display:block;width:100%;text-align:left;margin-top:10px;min-height:58px;font-size:19px}.ends{display:flex;justify-content:space-between}.mid{text-align:center}
 section>details:only-child>summary{padding:4px 0;min-height:32px}section:has(>details:only-child:not([open])){padding-block:12px}
-#note{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));margin:auto;max-width:580px;background:var(--sky);color:#0b2230;padding:13px 16px;border-radius:14px;font-weight:600;z-index:6}
+#note{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));margin:auto;max-width:580px;background:var(--sky);color:#171208;padding:13px 16px;border-radius:14px;font-weight:600;z-index:6}
 #note[hidden]{display:none}
-.tag{display:inline-block;border-radius:99px;padding:3px 11px;font-size:14px;font-weight:800;background:var(--rule)}.tag.y{background:var(--sun);color:#2b0713}
+.tag{display:inline-block;border-radius:99px;padding:3px 11px;font-size:14px;font-weight:800;background:var(--rule)}.tag.y{background:var(--sun);color:#171208}
 .qr{width:min(240px,70%);display:block;margin:14px auto;border-radius:12px}
 .live{animation:p 1.6s infinite alternate}@keyframes p{to{opacity:.55}}
 details summary{cursor:pointer;font-weight:800;min-height:44px;padding:9px 0}
 code{overflow-wrap:anywhere;font-size:15px}
+.lights{display:block;width:calc(100% + 36px);margin:0 -18px -4px}.tw{animation:tw 1.8s infinite alternate}@keyframes tw{from{opacity:1}to{opacity:.45}}
 /* app feel */
 button,a.btn,a.cell{transition:transform .12s,filter .12s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}button:active,a.btn:active,.cell:active{transform:scale(.975);filter:brightness(1.12)}
 svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-6px}
 button:has(>svg.i){display:flex;align-items:center;gap:12px}button.go:has(>svg.i){justify-content:center}
 nav button:has(>svg.i){flex-direction:column;gap:2px;justify-content:center;font-size:13px;color:var(--soft)}nav button.on:has(>svg.i){background:none;color:var(--sun)}
-nav{border-top:1px solid #4a1426}
-.playing h1{font-size:40px}#link::before{content:"";display:inline-block;width:8px;height:8px;border-radius:9px;background:#e8687a;margin-right:7px;vertical-align:1px}#link.ok::before{background:#8fd6a1}
+nav{border-top:1px solid #332b1d}
+.playing h1{font-size:40px}#link::before{content:"";display:inline-block;width:8px;height:8px;border-radius:9px;background:#e04a55;margin-right:7px;vertical-align:1px}#link.ok::before{background:#8fd6a1}
 summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}summary::-webkit-details-marker{display:none}summary::after{content:"";width:9px;height:9px;flex:none;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:4px;transition:transform .2s}details[open]>summary::after{transform:rotate(-135deg)}
-#sheet{border:0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:620px;max-height:88dvh;overflow:auto;border-radius:26px 26px 0 0;background:#451024;color:var(--ink)}
-#sheet::backdrop{background:#14020999}#sheet[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(60%)}}
+#sheet{border:0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:620px;max-height:88dvh;overflow:auto;border-radius:26px 26px 0 0;background:#161310;color:var(--ink)}
+#sheet::backdrop{background:#000000b0}#sheet[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(60%)}}
 .bar{display:flex;align-items:flex-start;gap:10px;padding:10px 4px 6px}.bar>div{flex:1}.bar button{border-radius:99px;min-height:44px;width:44px;padding:0;justify-content:center}
-.cells{background:#5f1a34;border-radius:18px;overflow:hidden;margin:12px 0}.cell{display:flex!important;align-items:center;gap:14px;width:100%;min-height:62px;padding:10px 16px;background:none;border-radius:0;color:var(--ink);text-decoration:none;text-align:left;font-weight:600;border-top:1px solid #7c2a4577}.cells>:first-child{border-top:0}.cell>svg.i:first-child{color:var(--sun)}.cell>span{flex:1;line-height:1.25}.cell small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
-.round{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--sun);color:#2b0713}
+.cells{background:#231f19;border-radius:18px;overflow:hidden;margin:12px 0}.cell{display:flex!important;align-items:center;gap:14px;width:100%;min-height:62px;padding:10px 16px;background:none;border-radius:0;color:var(--ink);text-decoration:none;text-align:left;font-weight:600;border-top:1px solid #4a3f2c88}.cells>:first-child{border-top:0}.cell>svg.i:first-child{color:var(--sun)}.cell>span{flex:1;line-height:1.25}.cell small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.round{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--sun);color:#171208}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header id="head"></header><main id="app"><p>Setting the table…</p></main><nav id="nav" hidden></nav><dialog id="sheet" aria-label="Get a ride"></dialog><div id="note" role="status" hidden></div>
@@ -72,7 +73,7 @@ summary{list-style:none;display:flex;justify-content:space-between;align-items:c
 {
 // ── Settings. Paste your Firebase address here to skip that field when starting a night. ──
 const DEFAULT_DB = '';
-const VERSION = '2.1';
+const VERSION = '2.2';
 
 const G = window.OTF, $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -81,10 +82,10 @@ const mem = { get(k) { try { return JSON.parse(localStorage.getItem('otf:' + k))
 const framed = (() => { try { return self !== top; } catch { return true; } })();
 const FUN = { fun: 'Fun', venue: 'Venue', drink: 'Drink', finest: 'Only the finest' };
 const MODES = { walk: 'Walking', ride: 'Rideshare or cab', drive: 'Sober driver or a friend' };
-const COLORS = ['#f0b63c', '#e8687a', '#f7dc8b', '#c8743a', '#f4a7b9', '#e6903a'];
-const TITLES = ['Keeper of the Good Napkins', 'Heir to the Corner Booth', 'Ambassador of the Nacho Plate', 'Curator of Free Peanuts', 'Patron of the Happy Hour', 'Sommelier of Whatever’s on Tap', 'Duke or Duchess of Extra Ranch', 'Minister of the Coat Pile', 'Guardian of the Good Parking Spot', 'Connoisseur of Gas Station Wine', 'First in Line at the Buffet', 'Chairperson of the Jukebox'];
+const COLORS = ['#e6bd55', '#d0303f', '#2f9460', '#e6bd55', '#d0303f', '#2f9460'];
+const TITLES = ['Keeper of the Lilacs', 'Heir to the Corner Booth', 'Baron or Baroness of White Hots', 'Curator of Free Peanuts', 'Patron of the Happy Hour', 'Sommelier of Whatever’s on Tap', 'Duke or Duchess of Extra Hot Sauce', 'Minister of the Coat Pile', 'Guardian of the Good Parking Spot', 'Survivor of Lake Effect Snow', 'First in Line at the Buffet', 'Chairperson of the Jukebox'];
 const titleOf = id => TITLES[[...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % TITLES.length];
-const SPARKS = ['Pinkies up for this whole drink. First to forget gives a toast', 'Everyone gives a ten-second toast. It has to end with “only the finest”', 'Introduce the person on your left as if they were royalty', 'Swap seats so nobody sits next to their partner', 'Tell the story of how you met, told by the other person', 'Describe your drink like a very serious wine critic', 'Order for someone else without telling them what it is', 'Ask the bartender for their finest story', 'Recreate an old photo of the group', 'Pick one song that sums up the group and get it played', 'Two truths and a lie, wedding edition', 'Best posh accent orders the next snack', 'Call the friend who should be here', 'Give the cheapest thing on the menu a five-star review out loud'];
+const SPARKS = ['Pinkies up for this whole drink. First to forget gives a toast', 'Everyone gives a ten-second toast. It has to end with “only the finest”', 'Introduce the person on your left as if they were royalty', 'Loudest wins: everybody sings one line of a Christmas carol', 'Best and worst Christmas gift you ever got. Go around the table', 'Swap seats so nobody sits next to their partner', 'Tell the story of how you met, told by the other person', 'Describe your drink like a very serious wine critic', 'Order for someone else without telling them what it is', 'Ask the bartender for their finest story', 'Recreate an old photo of the group', 'Pick one song that sums up the group and get it played', 'Two truths and a lie, wedding edition', 'Best posh accent orders the next snack', 'Call the friend who should be here', 'Give the cheapest thing on the menu a five-star review out loud'];
 
 let S = {}, room = null, host = null, tab = 'tonight', link = 'off', pid = mem.get('pid'), q = [], es = null, beat = 0, flushing = false, dirty = false, helping = 0, editing = false, found = null, geo = null, seenReload = null, crewCount = 2, noteT, retryT;
 if (!pid) { pid = 'p' + rid(12); mem.set('pid', pid); }
@@ -212,17 +213,29 @@ async function search(t) {
   } catch { return []; }
 }
 
-// ── The pictures: a crowned hot dog on silver, and one glass per stop ──
+// ── The pictures: Flower City meets Flour City, holiday lights, and one glass per stop ──
 function hero() {
-  return `<svg id="hero" viewBox="0 0 390 200" role="img" aria-label="A hot dog wearing a crown, served on a silver platter"><ellipse cx="195" cy="172" rx="172" ry="21" fill="#26050f"/><ellipse cx="195" cy="160" rx="166" ry="25" fill="#9b98a3"/><ellipse cx="195" cy="154" rx="166" ry="25" fill="#e4e1e8"/><ellipse cx="195" cy="152" rx="134" ry="17" fill="#bdbac6"/><path d="M42 150q30-15 78-19" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>
-  <path d="M88 124c-6-32 20-45 107-45s113 13 107 45c-4 24-30 30-107 30s-103-6-107-30z" fill="#c9853f"/><path d="M92 112c4-24 34-32 103-32s99 8 103 32c-20-13-52-17-103-17s-83 4-103 17z" fill="#efb76b"/><rect x="66" y="92" width="258" height="38" rx="19" fill="#b8432f"/><path d="M84 101q110-9 222 0" stroke="#e98068" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M90 119c12-22 22-22 34 0s22 2 34-6 22 26 36 4 22-14 34 2 24 14 34-4 20-12 32 2" stroke="#f6cf45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M90 132c4 20 40 22 105 22s101-2 105-22c-24 9-54 11-105 11s-81-2-105-11z" fill="#dc9a4e"/>
-  <g transform="rotate(-9 195 60)"><path d="M150 84l-10-52 27 22 28-38 28 38 27-22-10 52z" fill="#f4d58a"/><path d="M195 16l28 38 27-22-10 52h-45z" fill="#d9ab4e"/><rect x="149" y="78" width="92" height="13" rx="4" fill="#f9e6b4"/><circle cx="140" cy="31" r="6" fill="#fff0ee"/><circle cx="195" cy="15" r="7" fill="#e8687a"/><circle cx="250" cy="31" r="6" fill="#fff0ee"/><circle cx="172" cy="84" r="4" fill="#b8432f"/><circle cx="195" cy="84" r="4" fill="#54142b"/><circle cx="218" cy="84" r="4" fill="#b8432f"/></g></svg>`;
+  const G4 = ['#f3d687', '#e6bd55', '#cf9f3a', '#fbeecb'];
+  // A lilac bloom: rows of small four-petal flowers, wide at the base and narrow at the tip.
+  const lilac = (x, y, a, z) => { let o = '', k = 0; for (let row = 0; row < 8; row++) { const n = [5, 6, 6, 5, 4, 3, 2, 1][row]; for (let i = 0; i < n; i++, k++) { const fx = (i - (n - 1) / 2) * 11 + (row % 2 ? 2 : -2), fy = -row * 11 - Math.abs(i - (n - 1) / 2) * -2.5, c = G4[(k * 7 + row) % 4]; o += `<g transform="translate(${fx.toFixed(1)} ${fy.toFixed(1)}) rotate(${k * 23 % 90})"><path d="M0 0C-5-3-5-8 0-8S5-3 0 0C3-5 8-5 8 0S3 5 0 0C5 3 5 8 0 8S-5 3 0 0C-3 5-8 5-8 0S-3-5 0 0z" fill="${c}"/><circle r="1.6" fill="#7a5616"/></g>`; } } return `<g transform="translate(${x} ${y}) rotate(${a}) scale(${z})"><path d="M0 50V-70" stroke="#4c6b3c" stroke-width="4"/>${o}</g>`; };
+  const wheat = (x, y, a, z) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${z})"><path d="M0 40Q-4-30 0-92" stroke="#b98a2e" stroke-width="3" fill="none"/>${[0, 1, 2, 3, 4, 5].map(i => `<g transform="translate(0 ${-42 - i * 11})"><path d="M0 0C-12-2-14-12-9-19C-2-15 1-8 0 0z" fill="#e6bd55"/><path d="M0 0C12-2 14-12 9-19C2-15-1-8 0 0z" fill="#c7962f"/><path d="M-9-19l-5-13M9-19l5-13" stroke="#e6bd55" stroke-width="1.3"/></g>`).join('')}<path d="M0-100c-6-6-6-14 0-20c6 6 6 14 0 20z" fill="#f3d687"/></g>`;
+  const leaf = (x, y, a, c) => `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0C-20-10-19-34 0-48C19-34 20-10 0 0z" fill="${c}"/><path transform="translate(${x} ${y}) rotate(${a})" d="M0-3V-40" stroke="#8fae7a" stroke-width="1.4"/>`;
+  const berry = (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="#d0303f"/><circle cx="${x - 2}" cy="${y - 2}" r="1.8" fill="#ffb9b4"/>`;
+  return `<svg id="hero" viewBox="0 0 390 268" role="img" aria-label="Golden lilacs and wheat in a Rochester flour sack tied with a red Christmas bow"><g fill="#fbf5e6">${[[28, 40, 2], [62, 96, 3], [22, 150, 2.4], [96, 28, 2], [300, 22, 2.6], [352, 62, 3], [334, 128, 2], [368, 176, 2.6], [48, 208, 2], [318, 214, 2.4], [130, 14, 1.6], [250, 10, 2]].map(([x, y, q]) => `<circle cx="${x}" cy="${y}" r="${q}" opacity=".75"/>`).join('')}</g>
+  <ellipse cx="195" cy="254" rx="104" ry="10" fill="#000"/>${wheat(140, 146, -46, .92)}${wheat(152, 140, -27, 1)}${wheat(250, 146, 46, .92)}${wheat(238, 140, 27, 1)}${leaf(152, 142, -66, '#21492f')}${leaf(238, 142, 66, '#21492f')}${leaf(166, 134, -38, '#2f6b45')}${leaf(224, 134, 38, '#2f6b45')}${lilac(162, 112, -20, .82)}${lilac(228, 112, 20, .82)}${lilac(195, 108, 0, 1.02)}${leaf(178, 146, -50, '#2f6b45')}${leaf(212, 146, 50, '#2f6b45')}${berry(150, 134)}${berry(161, 141)}${berry(240, 134)}${berry(229, 141)}
+  <path d="M148 142q47 14 94 0l-6 24c22 20 28 66 14 84q-55 9-110 0c-14-18-8-64 14-84z" fill="#efe3c4"/><path d="M242 142l-6 24c22 20 28 66 14 84q-20 4-40 5c22-22 20-66 6-88q14-2 26-25z" fill="#cdbb8d"/><path d="M160 178q-13 30-7 62" stroke="#fffaf0" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <g text-anchor="middle" font-family="Gloock,Georgia,serif" fill="#171208"><text x="195" y="224" font-size="30">ROC</text><text x="195" y="239" font-size="12">Finest flour</text></g><path d="M165 245h60" stroke="#a87a24" stroke-width="2"/>
+  <path d="M152 160q43 13 86 0v11q-43 13-86 0z" fill="#d0303f"/><path d="M192 170l-27 20 12 1 3 9 16-26zM198 170l27 20-12 1-3 9-16-26z" fill="#a51f30"/><path d="M194 168C172 142 146 150 150 168S176 186 194 170zM196 168C218 142 244 150 240 168S214 186 196 170z" fill="#e04a55"/><path d="M190 168q-16-9-30 0M200 168q16-9 30 0" stroke="#a51f30" stroke-width="2.500" fill="none"/><circle cx="195" cy="169" r="8.500" fill="#d0303f"/></svg>`;
+}
+function lights() {
+  const w = [], n = 11; for (let i = 0; i < n; i++) { const x = 17.500 + i * 35.500, y = 8 + 9 * Math.sin((x % 130) / 130 * Math.PI); w.push(`<g transform="translate(${x} ${y.toFixed(1)})"><rect x="-2.500" y="-1" width="5" height="5" rx="1" fill="#8a6420"/><path class="tw" style="animation-delay:${(i * .37 % 1.8).toFixed(2)}s" d="M-4 4h8c2 6-1 11-4 13c-3-2-6-7-4-13z" fill="${['#e6bd55', '#e04a55', '#3da56f'][i % 3]}"/></g>`); }
+  return `<svg class="lights" viewBox="0 0 390 36" aria-hidden="true"><path d="M0 7${[0, 1, 2].map(i => `Q${65 + i * 130} 27 ${130 + i * 130} 7`).join('')}" stroke="#6e5a30" stroke-width="2" fill="none"/>${w.join('')}</svg>`;
 }
 function glasses() {
   const n = G.max(S), cur = G.now(S), w = 390 / n;
   return `<svg id="glasses" viewBox="0 0 390 88" role="img" aria-label="${S.over ? 'The night is done' : `Stop ${cur} of ${n}`}">${Array.from({ length: n }, (_, i) => {
     const k = i + 1, st = G.stage(S, k), x = w * i + w / 2, rt = st === 'done' && G.rating(S, k), live = !S.over && k === cur && st !== 'done';
-    return `<g transform="translate(${x} 0)"><path d="M-23 10c0 20 9 29 23 29s23-9 23-29z" fill="${st === 'done' ? COLORS[i] : '#6d213a'}"/>${live ? `<path class="live" d="M-21 20c3 13 10 19 21 19s18-6 21-19z" fill="${COLORS[i]}"/>` : ''}<path d="M-23 10c0 20 9 29 23 29s23-9 23-29zM0 39v17M-12 57h24" stroke="${live ? '#f4d58a' : '#d9a9ae'}" stroke-width="${live ? 3 : 2}" stroke-linecap="round" fill="none"/><text y="79" text-anchor="middle" font-family="Gloock,Georgia,serif" font-size="${rt || live ? 21 : 17}" fill="${rt || live ? '#f4d58a' : '#f0b9bf'}">${rt ? rt.score.toFixed(1) : k}</text></g>`;
+    return `<g transform="translate(${x} 0)"><path d="M-23 10c0 20 9 29 23 29s23-9 23-29z" fill="${st === 'done' ? COLORS[i] : '#26211a'}"/>${live ? `<path class="live" d="M-21 20c3 13 10 19 21 19s18-6 21-19z" fill="${COLORS[i]}"/>` : ''}<path d="M-23 10c0 20 9 29 23 29s23-9 23-29zM0 39v17M-12 57h24" stroke="${live ? '#e6bd55' : '#a8956a'}" stroke-width="${live ? 3 : 2}" stroke-linecap="round" fill="none"/><text y="79" text-anchor="middle" font-family="Gloock,Georgia,serif" font-size="${rt || live ? 21 : 17}" fill="${rt || live ? '#e6bd55' : '#cdbf9f'}">${rt ? rt.score.toFixed(1) : k}</text></g>`;
   }).join('')}</svg>`;
 }
 const HOW = `<section><details id="d-how"><summary>How does this work?</summary><p>One crew secretly picks the next place. Everyone else guesses where.</p><p>You go, have a drink of any kind, then rate the place.</p><p>The best places make the list. The rest are beneath us.</p></details></section>`;
@@ -242,7 +255,7 @@ function start() {
 }
 function join() {
   return `${hero()}<section><h2 class="mid">${S.crews ? 'Your presence is requested' : loaded ? 'Nothing here yet' : 'Finding the party…'}</h2>
-  ${link === 'denied' ? '<p>The database is refusing this page. Whoever set it up needs to publish the rules.</p>' : !S.crews ? `<p class="soft">${loaded ? 'This link has no night behind it. Ask for a fresh one.' : 'One moment.'}</p>` : `<p class="soft mid">Black tie optional. Pants preferred.</p>${F('j-me', '1. Type your first name', 'First name')}
+  ${link === 'denied' ? '<p>The database is refusing this page. Whoever set it up needs to publish the rules.</p>' : !S.crews ? `<p class="soft">${loaded ? 'This link has no night behind it. Ask for a fresh one.' : 'One moment.'}</p>` : `<p class="soft mid">Flower City. Flour City. Only the finest.<br>Black tie optional, ugly sweater welcome.</p>${F('j-me', '1. Type your first name', 'First name')}
   <p style="font-weight:600;margin-top:18px">2. Tap who you’re with</p>${G.crews(S).filter(c => c.id !== 'away').map(c => B('join', esc(c.name), 'pick on', c.id)).join('')}${B('join', 'I’m far away, playing along', 'pick', 'away')}<p class="small soft">That’s it. No account, no app.</p>`}</section>${S.crews ? `<section><details id="d-iam"><summary>Already playing? Find your name</summary>${Object.entries(S.players || {}).map(([id, p]) => B('iam', esc(p.name), 'pick', id)).join('')}</details></section>${HOW}` : ''}`;
 }
 
@@ -260,7 +273,7 @@ function tonight() {
   // One crew runs each stop. Everyone else sees who they are waiting on.
   const lead = (html, wait) => away() ? '' : run ? html : `<p class="soft mid">${wait}<br>${B('helper', 'Do it for them', 'plain')}</p>`;
   if (stage === 'plan') h = run ? `<section class="hot"><h2>${mine ? `Stop ${n} is yours` : `Picking stop ${n} for ${who}`}</h2><p class="soft">Pick a place and keep it secret. Nobody sees it until you arrive.</p></section>${pickForm({}, B('seal', 'Lock in our secret place', 'go'))}`
-    : `<section class="hot"><h2>${who} ${/s$/i.test(names(n)) ? 'are' : 'is'} choosing stop ${n}</h2><p class="soft">Nothing for you to do. Look distinguished.</p></section>${lead('', 'Are they struggling?')}`;
+    : `<section class="hot"><h2>${who} ${/s$/i.test(names(n)) ? 'are' : 'is'} choosing stop ${n}</h2><p class="soft">Nothing for you to do. Look distinguished and merry.</p></section>${lead('', 'Are they struggling?')}`;
   if (stage === 'guess') h = `<section class="hot"><p class="soft">A hint from ${who}</p><h2>${st.hint ? `“${esc(st.hint)}”` : 'No hint. How mysterious.'}</h2></section>
     ${mine && editing ? pickForm(st, B('savepick', 'Save changes', 'go')) : ''}<section>${mine ? `<h3>Your secret place</h3>${rideTo(st)}${editing ? '' : B('editpick', st.addr ? 'Change it' : 'Add the address', st.addr ? 'plain' : '')}<p class="soft">${gs.length} ${gs.length === 1 ? 'guess' : 'guesses'} in. If nobody gets it, you win ${G.PTS.stumped} points. Reveal nothing.</p>` : peeked ? `<h3>You’ve seen it. Say nothing.</h3>${rideTo(st)}<p class="soft">${myG ? `Your guess stays: ${esc(myG)}.` : 'No guess for you this round.'}</p>` : `<h3>Where are we headed?</h3>${F('g-t', 'Your best guess', 'Name of the place', myG || '')}${B('guess', myG ? 'Change my guess' : 'Send my guess', 'go')}<p class="soft">${myG ? `You said ${esc(myG)}. ` : ''}Get it right and your crew wins ${G.PTS.guess} points.</p>${away() ? '' : B('peek', 'I need the address. Ends my guessing', 'plain')}`}</section>
     ${lead(first ? `<section><h3>Everyone here?</h3>${B('arrive', 'We’re all here, reveal it', 'go')}</section>` : `<section><h3>Time to go? How are you getting there?</h3>${B('leave', I('walk') + 'Walking', 'pick on', 'walk')}${B('leave', I('car') + 'Uber, Lyft or cab', 'pick on', 'ride')}${B('leave', I('car') + 'Someone sober is driving, short trip', 'pick on', 'near')}${B('leave', I('car') + 'Someone sober is driving, longer trip', 'pick on', 'far')}<p class="soft small">Picking somewhere within ${S.hopMin || 15} minutes wins ${G.PTS.hop} points. For a drive, go by the map’s estimate. No rushing.</p></section>`, first ? `${who} will reveal it once everyone’s there.` : `${who} will tap when it’s time to go.`)}`;
@@ -333,7 +346,7 @@ function render(force) {
   if (key !== lastKey && !lastKey.startsWith([room, !!ready, tab, S.now].join() + ',' + G.stage(S, G.now(S)))) scrollTo(0, 0);
   lastKey = key;
   document.body.className = ready ? 'playing' : '';
-  $('head').innerHTML = `<div class="row" style="padding:14px 0 0"><h1 style="flex:1 1 100%">${esc(S.title || 'Only the Finest')}</h1>${ready ? `<span class="small soft mid ${link === 'on' ? 'ok' : ''}" id="link">${linkText()}</span>` : ''}</div>`;
+  $('head').innerHTML = `${lights()}<div class="row" style="padding:4px 0 0"><h1 style="flex:1 1 100%">${esc(S.title || 'Only the Finest')}</h1>${ready ? `<span class="small soft mid ${link === 'on' ? 'ok' : ''}" id="link">${linkText()}</span>` : ''}</div>`;
   $('app').innerHTML = !room ? start() : !ready ? join() : { tonight, ideas: ideasTab, finest: finestTab, crews: crewsTab }[tab]();
   $('nav').hidden = !ready; const wait = ready ? G.ideas(S).filter(i => i.state === 'open' && !(i.votes || {})[pid]).length : 0;
   $('nav').innerHTML = [['tonight', 'Tonight'], ['ideas', 'Ideas' + (wait ? ` (${wait})` : '')], ['finest', 'The list'], ['crews', 'Crews']].map(([k, t]) => B('tab', I(k) + `<span>${t}</span>`, tab === k ? 'on' : '', k)).join('');
