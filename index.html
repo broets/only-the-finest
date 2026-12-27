@@ -4,6 +4,9 @@
 <meta name="claude:search" content="A live party game for a night out with friends. Crews take turns choosing a secret stop, everyone guesses where they are headed, then rates each place for fun, venue, drink and an overall finest score. Friends far away can guess, suggest activities and vote. Mock black-tie look: velvet red, champagne gold, a crowned hot dog on a silver platter and six glasses that fill as the night goes on. Similar to a pub crawl scorecard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#3a0a1c"><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finest"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta property="og:title" content="Only the Finest"><meta property="og:description" content="Your presence is requested. Black tie optional. Pants preferred."><meta property="og:image" content="https://broets.github.io/only-the-finest/card.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Gloock&family=Figtree:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#3a0a1c;--card:#54142b;--deep:#26050f;--ink:#fff0ee;--soft:#f0b9bf;--sun:#f4d58a;--sky:#fff6e6;--rule:#7c2a45}
@@ -47,9 +50,22 @@ section>details:only-child>summary{padding:4px 0;min-height:32px}section:has(>de
 .live{animation:p 1.6s infinite alternate}@keyframes p{to{opacity:.55}}
 details summary{cursor:pointer;font-weight:800;min-height:44px;padding:9px 0}
 code{overflow-wrap:anywhere;font-size:15px}
+/* app feel */
+button,a.btn,a.cell{transition:transform .12s,filter .12s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}button:active,a.btn:active,.cell:active{transform:scale(.975);filter:brightness(1.12)}
+svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-6px}
+button:has(>svg.i){display:flex;align-items:center;gap:12px}button.go:has(>svg.i){justify-content:center}
+nav button:has(>svg.i){flex-direction:column;gap:2px;justify-content:center;font-size:13px;color:var(--soft)}nav button.on:has(>svg.i){background:none;color:var(--sun)}
+nav{border-top:1px solid #4a1426}
+.playing h1{font-size:40px}#link::before{content:"";display:inline-block;width:8px;height:8px;border-radius:9px;background:#e8687a;margin-right:7px;vertical-align:1px}#link.ok::before{background:#8fd6a1}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}summary::-webkit-details-marker{display:none}summary::after{content:"";width:9px;height:9px;flex:none;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:4px;transition:transform .2s}details[open]>summary::after{transform:rotate(-135deg)}
+#sheet{border:0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:620px;max-height:88dvh;overflow:auto;border-radius:26px 26px 0 0;background:#451024;color:var(--ink)}
+#sheet::backdrop{background:#14020999}#sheet[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(60%)}}
+.bar{display:flex;align-items:flex-start;gap:10px;padding:10px 4px 6px}.bar>div{flex:1}.bar button{border-radius:99px;min-height:44px;width:44px;padding:0;justify-content:center}
+.cells{background:#5f1a34;border-radius:18px;overflow:hidden;margin:12px 0}.cell{display:flex!important;align-items:center;gap:14px;width:100%;min-height:62px;padding:10px 16px;background:none;border-radius:0;color:var(--ink);text-decoration:none;text-align:left;font-weight:600;border-top:1px solid #7c2a4577}.cells>:first-child{border-top:0}.cell>svg.i:first-child{color:var(--sun)}.cell>span{flex:1;line-height:1.25}.cell small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.round{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--sun);color:#2b0713}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header id="head"></header><main id="app"><p>Setting the table…</p></main><nav id="nav" hidden></nav><div id="note" role="status" hidden></div>
+<header id="head"></header><main id="app"><p>Setting the table…</p></main><nav id="nav" hidden></nav><dialog id="sheet" aria-label="Get a ride"></dialog><div id="note" role="status" hidden></div>
 <script>// Small QR maker: text -> square array of booleans (byte mode, low error correction).
 // Returns null when the text is too long to scan comfortably from a phone screen.
 (function (root) {
@@ -208,7 +224,7 @@ code{overflow-wrap:anywhere;font-size:15px}
 {
 // ── Settings. Paste your Firebase address here to skip that field when starting a night. ──
 const DEFAULT_DB = "https://onlythefinest-db-default-rtdb.firebaseio.com";
-const VERSION = '2.0';
+const VERSION = '2.1';
 
 const G = window.OTF, $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -255,7 +271,7 @@ async function flush() {
   }
   flushing = false;
 }
-function setLink(v) { if (link !== v) { link = v; const e = $('link'); if (e) { e.textContent = linkText(); } } }
+function setLink(v) { if (link !== v) { link = v; const e = $('link'); if (e) { e.textContent = linkText(); e.classList.toggle('ok', v === 'on'); } } }
 const linkText = () => !host ? 'Practice, this phone only' : link === 'on' ? 'Live' : link === 'denied' ? 'Database is refusing' : 'Reconnecting…';
 
 function connect() {
@@ -290,33 +306,43 @@ const out = () => Object.entries(S.players || {}).filter(([, p]) => p.crew !== '
 const names = n => { const c = G.picker(S, n); return c ? c.name : 'Nobody'; };
 function note(t) { $('note').textContent = t; $('note').hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { $('note').hidden = true; }, 3800); }
 async function copy(t) { try { await navigator.clipboard.writeText(t); note('Copied.'); } catch { note('Couldn’t copy. Press and hold the text instead.'); } }
+const IC = { car: 'M4 16v-3l2-5.5A2 2 0 0 1 8 6h8a2 2 0 0 1 2 1.5L20 13v3M4 13h16M4 16h16v2.5h-3V16M7 16v2.5H4V16M7.5 10h9', map: 'M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', msg: 'M4 5h16v11H10l-4.500 4V16H4z', phone: 'M6 3h3.500l1.500 5-2 1.500a12 12 0 0 0 5.500 5.500l1.500-2 5 1.500V18a3 3 0 0 1-3 3C10 21 3 14 3 6a3 3 0 0 1 3-3z', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', plus: 'M12 5v14M5 12h14', share: 'M12 15V3M8 6.500L12 3l4 3.500M7 10H5v11h14V10h-2', x: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', walk: 'M13 4.500a1 1 0 1 0 0-.1zM12.500 8l-2 6 3.500 3 1 4.500M10.500 14l-3 6.500M12.500 8L8 10v3.500M12.500 8l3 3.500 3 .5', tonight: 'M6 4h12c0 6-2 9-6 9S6 10 6 4zM12 13v7M8 20h8', ideas: 'M9 17a6.500 6.500 0 1 1 6 0v1.500H9zM10 21.500h4', finest: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', crews: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500' };
+const I = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 const B = (a, t, c = '', v = '') => `<button data-a="${a}" data-v="${esc(v)}" class="${c}">${t}</button>`;
 const F = (id, l, ph = '', v = '', x = '') => `<label for="${id}">${l}</label><input id="${id}" placeholder="${esc(ph)}" value="${esc(v)}" autocomplete="off" maxlength="90" ${x}>`;
 const val = id => ($(id) ? $(id).value.trim() : '');
 
 // ── Getting there and getting home ──
 const enc = encodeURIComponent, apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
-const A = (href, t, a = '', v = '') => `<a class="btn" href="${esc(href)}"${/^https/.test(href) ? ' target="_blank" rel="noopener"' : ''}${a ? ` data-a="${a}" data-v="${esc(v)}"` : ''}>${t}</a>`;
 const coords = st => typeof st.lat === 'number' && typeof st.lon === 'number';
+// Each ride opens the phone's own app. The web address is only the backup.
 function uber(st) {
-  if (!st) return 'https://m.uber.com/ul/?action=setPickup&pickup=my_location';
-  return 'https://m.uber.com/ul/?action=setPickup&pickup=my_location' + (coords(st) ? `&dropoff[latitude]=${st.lat}&dropoff[longitude]=${st.lon}` : '') + `&dropoff[nickname]=${enc(st.pick || '')}&dropoff[formatted_address]=${enc(st.addr || st.pick || '')}`;
+  return 'uber://?action=setPickup&pickup=my_location' + (st ? (coords(st) ? `&dropoff[latitude]=${st.lat}&dropoff[longitude]=${st.lon}` : '') + `&dropoff[nickname]=${enc(st.pick || '')}&dropoff[formatted_address]=${enc(st.addr || st.pick || '')}` : '');
 }
-const lyft = st => 'https://lyft.com/ride?id=lyft' + (st && coords(st) ? `&destination[latitude]=${st.lat}&destination[longitude]=${st.lon}` : '');
-const maps = st => { const d = enc([st.pick, st.addr].filter(Boolean).join(', ')); return apple ? 'https://maps.apple.com/?daddr=' + d : 'https://www.google.com/maps/dir/?api=1&destination=' + d; };
-function rideTo(st) {
-  const where = st.addr || st.pick;
-  return `<p><b>${esc(st.pick)}</b><br>${st.addr ? esc(st.addr) : '<span class="soft">No address yet.</span>'}</p><div class="row">${A(maps(st), 'Directions')}${A(uber(st), 'Uber', 'ride', where)}${A(lyft(st), 'Lyft', 'ride', where)}</div><p class="small soft">Uber and Lyft also copy the address, in case you need to paste it.</p>`;
-}
+const lyft = st => 'lyft://ridetype?id=lyft' + (st && coords(st) ? `&destination[latitude]=${st.lat}&destination[longitude]=${st.lon}` : '');
+const maps = st => { const d = enc([st.pick, st.addr].filter(Boolean).join(', ')); return apple ? 'maps://?daddr=' + d : 'https://www.google.com/maps/dir/?api=1&destination=' + d; };
+const pin = st => 'https://maps.apple.com/?q=' + enc([st.pick, st.addr].filter(Boolean).join(', '));
+const rideTo = st => `<p><b>${esc(st.pick)}</b><br>${st.addr ? esc(st.addr) : '<span class="soft">No address yet.</span>'}</p>${B('sheet', I('car') + 'Get there', 'pick', 'go')}`;
 const cleanTel = t => { const d = String(t || '').replace(/[^\d+]/g, ''); return d.replace(/\D/g, '').length >= 7 ? d : ''; };
 function whereNow() { const n = G.now(S), k = G.after(S, n, 'here') ? n : n - 1; return k > 0 ? G.stop(S, k) : null; }
-function rideHome() {
-  const list = mem.get('rides') || [], w = whereNow(), body = `Can you come get us?${w && w.pick ? ` We’re at ${[w.pick, w.addr].filter(Boolean).join(', ')}.` : ''}`;
-  return `<section><details id="d-ride"><summary>Need a ride?</summary><div class="row">${A(uber(), 'Uber')}${A(lyft(), 'Lyft')}</div>
-  <h3 style="margin-top:18px">Phone a ride</h3>${list.length ? `<ul class="list">${list.map((c, i) => `<li style="flex-wrap:wrap"><span style="flex:1 1 100%">${esc(c.name)} <span class="soft small">${esc(c.tel)}</span></span>${A('tel:' + cleanTel(c.tel), 'Call')}${A(`sms:${cleanTel(c.tel)}?&body=${enc(body)}`, 'Text')}${B('unride', 'Remove', 'plain', i)}</li>`).join('')}</ul>` : '<p class="soft">Add the friend, family member or cab company you’d call.</p>'}
-  ${navigator.contacts && navigator.contacts.select ? B('contact', 'Choose from my contacts', 'go') : ''}
-  <label for="r-name">Their name</label><input id="r-name" maxlength="40" autocomplete="off" placeholder="Sam, or the cab company"><label for="r-tel">Phone number</label><input id="r-tel" type="tel" inputmode="tel" maxlength="24" autocomplete="off" placeholder="585 555 0142"><div style="margin-top:10px">${B('saveride', 'Save my ride')}</div>
-  <p class="small soft">Saved on this phone only. Nobody else in the game sees it.</p></details></section>`;
+function pickupText() { const w = whereNow(); return `Can you come get us?${w && w.pick ? ` We’re at ${[w.pick, w.addr].filter(Boolean).join(', ')}. ${pin(w)}` : ''}`; }
+const rideHome = () => B('sheet', I('car') + 'Get a ride home', 'pick', 'home');
+let sheet = null, backup = null;
+const cell = (ic, t, sub, a, v = '') => `<button class="cell" data-a="${a}" data-v="${esc(v)}">${I(ic)}<span>${t}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+const appCell = (ic, t, sub, href, web, copyText = '') => `<a class="cell" href="${esc(href)}" data-a="app" data-v="${esc(copyText)}" data-w="${esc(web)}" data-t="${esc(t)}">${I(ic)}<span>${t}<small>${sub}</small></span></a>`;
+const bar = (t, sub, back) => `<div class="bar">${back ? `<button data-a="sheet" data-v="home" aria-label="Back">${I('back')}</button>` : ''}<div><h2>${t}</h2>${sub ? `<p class="soft" style="margin:4px 0 0">${sub}</p>` : ''}</div><button data-a="shut" aria-label="Close">${I('x')}</button></div>`;
+function drawSheet() {
+  const d = $('sheet'); if (!sheet) { if (d.open) d.close(); return; }
+  const st = G.stop(S, G.now(S)), where = st.addr || st.pick || '', fb = backup ? `<p class="mid small">${esc(backup.t)} didn’t open? <a href="${esc(backup.w)}" target="_blank" rel="noopener">Use the website</a></p>` : '';
+  if (sheet === 'go') d.innerHTML = bar(esc(st.pick), st.addr ? esc(st.addr) : 'No address yet, so apps may need you to search.') + `<div class="cells">${appCell('car', 'Uber', 'Opens the Uber app', uber(st), 'https://m.uber.com/', where)}${appCell('car', 'Lyft', 'Opens the Lyft app', lyft(st), 'https://ride.lyft.com/', where)}${appCell('map', apple ? 'Apple Maps' : 'Maps', 'Directions from here', maps(st), 'https://www.google.com/maps/dir/?api=1&destination=' + enc(where), where)}${cell('copy', 'Copy the address', '', 'copyaddr', where)}</div>${fb}`;
+  if (sheet === 'home') {
+    const list = mem.get('rides') || [];
+    d.innerHTML = bar('Get a ride', 'Nobody drives after drinks.') + `<div class="cells">${appCell('car', 'Uber', 'Opens the Uber app', uber(), 'https://m.uber.com/')}${appCell('car', 'Lyft', 'Opens the Lyft app', lyft(), 'https://ride.lyft.com/')}${cell('msg', 'Ask someone to pick us up', 'Choose anyone in your phone', 'askride')}</div>
+    <h3 style="margin:18px 4px 0">Phone a ride</h3><div class="cells">${list.map((c, i) => `<div class="cell"><span>${esc(c.name)}<small>${esc(c.tel)}</small><button class="plain small" style="min-height:44px;padding:0" data-a="unride" data-v="${i}">Remove</button></span><a class="round" href="${esc('sms:' + cleanTel(c.tel) + (apple ? '&' : '?') + 'body=' + enc(pickupText()))}" aria-label="Text ${esc(c.name)}">${I('msg')}</a><a class="round" href="tel:${esc(cleanTel(c.tel))}" aria-label="Call ${esc(c.name)}">${I('phone')}</a></div>`).join('')}${cell('plus', list.length ? 'Add another person' : 'Add your ride', 'From your contacts. Stays on this phone', 'addride')}</div>${fb}`;
+  }
+  if (sheet === 'add') d.innerHTML = bar('Add your ride', '', true) + `${apple ? '<p class="soft">Tap a box below. Above the keyboard, tap <b>AutoFill Contact</b>, then <b>Other Contact</b>, and choose your person.</p>' : ''}
+    <form id="addform" autocomplete="on"><label for="r-name">Name</label><input id="r-name" name="name" autocomplete="name" maxlength="40" placeholder="Name"><label for="r-tel">Phone</label><input id="r-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="Phone number"><button class="go" type="submit">Save</button></form><p class="mid small soft">Saved on this phone only. Nobody else in the game sees it.</p>`;
+  if (!d.open) d.showModal();
 }
 function pickForm(st, save) {
   return `<section>${F('k-pick', 'Where are we going?', 'Name of the place', st.pick)}${F('k-addr', 'Address', 'Street and town, or paste it', st.addr).replace('maxlength="90"', 'maxlength="160"')}
@@ -356,7 +382,7 @@ const HOW = `<section><details id="d-how"><summary>How does this work?</summary>
 // ── Screens ──
 function start() {
   const db = mem.get('db') || '', on = DEFAULT_DB || framed;
-  return `${hero()}<section><h2>Start the night</h2><p class="soft">You set it up once. Everyone else just opens your link.</p>
+  return `${hero()}${mem.get('last') && !framed ? `<section class="hot"><h2>Welcome back</h2>${B('resume', 'Return to your night', 'go')}</section>` : ''}<section><h2>Start the night</h2><p class="soft">You set it up once. Everyone else just opens your link.</p>
   ${F('n-me', 'Your name', 'Capn')}
   ${Array.from({ length: crewCount }, (_, i) => F('n-c' + i, i ? `Crew ${i + 1}` : 'Crew 1, picks the first stop', i ? 'The home team' : 'The out-of-towners')).join('')}
   ${crewCount < 6 ? B('addcrew', 'Add another crew', 'plain') : ''}
@@ -369,7 +395,7 @@ function start() {
 function join() {
   return `${hero()}<section><h2 class="mid">${S.crews ? 'Your presence is requested' : loaded ? 'Nothing here yet' : 'Finding the party…'}</h2>
   ${link === 'denied' ? '<p>The database is refusing this page. Whoever set it up needs to publish the rules.</p>' : !S.crews ? `<p class="soft">${loaded ? 'This link has no night behind it. Ask for a fresh one.' : 'One moment.'}</p>` : `<p class="soft mid">Black tie optional. Pants preferred.</p>${F('j-me', '1. Type your first name', 'First name')}
-  <p style="font-weight:600;margin-top:18px">2. Tap who you’re with</p>${G.crews(S).filter(c => c.id !== 'away').map(c => B('join', esc(c.name), 'pick on', c.id)).join('')}${B('join', 'I’m far away, playing along', 'pick', 'away')}<p class="small soft">That’s it. No account, no app.</p>`}</section>${S.crews ? HOW : ''}`;
+  <p style="font-weight:600;margin-top:18px">2. Tap who you’re with</p>${G.crews(S).filter(c => c.id !== 'away').map(c => B('join', esc(c.name), 'pick on', c.id)).join('')}${B('join', 'I’m far away, playing along', 'pick', 'away')}<p class="small soft">That’s it. No account, no app.</p>`}</section>${S.crews ? `<section><details id="d-iam"><summary>Already playing? Find your name</summary>${Object.entries(S.players || {}).map(([id, p]) => B('iam', esc(p.name), 'pick', id)).join('')}</details></section>${HOW}` : ''}`;
 }
 
 function reveal(n) {
@@ -389,7 +415,7 @@ function tonight() {
     : `<section class="hot"><h2>${who} ${/s$/i.test(names(n)) ? 'are' : 'is'} choosing stop ${n}</h2><p class="soft">Nothing for you to do. Look distinguished.</p></section>${lead('', 'Are they struggling?')}`;
   if (stage === 'guess') h = `<section class="hot"><p class="soft">A hint from ${who}</p><h2>${st.hint ? `“${esc(st.hint)}”` : 'No hint. How mysterious.'}</h2></section>
     ${mine && editing ? pickForm(st, B('savepick', 'Save changes', 'go')) : ''}<section>${mine ? `<h3>Your secret place</h3>${rideTo(st)}${editing ? '' : B('editpick', st.addr ? 'Change it' : 'Add the address', st.addr ? 'plain' : '')}<p class="soft">${gs.length} ${gs.length === 1 ? 'guess' : 'guesses'} in. If nobody gets it, you win ${G.PTS.stumped} points. Reveal nothing.</p>` : peeked ? `<h3>You’ve seen it. Say nothing.</h3>${rideTo(st)}<p class="soft">${myG ? `Your guess stays: ${esc(myG)}.` : 'No guess for you this round.'}</p>` : `<h3>Where are we headed?</h3>${F('g-t', 'Your best guess', 'Name of the place', myG || '')}${B('guess', myG ? 'Change my guess' : 'Send my guess', 'go')}<p class="soft">${myG ? `You said ${esc(myG)}. ` : ''}Get it right and your crew wins ${G.PTS.guess} points.</p>${away() ? '' : B('peek', 'I need the address. Ends my guessing', 'plain')}`}</section>
-    ${lead(first ? `<section><h3>Everyone here?</h3>${B('arrive', 'We’re all here, reveal it', 'go')}</section>` : `<section><h3>Time to go? How are you getting there?</h3>${B('leave', 'Walking', 'pick on', 'walk')}${B('leave', 'Uber, Lyft or cab', 'pick on', 'ride')}${B('leave', 'Someone sober is driving, short trip', 'pick on', 'near')}${B('leave', 'Someone sober is driving, longer trip', 'pick on', 'far')}<p class="soft small">Picking somewhere within ${S.hopMin || 15} minutes wins ${G.PTS.hop} points. For a drive, go by the map’s estimate. No rushing.</p></section>`, first ? `${who} will reveal it once everyone’s there.` : `${who} will tap when it’s time to go.`)}`;
+    ${lead(first ? `<section><h3>Everyone here?</h3>${B('arrive', 'We’re all here, reveal it', 'go')}</section>` : `<section><h3>Time to go? How are you getting there?</h3>${B('leave', I('walk') + 'Walking', 'pick on', 'walk')}${B('leave', I('car') + 'Uber, Lyft or cab', 'pick on', 'ride')}${B('leave', I('car') + 'Someone sober is driving, short trip', 'pick on', 'near')}${B('leave', I('car') + 'Someone sober is driving, longer trip', 'pick on', 'far')}<p class="soft small">Picking somewhere within ${S.hopMin || 15} minutes wins ${G.PTS.hop} points. For a drive, go by the map’s estimate. No rushing.</p></section>`, first ? `${who} will reveal it once everyone’s there.` : `${who} will tap when it’s time to go.`)}`;
   if (stage === 'travel') h = `<section class="hot"><h2>Your carriage awaits</h2><p class="soft">${esc(MODES[st.mode] || '')}. Guessing is closed. Get your coats and pay the tab.</p></section>${away() ? '<section><p>They’re between stops. Good time to send an idea for when they land.</p></section>' : `<section>${mine || peeked ? rideTo(st) : B('peek', 'Show me the address')}</section>`}${lead(B('arrive', 'We’ve arrived, reveal it', 'go'), `${who} will reveal it when you arrive.`)}`;
   if (stage === 'here') h = `<section class="hot"><p class="soft">Welcome to stop ${n}</p><h2>${esc(st.pick)}</h2><p class="soft">Order something. Anything counts, zero-proof too. Then phones away and pinkies up.</p></section>${lead(`<section><h3>Finishing up?</h3>${B('stage', 'Time to rate it', 'go', 'vote')}</section>`, `${who} will start the ratings when you’re finishing up.`)}${reveal(n)}${away() ? '' : `<section><details id="d-late"><summary>Still on your way? Get the address</summary>${rideTo(st)}</details></section>`}`;
   if (stage === 'vote') {
@@ -420,19 +446,19 @@ function lineCard() {
   const l = G.line(S), m = (S.lines || {})[pid];
   return `<section class="dark"><h3>How fine is fine enough?</h3><p>${l ? `Right now a place needs <b class="num">${l.at.toFixed(1)}</b> to stay on the list. That’s the middle of ${l.votes} ${l.votes === 1 ? 'vote' : 'votes'}.` : 'What score does a place need to earn a return visit? Everyone picks, the middle answer wins.'}</p>${away() ? '' : `<div class="five">${[5, 6, 7, 8, 9].map(v => `<button data-a="line" data-v="${v}" class="${m === v ? 'on' : ''}" aria-pressed="${m === v}">${v}</button>`).join('')}</div>`}</section>`;
 }
-const finestTab = () => `<h2>The finest list</h2><p class="soft">Scores are out of 10. “Only the finest” counts double.</p>${finestList()}${lineCard()}${G.ranking(S).length ? B('copyres', 'Copy the results') : ''}`;
+const finestTab = () => `<h2>The finest list</h2><p class="soft">Scores are out of 10. “Only the finest” counts double.</p>${finestList()}${lineCard()}${G.ranking(S).length ? B('copyres', I('share') + 'Share the results') : ''}`;
 function board() {
   const p = G.points(S);
   return G.crews(S).map(c => ({ ...c, pts: p.totals[c.id] })).sort((a, b) => b.pts - a.pts);
 }
 function finale() {
   const b = board(), top = b.filter(c => c.pts === b[0].pts).map(c => c.name).join(' and '), r = G.ranking(S)[0];
-  return `${hero()}${glasses()}<section class="hot"><h2>${r ? `${esc(r.name)} takes the night` : 'That’s the night'}</h2><p class="soft">${r ? `${r.score.toFixed(1)} out of 10. ` : ''}Top of the points: ${esc(top)}.</p></section>${lineCard()}${finestList()}${B('copyres', 'Copy the results', 'go')}<p class="soft">Get everyone home safe: walk, ride or sober driver.</p>${away() ? '' : rideHome()}${toasts()}`;
+  return `${hero()}${glasses()}<section class="hot"><h2>${r ? `${esc(r.name)} takes the night` : 'That’s the night'}</h2><p class="soft">${r ? `${r.score.toFixed(1)} out of 10. ` : ''}Top of the points: ${esc(top)}.</p></section>${lineCard()}${finestList()}${B('copyres', I('share') + 'Share the results', 'go')}<p class="soft">Get everyone home safe: walk, ride or sober driver.</p>${away() ? '' : rideHome()}${toasts()}`;
 }
 function crewsTab() {
   const p = G.points(S), who = c => Object.entries(S.players || {}).filter(([, x]) => x.crew === c).map(([id, x]) => `${x.name}, ${titleOf(id)}`), n = G.now(S);
   return `<h2>Crews</h2><section><ul class="list">${board().map(c => `<li><span><b>${esc(c.name)}</b><br><span class="soft small">${who(c.id).map(esc).join('<br>') || 'Nobody yet'}</span></span><span class="num">${c.pts}</span></li>`).join('')}</ul>${p.log.length ? `<details><summary>Where the points came from</summary><ul class="list">${p.log.map(l => `<li><span>${esc(crewName(l.crew))}<br><span class="soft small">${esc(l.why)}</span></span><b>${l.pts > 0 ? '+' : ''}${l.pts}</b></li>`).join('')}</ul></details>` : ''}</section>
-  ${host ? `<section><h3>Bring people in</h3>${qr(shareLink())}<p class="soft">Scan it, or send the link. Works from anywhere.</p>${B('copylink', 'Copy the link', 'go')}<p class="small"><code>${esc(shareLink())}</code></p></section>` : '<section><h3>Practice night</h3><p class="soft">This copy lives on this phone only.</p>' + B('quit', 'Clear it and start over') + '</section>'}
+  ${host ? `<section><h3>Bring people in</h3>${qr(shareLink())}<p class="soft">Scan it, or send the link. Works from anywhere.</p>${B('sharelink', I('share') + 'Invite people', 'go')}<div class="mid">${B('copylink', 'Copy the link', 'plain')}</div></section><section><details id="d-hs"><summary>Keep it on your Home Screen</summary><p>${apple ? 'In Safari, tap the Share button, then <b>Add to Home Screen</b>.' : 'In your browser’s menu, tap <b>Add to Home screen</b>.'} It opens full screen, like an app.</p><p class="soft">The first time, tap <b>Already playing?</b> and choose your name.</p></details></section>` : '<section><h3>Practice night</h3><p class="soft">This copy lives on this phone only.</p>' + B('quit', 'Clear it and start over') + '</section>'}
   ${away() ? '' : `<section><details id="d-run"><summary>Host tools: fix or change things</summary>
   <p class="soft">Changes hit every phone right away.</p>
   <div class="row">${B('back', 'Undo one step')}${S.over ? B('reopen', 'Reopen the night') : B('end', 'End the night here')}</div>
@@ -458,12 +484,15 @@ function render(force) {
   if (key === lastKey) document.querySelectorAll('#app input,#app select:not([data-c])').forEach(e => { keep[e.id] = e.value; });
   if (key !== lastKey && !lastKey.startsWith([room, !!ready, tab, S.now].join() + ',' + G.stage(S, G.now(S)))) scrollTo(0, 0);
   lastKey = key;
-  $('head').innerHTML = `<div class="row" style="padding:14px 0 0"><h1 style="flex:1 1 100%">${esc(S.title || 'Only the Finest')}</h1>${ready ? `<span class="small soft mid" id="link">${linkText()}</span>` : ''}</div>`;
+  document.body.className = ready ? 'playing' : '';
+  $('head').innerHTML = `<div class="row" style="padding:14px 0 0"><h1 style="flex:1 1 100%">${esc(S.title || 'Only the Finest')}</h1>${ready ? `<span class="small soft mid ${link === 'on' ? 'ok' : ''}" id="link">${linkText()}</span>` : ''}</div>`;
   $('app').innerHTML = !room ? start() : !ready ? join() : { tonight, ideas: ideasTab, finest: finestTab, crews: crewsTab }[tab]();
   $('nav').hidden = !ready; const wait = ready ? G.ideas(S).filter(i => i.state === 'open' && !(i.votes || {})[pid]).length : 0;
-  $('nav').innerHTML = [['tonight', 'Tonight'], ['ideas', 'Ideas' + (wait ? ` (${wait})` : '')], ['finest', 'The list'], ['crews', 'Crews']].map(([k, t]) => B('tab', t, tab === k ? 'on' : '', k)).join('');
+  $('nav').innerHTML = [['tonight', 'Tonight'], ['ideas', 'Ideas' + (wait ? ` (${wait})` : '')], ['finest', 'The list'], ['crews', 'Crews']].map(([k, t]) => B('tab', I(k) + `<span>${t}</span>`, tab === k ? 'on' : '', k)).join('');
   for (const id in keep) if ($(id) && keep[id]) $(id).value = keep[id];
   open.forEach(id => { if ($(id)) $(id).open = true; });
+  if (sheet === 'go' && !G.stop(S, G.now(S)).pick) sheet = null;
+  if (sheet !== 'add') drawSheet();
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (dirty) render(); }, 300));
 
@@ -500,10 +529,21 @@ const ACT = {
   },
   useaddr(v) { const f = found[+v]; if (!f) return; geo = { addr: f.addr, lat: f.lat, lon: f.lon }; $('k-addr').value = f.addr; if (!val('k-pick')) $('k-pick').value = f.name; found = null; render(true); },
   peek() { write({ [`stops/s${G.now(S)}/peek/${pid}`]: true }); },
-  ride(v) { try { navigator.clipboard.writeText(v).catch(() => {}); } catch {} },
-  saveride() { const tel = val('r-tel'), name = val('r-name') || 'My ride'; if (!cleanTel(tel)) return note('Add a full phone number first.'); mem.set('rides', [...(mem.get('rides') || []), { name, tel }].slice(-5)); clear('r-name'); clear('r-tel'); render(true); note('Saved on this phone.'); },
-  unride(v) { mem.set('rides', (mem.get('rides') || []).filter((_, i) => i !== +v)); render(true); },
-  async contact() { try { const [c] = await navigator.contacts.select(['name', 'tel']); if (!c) return; $('r-name').value = (c.name || [])[0] || ''; $('r-tel').value = (c.tel || [])[0] || ''; if (cleanTel(val('r-tel'))) ACT.saveride(); else note('That contact has no phone number.'); } catch { note('Couldn’t open contacts. Type the number instead.'); } },
+  sheet(v) { sheet = v; backup = null; drawSheet(); },
+  shut() { sheet = null; drawSheet(); },
+  app(v, b) { if (v) try { navigator.clipboard.writeText(v).catch(() => {}); } catch {} const w = b.dataset.w, t = b.dataset.t; setTimeout(() => { if (sheet) { backup = { w, t }; drawSheet(); } }, 1200); },
+  copyaddr(v) { sheet = null; drawSheet(); copy(v); },
+  async askride() { const text = pickupText(); if (navigator.share) { try { await navigator.share({ text }); } catch {} } else location.href = 'sms:' + (apple ? '&' : '?') + 'body=' + enc(text); },
+  async addride() {
+    if (navigator.contacts && navigator.contacts.select) try { const [c] = await navigator.contacts.select(['name', 'tel']); const tel = c && (c.tel || [])[0]; if (cleanTel(tel)) return ACT.keepride((c.name || [])[0], tel); if (!c) return; } catch {}
+    sheet = 'add'; drawSheet();
+  },
+  keepride(name, tel) { mem.set('rides', [...(mem.get('rides') || []), { name: name || 'My ride', tel }].slice(-5)); sheet = 'home'; drawSheet(); },
+  saveride() { const tel = val('r-tel'); if (!cleanTel(tel)) return $('r-tel').focus(); ACT.keepride(val('r-name'), tel); },
+  unride(v) { mem.set('rides', (mem.get('rides') || []).filter((_, i) => i !== +v)); drawSheet(); },
+  iam(v) { if (!(S.players || {})[v]) return; pid = v; mem.set('pid', v); mem.set('last', location.hash); render(true); note(`Welcome back, ${me().name}.`); },
+  resume() { location.hash = mem.get('last'); },
+  async sharelink() { if (navigator.share) { try { await navigator.share({ title: 'Only the Finest', text: 'Your presence is requested.', url: shareLink() }); } catch {} } else copy(shareLink()); },
   guess() { const t = val('g-t'), n = G.now(S); if (!t) return note('Type a guess first.'); write({ [`guesses/s${n}/${pid}`]: t }); note('Locked in.'); },
   leave(v) { const n = G.now(S), d = v === 'near' || v === 'far'; write(stp(n, { stage: 'travel', mode: d ? 'drive' : v, near: v === 'near' || null, leftAt: Date.now() })); },
   arrive() { write(stp(G.now(S), { stage: 'here', arrivedAt: Date.now() })); },
@@ -529,11 +569,15 @@ const ACT = {
   newcrew() { const t = val('h-new'); if (!t) return; clear('h-new'); const o = Math.max(0, ...G.crews(S).filter(c => c.id !== 'away').map(c => c.order)) + 1; write({ ['crews/c' + rid(6)]: { name: t, order: o } }); note('Crew added.'); },
   reload() { write({ reload: Date.now() }); note('Refreshing every phone.'); },
   copylink() { copy(shareLink()); },
-  copyres() { const l = G.line(S), r = G.ranking(S), b = board(); copy(['ONLY THE FINEST', ...r.map((x, i) => `${i + 1}. ${x.name} ${x.score.toFixed(1)}${x.verdict === 'finest' ? ' (only the finest)' : x.verdict === 'out' ? ' (off the list)' : ''}`), l ? `The line: ${l.at.toFixed(1)}` : 'The line: not drawn yet', '', ...b.map(c => `${c.name}: ${c.pts} points`)].join('\n')); }
+  async copyres() { const l = G.line(S), r = G.ranking(S), b = board(); const text = ['ONLY THE FINEST', ...r.map((x, i) => `${i + 1}. ${x.name} ${x.score.toFixed(1)}${x.verdict === 'finest' ? ' (only the finest)' : x.verdict === 'out' ? ' (off the list)' : ''}`), l ? `The line: ${l.at.toFixed(1)}` : 'The line: not drawn yet', '', ...b.map(c => `${c.name}: ${c.pts} points`)].join('\n'); if (navigator.share) { try { await navigator.share({ text }); } catch {} } else copy(text); }
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a !== 'spark' && document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName)) document.activeElement.blur(); ACT[b.dataset.a](b.dataset.v); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a !== 'spark' && document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName)) document.activeElement.blur(); ACT[b.dataset.a](b.dataset.v, b); });
 document.addEventListener('change', e => { const c = e.target.dataset.c; if (!c) return; const v = e.target.value; e.target.blur(); write(c === 'crew' ? stp(G.now(S), { crew: v }) : { [c]: +v }); note('Changed for everyone.'); });
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return; const go = { 't-t': 'toast', 'i-t': 'addidea', 'g-t': 'guess' }[e.target.id]; if (go) { e.target.blur(); ACT[go](); } });
+
+document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'addform') ACT.saveride(); });
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) ACT.shut(); });
+$('sheet').addEventListener('close', () => { sheet = null; });
 
 // ── Boot ──
 function boot() {
