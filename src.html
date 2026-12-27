@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Only the Finest</title>
-<meta name="claude:search" content="A live party game for a night out with friends. Crews take turns choosing a secret stop, everyone guesses where they are headed, then rates each place for fun, venue, drink and an overall finest score. Friends far away can guess, suggest activities and vote. Black and gold holiday look: Christmas lights, golden lilacs and wheat in a Rochester flour sack, and six glasses that fill as the night goes on. Similar to a pub crawl scorecard.">
+<meta name="claude:search" content="A live party game for a night out with friends. Crews take turns choosing a secret stop, everyone guesses where they are headed, then rates each place for fun, venue, drink and an overall finest score. Friends far away can guess, suggest activities and vote. A short booking interview saves the crews, guests and first stop so a night can be loaded and started again. Black and gold holiday look: Christmas lights, golden lilacs and wheat in a Rochester flour sack, and six glasses that fill as the night goes on. Similar to a pub crawl scorecard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0b09"><meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finest"><meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -51,6 +51,7 @@ section>details:only-child>summary{padding:4px 0;min-height:32px}section:has(>de
 details summary{cursor:pointer;font-weight:800;min-height:44px;padding:9px 0}
 code{overflow-wrap:anywhere;font-size:15px}
 .lights{display:block;width:calc(100% + 36px);margin:0 -18px -4px}.tw{animation:tw 1.8s infinite alternate}@keyframes tw{from{opacity:1}to{opacity:.45}}
+.steps{display:flex;gap:6px;margin:20px 0 4px}.steps i{flex:1;height:5px;border-radius:9px;background:var(--rule)}.steps i.on{background:var(--sun)}section section{padding:0;margin:0;background:none}
 /* app feel */
 button,a.btn,a.cell{transition:transform .12s,filter .12s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}button:active,a.btn:active,.cell:active{transform:scale(.975);filter:brightness(1.12)}
 svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-6px}
@@ -73,7 +74,7 @@ summary{list-style:none;display:flex;justify-content:space-between;align-items:c
 {
 // ── Settings. Paste your Firebase address here to skip that field when starting a night. ──
 const DEFAULT_DB = '';
-const VERSION = '2.2';
+const VERSION = '3.0';
 
 const G = window.OTF, $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -132,6 +133,7 @@ function connect() {
     q.forEach(p => { S = G.patch(S, '', p); });
     setLink('on'); if (!loaded) loaded = true;
     if (seenReload === null) seenReload = S.reload || 0; else if ((S.reload || 0) > seenReload) return location.replace(location.origin + location.pathname + '?v=' + Date.now() + location.hash);
+    if (S.plan) remember(room, S.plan);
     render(); flush();
   };
   mine.addEventListener('put', take('put')); mine.addEventListener('patch', take('patch'));
@@ -151,7 +153,7 @@ addEventListener('online', () => { if (host) { connect(); flush(); } });
 const me = () => (S.players || {})[pid];
 const crewName = id => ((S.crews || {})[id] || {}).name || 'Someone';
 const away = () => (me() || {}).crew === 'away';
-const out = () => Object.entries(S.players || {}).filter(([, p]) => p.crew !== 'away');
+const out = () => Object.entries(S.players || {}).filter(([, p]) => p.crew !== 'away' && !p.wait);
 const names = n => { const c = G.picker(S, n); return c ? c.name : 'Nobody'; };
 function note(t) { $('note').textContent = t; $('note').hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { $('note').hidden = true; }, 3800); }
 async function copy(t) { try { await navigator.clipboard.writeText(t); note('Copied.'); } catch { note('Couldn’t copy. Press and hold the text instead.'); } }
@@ -177,6 +179,66 @@ function whereNow() { const n = G.now(S), k = G.after(S, n, 'here') ? n : n - 1;
 function pickupText() { const w = whereNow(); return `Can you come get us?${w && w.pick ? ` We’re at ${[w.pick, w.addr].filter(Boolean).join(', ')}. ${pin(w)}` : ''}`; }
 const rideHome = () => B('sheet', I('car') + 'Get a ride home', 'pick', 'home');
 let sheet = null, backup = null;
+
+// ── Bookings: an interview saved to the database, then loaded to start a night ──
+const STEPS = 7, OCC = ['Night out', 'Birthday', 'Anniversary', 'Reunion', 'Holiday party', 'Work outing'];
+let mode = null, step = 0, D = null, editingPlan = false;
+const blank = () => ({ host: '', occasion: '', title: 'Only the Finest', when: '', line: '', toast: '', max: 6, crews: { c1: { name: '', people: '', order: 1 }, c2: { name: '', people: '', order: 2 } }, first: null, ideas: {} });
+const homeDb = () => host || cleanDb(DEFAULT_DB || mem.get('db'));
+const linkFor = code => location.origin + location.pathname + '#' + code + (homeDb() !== cleanDb(DEFAULT_DB) ? '/' + homeDb() : '');
+const hashFor = code => linkFor(code).split('#')[1];
+async function send(code, data) {
+  const h = homeDb(); if (!h) { note('Add a database first.'); return false; }
+  try { const r = await fetch(`${/^(localhost|127)/.test(h) ? 'http' : 'https'}://${h}/rooms/${code}.json`, { method: 'PATCH', body: JSON.stringify(data) }); if (!r.ok) throw 0; return true; } catch { note('Couldn’t save. Check your connection and try again.'); return false; }
+}
+const people = t => String(t || '').split(/[,\n]+/).map(x => x.trim().slice(0, 30)).filter(Boolean).slice(0, 20);
+const whenText = w => { const d = new Date(w); return w && !isNaN(d) ? d.toLocaleString([], { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''; };
+const planCrews = p => Object.entries(p.crews || {}).map(([id, c]) => ({ id, ...c })).sort((a, b) => a.order - b.order);
+function remember(code, p) { const l = (mem.get('bookings') || []).filter(b => b.hash !== hashFor(code)); mem.set('bookings', [{ hash: hashFor(code), title: p.title || 'Only the Finest', sub: [p.occasion, whenText(p.when), planCrews(p).map(c => c.name).join(' and ')].filter(Boolean).join(', ') }, ...l].slice(0, 12)); }
+function interview() {
+  const T = (id, l, ph, v, max = 160) => F(id, l, ph, v).replace('maxlength="90"', `maxlength="${max}"`), cs = planCrews(D);
+  const q = [
+    () => `<h2>Who’s hosting?</h2>${T('v-host', 'Your first name', 'First name', D.host, 30)}`,
+    () => `<h2>What’s the occasion?</h2>${OCC.map(o => B('occ', o, 'pick' + (D.occasion === o ? ' on' : ''), o)).join('')}${T('v-occ', 'Something else', 'Tell us', OCC.includes(D.occasion) ? '' : D.occasion, 60)}`,
+    () => `<h2>When is it?</h2><label for="v-when">Date and time</label><input id="v-when" type="datetime-local" value="${esc(D.when)}"><p class="soft">Not sure yet? Skip it.</p>`,
+    () => `<h2>Who’s coming?</h2><p class="soft">Put people in crews, such as one per couple. Crew 1 picks the first stop.</p>${cs.map((c, i) => `<div style="margin-top:20px"><h3>Crew ${i + 1}</h3>${T('v-c' + i, 'Crew name', i ? 'The home team' : 'The out-of-towners', c.name, 40)}${T('v-p' + i, 'First names, with commas between', 'Sam, Alex', c.people, 200)}</div>`).join('')}${cs.length < 6 ? `<div style="margin-top:12px">${B('morecrew', I('plus') + 'Add another crew')}</div>` : ''}`,
+    () => `<h2>How many stops?</h2><div class="five" style="grid-template-columns:repeat(6,minmax(0,1fr))">${[1, 2, 3, 4, 5, 6].map(n => `<button data-a="stops" data-v="${n}" class="${+D.max === n ? 'on' : ''}" aria-pressed="${+D.max === n}">${n}</button>`).join('')}</div><p class="soft">You can always end early.</p>`,
+    () => `<h2>Is the first stop chosen?</h2><p class="soft">If so, it starts sealed with your hint. If not, skip this and Crew 1 picks on the night.</p>${pickForm(D.first || {}, '')}`,
+    () => `<h2>Make it personal</h2>${T('v-title', 'Name of the night', 'Only the Finest', D.title, 40)}${T('v-line', 'Line for the invitation', 'Together again, at last', D.line)}${T('v-toast', 'Opening toast', 'To old friends and new shoes', D.toast)}<h3 style="margin-top:22px">Things to do during the night</h3><p class="soft small">Inside jokes, dares, traditions. The group votes on them.</p>${[0, 1, 2].map(i => T('v-i' + i, `Idea ${i + 1}`, SPARKS[i], (D.ideas || {})['i' + i] || '')).join('')}`,
+    () => `<h2>Does this look right?</h2>${summary(D, true)}`
+  ];
+  return `<div class="steps" role="img" aria-label="Step ${step + 1} of ${STEPS + 1}">${q.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div><section>${q[step]()}</section><div class="row">${B('prev', step ? 'Back' : 'Cancel')}${step < STEPS ? B('next', 'Next', 'on') : B('saveplan', editingPlan ? 'Save changes' : 'Save this booking', 'on')}</div>`;
+}
+function summary(p, secret) {
+  const row = (k, v) => v ? `<li><span><span class="soft small">${k}</span><br>${v}</span></li>` : '';
+  return `<ul class="list">${row('Host', esc(p.host))}${row('Occasion', esc(p.occasion))}${row('When', esc(whenText(p.when)))}${planCrews(p).filter(c => c.name || c.people).map((c, i) => row(`Crew ${i + 1}: ${esc(c.name)}`, people(c.people).map(esc).join(', ') || 'No names yet')).join('')}${row('Stops', +p.max || 6)}${p.first && p.first.pick ? row('First stop, secret until you arrive', esc([p.first.pick, p.first.addr].filter(Boolean).join(', '))) : row('First stop', 'Crew 1 picks on the night')}${row('Invitation', esc(p.line))}${row('Opening toast', esc(p.toast))}${row('Ideas', Object.values(p.ideas || {}).map(esc).join('<br>'))}</ul>`;
+}
+function planPage() {
+  const p = S.plan, nights = Object.entries(S.nights || {}).sort((a, b) => b[1] - a[1]);
+  return `${hero()}<section class="hot"><h2>${esc(p.title || 'Only the Finest')}</h2><p class="soft">${esc([p.occasion, whenText(p.when)].filter(Boolean).join(', ') || 'Booked and ready')}</p>${nights.length ? B('opennight', 'Open tonight’s game', 'go', nights[0][0]) : B('startplan', 'Start this night', 'go')}</section>
+  ${nights.length ? `<p class="mid">${B('startplan', 'Start a fresh game from this booking', 'plain')}</p>` : ''}<section><h3>The booking</h3>${summary(p, true)}<div class="row" style="margin-top:12px">${B('editplan', 'Change it')}${B('shareplan', I('share') + 'Send to the host')}</div></section>
+  <p class="soft small">This page is for the host. Guests get their own link once the night starts, so the first stop stays secret.</p><p class="mid">${B('home', 'Back to the start page', 'plain')}</p>`;
+}
+function collect() {
+  const has = id => !!$(id);
+  if (has('v-host')) D.host = val('v-host'); if (has('v-occ') && val('v-occ')) D.occasion = val('v-occ'); if (has('v-when')) D.when = val('v-when');
+  planCrews(D).forEach((c, i) => { if (has('v-c' + i)) { D.crews[c.id].name = val('v-c' + i); D.crews[c.id].people = val('v-p' + i); } });
+  if (has('k-pick')) { const pick = val('k-pick'), pl = place(); D.first = pick ? { pick, hint: val('k-hint'), ...pl } : null; }
+  if (has('v-title')) { D.title = val('v-title') || 'Only the Finest'; D.line = val('v-line'); D.toast = val('v-toast'); D.ideas = {}; for (let i = 0; i < 3; i++) if (val('v-i' + i)) D.ideas['i' + i] = val('v-i' + i); }
+  if (!editingPlan) mem.set('draft', { D, step });
+}
+function goStep(n) { step = n; found = null; const f = D.first; geo = n === 5 && f && typeof f.lat === 'number' ? { addr: f.addr, lat: f.lat, lon: f.lon } : null; render(true); scrollTo(0, 0); }
+// Everything a new game needs, built from the booking. Guests are placed as invited until they tap their name.
+function nightFrom(p) {
+  const at = Date.now(), n = { title: p.title || 'Only the Finest', now: 1, max: +p.max || 6, made: at, 'crews/away': { name: 'Far away', order: 99 } };
+  if (p.line) n.line = p.line; if (p.when) n.when = p.when; if (p.hopMin) n.hopMin = p.hopMin; if (p.need) n.need = p.need;
+  planCrews(p).filter(c => c.name || people(c.people).length).forEach((c, i) => { n['crews/' + c.id] = { name: c.name || people(c.people).join(' and '), order: i + 1 }; people(c.people).forEach(name => { n['players/p' + rid(12)] = { name, crew: c.id, wait: true }; }); });
+  people(p.away).forEach(name => { n['players/p' + rid(12)] = { name, crew: 'away', wait: true }; });
+  const c1 = planCrews(p)[0]; if (p.first && p.first.pick) n['stops/s1'] = { ...p.first, crew: c1.id, stage: 'guess' };
+  Object.values(p.ideas || {}).forEach((text, i) => { n['ideas/i' + rid(10)] = { text, by: p.host || 'The host', crew: 'host', at: at + i }; });
+  if (p.toast) n['toasts/t' + rid(10)] = { text: p.toast, by: p.host || 'The host', at };
+  return n;
+}
 const cell = (ic, t, sub, a, v = '') => `<button class="cell" data-a="${a}" data-v="${esc(v)}">${I(ic)}<span>${t}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
 const appCell = (ic, t, sub, href, web, copyText = '') => `<a class="cell" href="${esc(href)}" data-a="app" data-v="${esc(copyText)}" data-w="${esc(web)}" data-t="${esc(t)}">${I(ic)}<span>${t}<small>${sub}</small></span></a>`;
 const bar = (t, sub, back) => `<div class="bar">${back ? `<button data-a="sheet" data-v="home" aria-label="Back">${I('back')}</button>` : ''}<div><h2>${t}</h2>${sub ? `<p class="soft" style="margin:4px 0 0">${sub}</p>` : ''}</div><button data-a="shut" aria-label="Close">${I('x')}</button></div>`;
@@ -243,7 +305,7 @@ const HOW = `<section><details id="d-how"><summary>How does this work?</summary>
 // ── Screens ──
 function start() {
   const db = mem.get('db') || '', on = DEFAULT_DB || framed;
-  return `${hero()}${mem.get('last') && !framed ? `<section class="hot"><h2>Welcome back</h2>${B('resume', 'Return to your night', 'go')}</section>` : ''}<section><h2>Start the night</h2><p class="soft">You set it up once. Everyone else just opens your link.</p>
+  return `${hero()}${mem.get('last') && !framed ? `<section class="hot"><h2>Welcome back</h2>${B('resume', 'Return to your night', 'go')}</section>` : ''}${framed ? '' : `<section><h2>Book a night</h2><p class="soft">Answer a few questions once. The crews, guests and first stop are saved, ready to load.</p>${B('book', mem.get('draft') ? 'Finish your booking' : 'Start the interview', 'go')}<div class="mid">${B('sharebook', 'Send the interview to someone', 'plain')}</div></section>${(mem.get('bookings') || []).length ? `<section><h2>Your bookings</h2><div class="cells">${mem.get('bookings').map(b => cell('finest', esc(b.title), esc(b.sub), 'openplan', b.hash)).join('')}</div></section>` : ''}`}<section>${framed ? '' : '<details id="d-quick"><summary>Quick start without a booking</summary>'}<p class="soft">You set it up once. Everyone else just opens your link.</p>
   ${F('n-me', 'Your name', 'Capn')}
   ${Array.from({ length: crewCount }, (_, i) => F('n-c' + i, i ? `Crew ${i + 1}` : 'Crew 1, picks the first stop', i ? 'The home team' : 'The out-of-towners')).join('')}
   ${crewCount < 6 ? B('addcrew', 'Add another crew', 'plain') : ''}
@@ -251,12 +313,12 @@ function start() {
   ${on ? '' : F('n-db', 'Firebase database address', 'https://your-project-default-rtdb.firebaseio.com', db, 'inputmode="url" maxlength="200"')}
   ${framed ? '' : B('create', 'Start and get the link', 'go')}
   ${B('practice', framed ? 'Try it on this phone' : 'Practice first, on this phone only', framed ? 'go' : 'plain')}
-  ${framed ? '<p class="small soft">This is the practice copy. It stays on this phone and doesn’t sync.</p>' : ''}</section>`;
+  ${framed ? '<p class="small soft">This is the practice copy. It stays on this phone and doesn’t sync.</p>' : '</details>'}</section>`;
 }
 function join() {
   return `${hero()}<section><h2 class="mid">${S.crews ? 'Your presence is requested' : loaded ? 'Nothing here yet' : 'Finding the party…'}</h2>
-  ${link === 'denied' ? '<p>The database is refusing this page. Whoever set it up needs to publish the rules.</p>' : !S.crews ? `<p class="soft">${loaded ? 'This link has no night behind it. Ask for a fresh one.' : 'One moment.'}</p>` : `<p class="soft mid">Flower City. Flour City. Only the finest.<br>Black tie optional, ugly sweater welcome.</p>${F('j-me', '1. Type your first name', 'First name')}
-  <p style="font-weight:600;margin-top:18px">2. Tap who you’re with</p>${G.crews(S).filter(c => c.id !== 'away').map(c => B('join', esc(c.name), 'pick on', c.id)).join('')}${B('join', 'I’m far away, playing along', 'pick', 'away')}<p class="small soft">That’s it. No account, no app.</p>`}</section>${S.crews ? `<section><details id="d-iam"><summary>Already playing? Find your name</summary>${Object.entries(S.players || {}).map(([id, p]) => B('iam', esc(p.name), 'pick', id)).join('')}</details></section>${HOW}` : ''}`;
+  ${link === 'denied' ? '<p>The database is refusing this page. Whoever set it up needs to publish the rules.</p>' : !S.crews ? `<p class="soft">${loaded ? 'This link has no night behind it. Ask for a fresh one.' : 'One moment.'}</p>` : `<p class="soft mid">${S.when ? `<b>${esc(whenText(S.when))}</b><br>` : ''}${S.line ? esc(S.line) : 'Flower City. Flour City. Only the finest.<br>Black tie optional, ugly sweater welcome.'}</p>${(() => { const inv = Object.entries(S.players || {}).filter(([, p]) => p.wait); return inv.length ? `<h3 class="mid" style="margin-top:18px">Tap your name</h3>${inv.map(([id, p]) => B('iam', esc(p.name), 'pick on', id)).join('')}<h3 class="mid" style="margin-top:28px">Not listed?</h3>` : ''; })()}${F('j-me', '1. Type your first name', 'First name')}
+  <p style="font-weight:600;margin-top:18px">2. Tap who you’re with</p>${G.crews(S).filter(c => c.id !== 'away').map(c => B('join', esc(c.name), 'pick on', c.id)).join('')}${B('join', 'I’m far away, playing along', 'pick', 'away')}<p class="small soft">That’s it. No account, no app.</p>`}</section>${S.crews ? `<section><details id="d-iam"><summary>Already playing? Find your name</summary>${Object.entries(S.players || {}).filter(([, p]) => !p.wait).map(([id, p]) => B('iam', esc(p.name), 'pick', id)).join('')}</details></section>${HOW}` : ''}`;
 }
 
 function reveal(n) {
@@ -317,7 +379,7 @@ function finale() {
   return `${hero()}${glasses()}<section class="hot"><h2>${r ? `${esc(r.name)} takes the night` : 'That’s the night'}</h2><p class="soft">${r ? `${r.score.toFixed(1)} out of 10. ` : ''}Top of the points: ${esc(top)}.</p></section>${lineCard()}${finestList()}${B('copyres', I('share') + 'Share the results', 'go')}<p class="soft">Get everyone home safe: walk, ride or sober driver.</p>${away() ? '' : rideHome()}${toasts()}`;
 }
 function crewsTab() {
-  const p = G.points(S), who = c => Object.entries(S.players || {}).filter(([, x]) => x.crew === c).map(([id, x]) => `${x.name}, ${titleOf(id)}`), n = G.now(S);
+  const p = G.points(S), who = c => Object.entries(S.players || {}).filter(([, x]) => x.crew === c).map(([id, x]) => x.wait ? `${x.name}, invited` : `${x.name}, ${titleOf(id)}`), n = G.now(S);
   return `<h2>Crews</h2><section><ul class="list">${board().map(c => `<li><span><b>${esc(c.name)}</b><br><span class="soft small">${who(c.id).map(esc).join('<br>') || 'Nobody yet'}</span></span><span class="num">${c.pts}</span></li>`).join('')}</ul>${p.log.length ? `<details><summary>Where the points came from</summary><ul class="list">${p.log.map(l => `<li><span>${esc(crewName(l.crew))}<br><span class="soft small">${esc(l.why)}</span></span><b>${l.pts > 0 ? '+' : ''}${l.pts}</b></li>`).join('')}</ul></details>` : ''}</section>
   ${host ? `<section><h3>Bring people in</h3>${qr(shareLink())}<p class="soft">Scan it, or send the link. Works from anywhere.</p>${B('sharelink', I('share') + 'Invite people', 'go')}<div class="mid">${B('copylink', 'Copy the link', 'plain')}</div></section><section><details id="d-hs"><summary>Keep it on your Home Screen</summary><p>${apple ? 'In Safari, tap the Share button, then <b>Add to Home Screen</b>.' : 'In your browser’s menu, tap <b>Add to Home screen</b>.'} It opens full screen, like an app.</p><p class="soft">The first time, tap <b>Already playing?</b> and choose your name.</p></details></section>` : '<section><h3>Practice night</h3><p class="soft">This copy lives on this phone only.</p>' + B('quit', 'Clear it and start over') + '</section>'}
   ${away() ? '' : `<section><details id="d-run"><summary>Host tools: fix or change things</summary>
@@ -330,8 +392,8 @@ function crewsTab() {
   ${F('h-name', `Fix the name of stop ${n}`, 'Leave blank to keep it')}${B('rename', 'Save the name')}
   <label for="h-ac">Give or take points</label><select id="h-ac">${G.crews(S).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>${F('h-why', 'What for?', 'Best toast of the night')}<div class="row" style="margin-top:8px">${B('adj', '+1', '', 1)}${B('adj', '+3', '', 3)}${B('adj', '−1', '', -1)}</div>
   ${F('h-new', 'Add a crew', 'Late arrivals')}${B('newcrew', 'Add them')}
-  ${host ? B('reload', 'Load the newest version on every phone', 'plain') : ''}</details></section>`}
-  <section><details id="d-me"><summary>You’re ${esc(me().name)}, ${titleOf(pid)}</summary>${F('m-n', 'Name', '', me().name)}<label for="m-c">Crew</label><select id="m-c">${G.crews(S).map(c => `<option value="${esc(c.id)}"${c.id === me().crew ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select><div style="margin-top:10px">${B('saveme', 'Save')}</div></details><p class="small soft">Anyone with the link can see and change this night. Version ${VERSION}.</p></section>`;
+  ${host ? `<h3 style="margin-top:22px">Use this again</h3><p class="soft">Saves the crews, names and settings as a booking.</p>${B('savesetup', 'Save this setup')}` : ''}${host ? B('reload', 'Load the newest version on every phone', 'plain') : ''}</details></section>`}
+  <section><details id="d-me"><summary>You’re ${esc(me().name)}, ${titleOf(pid)}</summary>${F('m-n', 'Name', '', me().name)}<label for="m-c">Crew</label><select id="m-c">${G.crews(S).map(c => `<option value="${esc(c.id)}"${c.id === me().crew ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select><div style="margin-top:10px">${B('saveme', 'Save')}</div></details><p class="small soft">Anyone with the link can see and change this night. Version ${VERSION}.</p>${host ? B('home', 'Back to the start page', 'plain') : ''}</section>`;
 }
 function qr(t) { const m = window.makeQR(t); if (!m) return ''; const n = m.length + 8; let d = ''; m.forEach((r, y) => r.forEach((v, x) => { if (v) d += `M${x + 4} ${y + 4}h1v1h-1z`; })); return `<svg class="qr" viewBox="0 0 ${n} ${n}" role="img" aria-label="QR code for tonight's link" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n}v${n}H0z"/><path fill="#000" d="${d}"/></svg>`; }
 
@@ -341,13 +403,13 @@ function render(force) {
   const a = document.activeElement;
   if (!force && a && /INPUT|SELECT/.test(a.tagName)) { dirty = true; return; }
   dirty = false;
-  const ready = room && me() && S.crews, key = [room, !!ready, tab, S.now, G.stage(S, G.now(S)), !!S.over].join(), keep = {}, open = [...document.querySelectorAll('details[id][open]')].map(d => d.id);
+  const ready = !mode && room && me() && S.crews, key = [mode + step + room, !!ready, tab, S.now, G.stage(S, G.now(S)), !!S.over].join(), keep = {}, open = [...document.querySelectorAll('details[id][open]')].map(d => d.id);
   if (key === lastKey) document.querySelectorAll('#app input,#app select:not([data-c])').forEach(e => { keep[e.id] = e.value; });
-  if (key !== lastKey && !lastKey.startsWith([room, !!ready, tab, S.now].join() + ',' + G.stage(S, G.now(S)))) scrollTo(0, 0);
+  if (key !== lastKey && !lastKey.startsWith([mode + step + room, !!ready, tab, S.now].join() + ',' + G.stage(S, G.now(S)))) scrollTo(0, 0);
   lastKey = key;
   document.body.className = ready ? 'playing' : '';
-  $('head').innerHTML = `${lights()}<div class="row" style="padding:4px 0 0"><h1 style="flex:1 1 100%">${esc(S.title || 'Only the Finest')}</h1>${ready ? `<span class="small soft mid ${link === 'on' ? 'ok' : ''}" id="link">${linkText()}</span>` : ''}</div>`;
-  $('app').innerHTML = !room ? start() : !ready ? join() : { tonight, ideas: ideasTab, finest: finestTab, crews: crewsTab }[tab]();
+  $('head').innerHTML = `${lights()}<div class="row" style="padding:4px 0 0"><h1 style="flex:1 1 100%">${esc((!S.plan && S.title) || 'Only the Finest')}</h1>${ready ? `<span class="small soft mid ${link === 'on' ? 'ok' : ''}" id="link">${linkText()}</span>` : ''}</div>`;
+  $('app').innerHTML = mode === 'book' ? interview() : !room ? start() : S.plan ? planPage() : !ready ? join() : { tonight, ideas: ideasTab, finest: finestTab, crews: crewsTab }[tab]();
   $('nav').hidden = !ready; const wait = ready ? G.ideas(S).filter(i => i.state === 'open' && !(i.votes || {})[pid]).length : 0;
   $('nav').innerHTML = [['tonight', 'Tonight'], ['ideas', 'Ideas' + (wait ? ` (${wait})` : '')], ['finest', 'The list'], ['crews', 'Crews']].map(([k, t]) => B('tab', I(k) + `<span>${t}</span>`, tab === k ? 'on' : '', k)).join('');
   for (const id in keep) if ($(id) && keep[id]) $(id).value = keep[id];
@@ -402,7 +464,34 @@ const ACT = {
   keepride(name, tel) { mem.set('rides', [...(mem.get('rides') || []), { name: name || 'My ride', tel }].slice(-5)); sheet = 'home'; drawSheet(); },
   saveride() { const tel = val('r-tel'); if (!cleanTel(tel)) return $('r-tel').focus(); ACT.keepride(val('r-name'), tel); },
   unride(v) { mem.set('rides', (mem.get('rides') || []).filter((_, i) => i !== +v)); drawSheet(); },
-  iam(v) { if (!(S.players || {})[v]) return; pid = v; mem.set('pid', v); mem.set('last', location.hash); render(true); note(`Welcome back, ${me().name}.`); },
+  iam(v) { const who = (S.players || {})[v]; if (!who) return; pid = v; if (who.wait) write({ [`players/${v}/wait`]: null }); mem.set('pid', v); mem.set('last', location.hash); render(true); note(`Welcome back, ${me().name}.`); },
+  book() { const d = mem.get('draft'); D = d ? { ...blank(), ...d.D } : blank(); editingPlan = false; mode = 'book'; goStep(d ? Math.min(d.step, STEPS) : 0); },
+  prev() { collect(); if (step) return goStep(step - 1); mode = null; if (location.hash === '#book') location.hash = ''; render(true); },
+  next() {
+    collect(); if (step === 0 && !D.host) return note('Add the host’s name first.');
+    if (step === 0) { const c = D.crews.c1; if (!Object.values(D.crews).some(x => x.people)) c.people = ''; }
+    if (step === 3 && planCrews(D).filter(c => c.name || people(c.people).length).length < 2) return note('Add at least two crews.');
+    goStep(step + 1); if (!editingPlan) mem.set('draft', { D, step });
+  },
+  occ(v) { D.occasion = v; if ($('v-occ')) $('v-occ').value = ''; ACT.next(); },
+  stops(v) { D.max = +v; render(true); },
+  morecrew() { collect(); const n = Object.keys(D.crews).length + 1; D.crews['c' + n] = { name: '', people: '', order: n }; const y = scrollY; render(true); planCrews(D).forEach((c, i) => { $('v-c' + i).value = c.name; $('v-p' + i).value = c.people; }); scrollTo(0, y); },
+  async saveplan() {
+    const p = JSON.parse(JSON.stringify(D)); for (const id in p.crews) if (!p.crews[id].name && !people(p.crews[id].people).length) delete p.crews[id];
+    if (editingPlan) { write({ plan: p }); remember(room, p); mode = null; render(true); return note('Booking updated.'); }
+    p.made = Date.now(); const code = rid(18); if (!await send(code, { plan: p })) return; remember(code, p); mem.set('draft', null); mode = null; location.hash = hashFor(code);
+  },
+  editplan() { D = { ...blank(), ...JSON.parse(JSON.stringify(S.plan)) }; editingPlan = true; mode = 'book'; goStep(0); },
+  async startplan() { const code = rid(18); if (!await send(code, nightFrom(S.plan))) return; write({ ['nights/' + code]: Date.now() }); await send(room, { ['nights/' + code]: Date.now() }); tab = 'crews'; location.hash = hashFor(code); },
+  opennight(v) { location.hash = hashFor(v); }, openplan(v) { location.hash = v; }, home() { location.hash = ''; },
+  async shareplan() { const url = linkFor(room); if (navigator.share) { try { await navigator.share({ title: S.plan.title, text: 'Here’s the booking for our night. Open it to start.', url }); } catch {} } else copy(url); },
+  async sharebook() { const url = linkFor('book'); if (navigator.share) { try { await navigator.share({ title: 'Only the Finest', text: 'Answer a few questions to book your night. When you’re done, send me the booking.', url }); } catch {} } else copy(url); },
+  async savesetup() {
+    const p = blank(); p.host = me().name; p.title = S.title || p.title; p.line = S.line || ''; p.max = G.max(S); p.hopMin = S.hopMin || 15; p.need = S.need || 3; p.crews = {}; p.made = Date.now();
+    const of = c => Object.values(S.players || {}).filter(x => x.crew === c).map(x => x.name.replace(/,/g, ' ')).join(', ');
+    G.crews(S).filter(c => c.id !== 'away').forEach((c, i) => { p.crews[c.id] = { name: c.name, people: of(c.id), order: i + 1 }; }); p.away = of('away');
+    const code = rid(18); if (await send(code, { plan: p })) { remember(code, p); note('Saved. It’s under Your bookings on the start page.'); }
+  },
   resume() { location.hash = mem.get('last'); },
   async sharelink() { if (navigator.share) { try { await navigator.share({ title: 'Only the Finest', text: 'Your presence is requested.', url: shareLink() }); } catch {} } else copy(shareLink()); },
   guess() { const t = val('g-t'), n = G.now(S); if (!t) return note('Type a guess first.'); write({ [`guesses/s${n}/${pid}`]: t }); note('Locked in.'); },
@@ -443,7 +532,8 @@ $('sheet').addEventListener('close', () => { sheet = null; });
 // ── Boot ──
 function boot() {
   const m = decodeURIComponent(location.hash.slice(1)).match(/^([a-z0-9]{16,24})(?:\/(.+))?$/), h = m && cleanDb(m[2] || DEFAULT_DB);
-  if (es) es.close(); es = null; S = {}; loaded = false; seenReload = null; helping = 0; editing = false; found = null;
+  if (/^#book(\/|$)/.test(location.hash)) { if (es) es.close(); es = null; const h = cleanDb(location.hash.slice(6)); if (h) mem.set('db', 'https://' + h); room = host = null; S = {}; return ACT.book(); }
+  mode = null; if (es) es.close(); es = null; S = {}; loaded = false; seenReload = null; helping = 0; editing = false; found = null;
   if (m && h) { room = m[1]; host = h; q = mem.get('q:' + room) || []; render(true); connect(); }
   else { host = null; const p = mem.get('practice'); if (p && p.crews && !m) { room = 'practice'; S = p; loaded = true; } else room = null; render(true); if (m) note('That link is missing its database. Ask for a fresh one.'); }
 }

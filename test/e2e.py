@@ -18,7 +18,7 @@ with sync_playwright() as p:
         x=g.evaluate('document.documentElement.scrollWidth-innerWidth'); 
         if x>0: errs.append(f'overflow {w} {x}')
     A=phone('A'); A.goto(U); A.screenshot(path='/tmp/0.png',full_page=True); ov(A,'start')
-    A.fill('#n-me','Capn'); A.fill('#n-db','http://localhost:8123'); tap(A,'create'); see(A,'Bring people in'); A.wait_for_function("document.getElementById('link').textContent=='Live'")
+    A.locator('#d-quick summary').click(); A.fill('#n-me','Capn'); A.fill('#n-db','http://localhost:8123'); tap(A,'create'); see(A,'Bring people in'); A.wait_for_function("document.getElementById('link').textContent=='Live'")
     A.screenshot(path='/tmp/1.png',full_page=True); link=A.url; print(link)
     B=phone('B');C=phone('C');Z=phone('Z')
     for g,n,c in((B,'Bro','c1'),(C,'Sis','c1'),(Z,'Remote <b>','away')):
@@ -66,6 +66,18 @@ with sync_playwright() as p:
     A.reload(); see(A,'takes the night'); 
     tap(A,'tab','crews'); A.locator('#d-run summary').click(); tap(A,'reopen'); see(Z,'Backroom')
     Y=phone('Y'); Y.goto(link); Y.locator('#d-iam summary').click(); Y.locator('[data-a=iam]',has_text='Sis').click(); see(Y,'Backroom'); assert get('_db').decode().count('"Sis"')==1; Y.goto(U); tap(Y,'resume'); see(Y,'Backroom'); print('return ok')
-    X=phone('X'); X.goto(U); X.fill('#n-me','Solo'); tap(X,'practice'); see(X,'choosing stop 1'); tap(X,'helper'); X.fill('#k-pick','Q'); tap(X,'seal'); X.reload(); see(X,'Where are we headed'); print('practice ok')
+    # booking: interview, save, load on another phone, start, tap your name
+    tap(A,'tab','crews') if False else None
+    K=phone('K'); K.goto(U+'#book/localhost:8123'); K.fill('#v-host','Dana'); tap(K,'next'); tap(K,'occ','Reunion'); K.fill('#v-when','2027-01-16T19:30'); tap(K,'next')
+    K.fill('#v-c0','The Rivers'); K.fill('#v-p0','Dana, Lee'); K.fill('#v-c1','The Lakes'); K.fill('#v-p1','Jo, Max'); tap(K,'morecrew'); K.screenshot(path='/tmp/k3.png',full_page=True); ov(K,'crews q'); assert K.input_value('#v-p1')=='Jo, Max'
+    tap(K,'next'); tap(K,'stops','4'); tap(K,'next'); K.fill('#k-pick','Secret Spot'); K.fill('#k-hint','It is shiny'); tap(K,'next'); K.fill('#v-line','Together again <i>'); K.fill('#v-toast','To us'); K.fill('#v-i0','Sing a carol'); K.reload(); see(K,'Make it personal'); K.fill('#v-line','Together again <i>'); K.fill('#v-toast','To us'); K.fill('#v-i0','Sing a carol')
+    tap(K,'next'); see(K,'Secret Spot'); see(K,'Jo, Max'); K.screenshot(path='/tmp/k8.png',full_page=True); tap(K,'prev'); assert K.input_value('#v-toast')=='To us'; tap(K,'next'); tap(K,'saveplan'); K.locator('[data-a=startplan]').wait_for(); plan=K.url
+    W=phone('W'); W.goto(plan); W.locator('[data-a=startplan]').wait_for(); W.screenshot(path='/tmp/k9.png',full_page=True); tap(W,'editplan')
+    for _ in range(7): tap(W,'next')
+    tap(W,'saveplan'); tap(W,'startplan'); see(W,'Tap your name'); see(W,'Together again <i>'); see(W,'Saturday, January 16'); assert 'Secret Spot' not in W.inner_text('body'); W.screenshot(path='/tmp/k10.png',full_page=True); night=W.url; W.locator('[data-a=iam]',has_text='Jo').click(); see(W,'invited'); assert W.locator('[data-a=sharelink]').is_visible()
+    tap(W,'tab','tonight'); see(W,'It is shiny'); see(W,'To us'); assert '4' in W.locator('#glasses').text_content() and '5' not in W.locator('#glasses').text_content()
+    K.goto(night); see(K,'Tap your name'); assert K.locator('[data-a=iam]',has_text='Jo').is_visible()==False; K.locator('[data-a=iam]',has_text='Dana').click(); see(K,'Secret Spot')
+    W.goto(plan); see(W,'Open tonight'); tap(W,'opennight'); W.locator('#nav').wait_for(); tap(W,'tab','crews'); W.locator('#d-run summary').click(); tap(W,'savesetup'); see(W,'Saved. It'); tap(W,'home'); W.locator('[data-a=openplan]').nth(1).wait_for(); W.screenshot(path='/tmp/k11.png',full_page=True); W.locator('[data-a=openplan]').first.click(); see(W,'Dana, Lee'); print('booking ok')
+    X=phone('X'); X.goto(U); X.locator('#d-quick summary').click(); X.fill('#n-me','Solo'); tap(X,'practice'); see(X,'choosing stop 1'); tap(X,'helper'); X.fill('#k-pick','Q'); tap(X,'seal'); X.reload(); see(X,'Where are we headed'); print('practice ok')
     b.close()
 print('ERRORS',errs)
