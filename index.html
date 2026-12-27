@@ -21,6 +21,8 @@ button,input,select{font:inherit;color:inherit}
 button{min-height:48px;border:0;border-radius:14px;padding:10px 16px;font-weight:800;background:var(--rule);color:var(--ink);cursor:pointer;touch-action:manipulation}
 button.go{width:100%;background:var(--sun);color:#2b0713;font-size:19px;min-height:56px;margin-top:10px}
 .hot button.go{background:#2b0713;color:var(--sun)}
+a.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;padding:10px 14px;font-weight:800;background:var(--rule);color:var(--ink);text-decoration:none;text-align:center}
+.hit{display:block;width:100%;text-align:left;margin-top:8px;font-weight:600}a{color:inherit}
 button.plain{background:none;text-decoration:underline;font-weight:600;padding-inline:4px}
 button:disabled{opacity:.45}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
@@ -204,7 +206,7 @@ code{overflow-wrap:anywhere;font-size:15px}
 {
 // ── Settings. Paste your Firebase address here to skip that field when starting a night. ──
 const DEFAULT_DB = "https://onlythefinest-db-default-rtdb.firebaseio.com";
-const VERSION = '1.0';
+const VERSION = '1.1';
 
 const G = window.OTF, $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -212,11 +214,11 @@ const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abc
 const mem = { get(k) { try { return JSON.parse(localStorage.getItem('otf:' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('otf:' + k, JSON.stringify(v)); } catch {} } };
 const framed = (() => { try { return self !== top; } catch { return true; } })();
 const FUN = { fun: 'Fun', venue: 'Venue', drink: 'Drink', finest: 'Only the finest' };
-const MODES = { walk: 'Walking', ride: 'Rideshare or cab', drive: 'Sober driver' };
+const MODES = { walk: 'Walking', ride: 'Rideshare or cab', drive: 'Sober driver or a friend' };
 const COLORS = ['#ffe14d', '#8fd8ff', '#ff7f6e', '#b79bff', '#ffb0d0', '#ffa63d'];
 const SPARKS = ['One-minute napkin portrait of the person on your left. Table votes the finest', 'Everyone gives a ten-second toast. It has to end with “only the finest”', 'Swap seats so nobody sits next to their partner', 'Tell the story of how you met, told by the other person', 'Order for someone else without telling them what it is', 'Ask the bartender for their finest story', 'Recreate an old photo of the group', 'Pick one song that sums up the group and get it played', 'Two truths and a lie, wedding edition', 'Sculpt something from what is on the table. Art class rules', 'Call the friend who should be here', 'Next round: everyone talks like an art critic'];
 
-let S = {}, room = null, host = null, tab = 'tonight', link = 'off', pid = mem.get('pid'), q = [], es = null, beat = 0, flushing = false, dirty = false, sealed = false, seenReload = null, crewCount = 2, noteT, retryT;
+let S = {}, room = null, host = null, tab = 'tonight', link = 'off', pid = mem.get('pid'), q = [], es = null, beat = 0, flushing = false, dirty = false, sealed = false, editing = false, found = null, geo = null, seenReload = null, crewCount = 2, noteT, retryT;
 if (!pid) { pid = 'p' + rid(12); mem.set('pid', pid); }
 
 // ── Database connection ──
@@ -227,7 +229,7 @@ function cleanDb(t) {
   return /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(h) ? h : null;
 }
 const api = () => `${/^(localhost|127)/.test(host) ? 'http' : 'https'}://${host}/rooms/${room}.json`;
-const shareLink = () => location.href.split('#')[0] + '#' + room + (host && host !== cleanDb(DEFAULT_DB) ? '/' + host : '');
+const shareLink = () => location.origin + location.pathname + '#' + room + (host && host !== cleanDb(DEFAULT_DB) ? '/' + host : '');
 const saveQ = () => mem.set('q:' + room, q);
 
 function write(p) {
@@ -260,7 +262,7 @@ function connect() {
     if (kind === 'put') S = G.put(S, m.path, m.data); else S = G.patch(S, m.path, m.data);
     q.forEach(p => { S = G.patch(S, '', p); });
     setLink('on'); if (!loaded) loaded = true;
-    if (seenReload === null) seenReload = S.reload || 0; else if ((S.reload || 0) > seenReload) return location.reload();
+    if (seenReload === null) seenReload = S.reload || 0; else if ((S.reload || 0) > seenReload) return location.replace(location.origin + location.pathname + '?v=' + Date.now() + location.hash);
     render(); flush();
   };
   mine.addEventListener('put', take('put')); mine.addEventListener('patch', take('patch'));
@@ -287,6 +289,50 @@ async function copy(t) { try { await navigator.clipboard.writeText(t); note('Cop
 const B = (a, t, c = '', v = '') => `<button data-a="${a}" data-v="${esc(v)}" class="${c}">${t}</button>`;
 const F = (id, l, ph = '', v = '', x = '') => `<label for="${id}">${l}</label><input id="${id}" placeholder="${esc(ph)}" value="${esc(v)}" autocomplete="off" maxlength="90" ${x}>`;
 const val = id => ($(id) ? $(id).value.trim() : '');
+
+// ── Getting there and getting home ──
+const enc = encodeURIComponent, apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
+const A = (href, t, a = '', v = '') => `<a class="btn" href="${esc(href)}"${/^https/.test(href) ? ' target="_blank" rel="noopener"' : ''}${a ? ` data-a="${a}" data-v="${esc(v)}"` : ''}>${t}</a>`;
+const coords = st => typeof st.lat === 'number' && typeof st.lon === 'number';
+function uber(st) {
+  if (!st) return 'https://m.uber.com/ul/?action=setPickup&pickup=my_location';
+  return 'https://m.uber.com/ul/?action=setPickup&pickup=my_location' + (coords(st) ? `&dropoff[latitude]=${st.lat}&dropoff[longitude]=${st.lon}` : '') + `&dropoff[nickname]=${enc(st.pick || '')}&dropoff[formatted_address]=${enc(st.addr || st.pick || '')}`;
+}
+const lyft = st => 'https://lyft.com/ride?id=lyft' + (st && coords(st) ? `&destination[latitude]=${st.lat}&destination[longitude]=${st.lon}` : '');
+const maps = st => { const d = enc([st.pick, st.addr].filter(Boolean).join(', ')); return apple ? 'https://maps.apple.com/?daddr=' + d : 'https://www.google.com/maps/dir/?api=1&destination=' + d; };
+function rideTo(st) {
+  const where = st.addr || st.pick;
+  return `<p><b>${esc(st.pick)}</b><br>${st.addr ? esc(st.addr) : '<span class="soft">No address yet.</span>'}</p><div class="row">${A(maps(st), 'Directions')}${A(uber(st), 'Uber', 'ride', where)}${A(lyft(st), 'Lyft', 'ride', where)}</div><p class="small soft">Uber and Lyft also copy the address, in case you need to paste it.</p>`;
+}
+const cleanTel = t => { const d = String(t || '').replace(/[^\d+]/g, ''); return d.replace(/\D/g, '').length >= 7 ? d : ''; };
+function whereNow() { const n = G.now(S), k = G.after(S, n, 'here') ? n : n - 1; return k > 0 ? G.stop(S, k) : null; }
+function rideHome() {
+  const list = mem.get('rides') || [], w = whereNow(), body = `Can you come get us?${w && w.pick ? ` We’re at ${[w.pick, w.addr].filter(Boolean).join(', ')}.` : ''}`;
+  return `<section><details id="d-ride"><summary>Need a ride?</summary><div class="row">${A(uber(), 'Uber')}${A(lyft(), 'Lyft')}</div>
+  <h3 style="margin-top:18px">Phone a ride</h3>${list.length ? `<ul class="list">${list.map((c, i) => `<li style="flex-wrap:wrap"><span style="flex:1 1 100%">${esc(c.name)} <span class="soft small">${esc(c.tel)}</span></span>${A('tel:' + cleanTel(c.tel), 'Call')}${A(`sms:${cleanTel(c.tel)}?&body=${enc(body)}`, 'Text')}${B('unride', 'Remove', 'plain', i)}</li>`).join('')}</ul>` : '<p class="soft">Add the friend, family member or cab company you’d call.</p>'}
+  ${navigator.contacts && navigator.contacts.select ? B('contact', 'Choose from my contacts', 'go') : ''}
+  <label for="r-name">Their name</label><input id="r-name" maxlength="40" autocomplete="off" placeholder="Sam, or the cab company"><label for="r-tel">Phone number</label><input id="r-tel" type="tel" inputmode="tel" maxlength="24" autocomplete="off" placeholder="585 555 0142"><div style="margin-top:10px">${B('saveride', 'Save my ride')}</div>
+  <p class="small soft">Saved on this phone only. Nobody else in the game sees it.</p></details></section>`;
+}
+function pickForm(st, save) {
+  return `<section>${F('k-pick', 'Where are we going?', 'Name of the place', st.pick)}${F('k-addr', 'Address', 'Street and town, or paste it', st.addr).replace('maxlength="90"', 'maxlength="160"')}
+  <div style="margin-top:8px">${B('findaddr', found === 'busy' ? 'Looking…' : 'Find the address')}</div>${Array.isArray(found) ? found.length ? found.map((f, i) => `<button class="hit" data-a="useaddr" data-v="${i}">${esc(f.name)}<br><span class="soft small">${esc(f.addr)}</span></button>`).join('') + '<p class="small soft">Search by <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>' : '<p class="soft">Couldn’t find it. Add the town and try again, or paste the address from your maps app.</p>' : ''}
+  ${F('k-hint', 'One hint for the guessers', 'They have a pool table and bad art', st.hint)}${save}</section>`;
+}
+async function search(t) {
+  const near = await new Promise(ok => { const w = whereNow(); if (w && coords(w)) return ok(w); if (!navigator.geolocation) return ok(null); setTimeout(() => ok(null), 9000); navigator.geolocation.getCurrentPosition(p => ok({ lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2) }), () => ok(null), { timeout: 8000, maximumAge: 6e5 }); });
+  const get = async u => { const c = new AbortController(), k = setTimeout(() => c.abort(), 7000); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw 0; return await r.json(); } finally { clearTimeout(k); } };
+  const line = a => [[a.house_number || a.housenumber, a.road || a.street].filter(Boolean).join(' '), a.village || a.town || a.city || a.hamlet || a.county, a.state].filter(Boolean).join(', ');
+  try {
+    const box = near ? `&viewbox=${near.lon - .5},${near.lat + .4},${near.lon + .5},${near.lat - .4}` : '';
+    const r = await get(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=4${box}&q=${enc(t)}`);
+    if (r.length) return r.map(x => ({ name: x.name || line(x.address || {}), addr: line(x.address || {}) || x.display_name, lat: +x.lat, lon: +x.lon }));
+  } catch {}
+  try {
+    const r = await get(`https://photon.komoot.io/api/?limit=4${near ? `&lat=${near.lat}&lon=${near.lon}` : ''}&q=${enc(t)}`);
+    return r.features.map(x => ({ name: x.properties.name || line(x.properties), addr: line(x.properties), lat: x.geometry.coordinates[1], lon: x.geometry.coordinates[0] }));
+  } catch { return []; }
+}
 
 // ── The palette: one paint well per stop ──
 function palette() {
@@ -326,15 +372,15 @@ function reveal(n) {
 
 function tonight() {
   if (S.over) return finale();
-  const n = G.now(S), st = G.stop(S, n), stage = G.stage(S, n), pk = G.picker(S, n), mine = me().crew === (pk || {}).id, who = esc(names(n)), first = n === 1;
+  const n = G.now(S), st = G.stop(S, n), stage = G.stage(S, n), pk = G.picker(S, n), mine = me().crew === (pk || {}).id, who = esc(names(n)), first = n === 1, peeked = !!(st.peek || {})[pid];
   const gs = G.guesses(S, n), myG = ((S.guesses || {})['s' + n] || {})[pid]; let h = '';
-  if (stage === 'plan') h = mine || sealed ? `<section class="hot"><h2>Stop ${n} is yours</h2><p class="soft">Seal it. Nobody sees the name until you arrive.</p></section><section>${F('k-pick', 'Where are we going?', 'Name of the place')}${F('k-hint', 'One hint for the guessers', 'They have a pool table and bad art')}${B('seal', 'Seal the pick', 'go')}</section>`
+  if (stage === 'plan') h = mine || sealed ? `<section class="hot"><h2>Stop ${n} is yours</h2><p class="soft">Seal it. Nobody sees the name until you arrive.</p></section>${pickForm({}, B('seal', 'Seal the pick', 'go'))}`
     : `<section class="hot"><h2>${who} ${/s$/i.test(names(n)) ? 'are' : 'is'} choosing stop ${n}</h2><p class="soft">Phones down until the hint lands.</p></section>${away() ? '' : B('forthem', 'Enter it for them', 'plain')}`;
   if (stage === 'guess') h = `<section class="hot"><p class="soft">Stop ${n}, picked by ${who}</p><h2>${st.hint ? `“${esc(st.hint)}”` : 'No hint. Bold.'}</h2></section>
-    <section>${mine ? `<h3>${gs.length} ${gs.length === 1 ? 'guess' : 'guesses'} in</h3><p>Your sealed pick: <b>${esc(st.pick)}</b></p><p class="soft">Stump everyone for +${G.PTS.stumped}. Keep a straight face.</p>` : `<h3>Where are we headed?</h3>${F('g-t', 'Your guess, locked when we leave', 'Name of the place', myG || '')}${B('guess', myG ? 'Change my guess' : 'Lock it in', 'go')}<p class="soft">${myG ? `You said ${esc(myG)}. ` : ''}Right guess: +${G.PTS.guess} for your crew.</p>`}</section>
-    ${away() ? '' : first ? `<section><h3>Everyone at stop 1?</h3>${B('arrive', 'We’re all here, reveal it', 'go')}</section>` : `<section><h3>Leaving? How are we getting there?</h3><p class="soft">Close picks earn +${G.PTS.hop}: under ${S.hopMin || 15} minutes on foot or by rideshare. For a drive, the map’s estimate decides, so there’s nothing to race.</p><div class="row">${B('leave', 'Walking', '', 'walk')}${B('leave', 'Rideshare or cab', '', 'ride')}</div><div class="row" style="margin-top:8px">${B('leave', 'Sober driver, map says close', '', 'near')}${B('leave', 'Sober driver, further out', '', 'far')}</div></section>`}`;
-  if (stage === 'travel') h = `<section class="hot"><h2>On the move</h2><p class="soft">${esc(MODES[st.mode] || '')}. Guesses are locked. Coats, tabs, everybody accounted for.</p></section>${away() ? '<section><p>They’re between stops. Good time to add an idea for when they land.</p></section>' : B('arrive', 'We’ve arrived, reveal it', 'go')}`;
-  if (stage === 'here') h = `<section class="hot"><p class="soft">Stop ${n}, picked by ${who}</p><h2>${esc(st.pick)}</h2><p class="soft">Order something. Anything counts, zero-proof too. Then phones down.</p></section>${reveal(n)}${away() ? '' : `<section><h3>Finishing up?</h3>${B('stage', 'Open the vote', 'go', 'vote')}</section>`}`;
+    ${mine && editing ? pickForm(st, B('savepick', 'Save changes', 'go')) : ''}<section>${mine ? `<h3>${gs.length} ${gs.length === 1 ? 'guess' : 'guesses'} in</h3>${rideTo(st)}${editing ? '' : B('editpick', st.addr ? 'Change the pick' : 'Add the address', st.addr ? 'plain' : '')}<p class="soft">Stump everyone for +${G.PTS.stumped}. Keep a straight face.</p>` : peeked ? `<h3>You’ve seen it. Say nothing.</h3>${rideTo(st)}<p class="soft">${myG ? `Your guess stays: ${esc(myG)}.` : 'No guess for you this round.'}</p>` : `<h3>Where are we headed?</h3>${F('g-t', 'Your guess, locked when we leave', 'Name of the place', myG || '')}${B('guess', myG ? 'Change my guess' : 'Lock it in', 'go')}<p class="soft">${myG ? `You said ${esc(myG)}. ` : ''}Right guess: +${G.PTS.guess} for your crew.</p>${away() ? '' : B('peek', 'I need the address. Ends my guessing', 'plain')}`}</section>
+    ${away() ? '' : first ? `<section><h3>Everyone at stop 1?</h3>${B('arrive', 'We’re all here, reveal it', 'go')}</section>` : `<section><h3>Leaving? How are we getting there?</h3><p class="soft">Close picks earn +${G.PTS.hop}: under ${S.hopMin || 15} minutes on foot or by rideshare. For a drive, the map’s estimate decides, so there’s nothing to race.</p><div class="row">${B('leave', 'Walking', '', 'walk')}${B('leave', 'Rideshare or cab', '', 'ride')}</div><div class="row" style="margin-top:8px">${B('leave', 'Sober driver or a friend, map says close', '', 'near')}${B('leave', 'Sober driver or a friend, further out', '', 'far')}</div></section>`}`;
+  if (stage === 'travel') h = `<section class="hot"><h2>On the move</h2><p class="soft">${esc(MODES[st.mode] || '')}. Guesses are locked. Coats, tabs, everybody accounted for.</p></section>${away() ? '<section><p>They’re between stops. Good time to add an idea for when they land.</p></section>' : `<section>${mine || peeked ? rideTo(st) : B('peek', 'Show me the address')}</section>${B('arrive', 'We’ve arrived, reveal it', 'go')}`}`;
+  if (stage === 'here') h = `<section class="hot"><p class="soft">Stop ${n}, picked by ${who}</p><h2>${esc(st.pick)}</h2><p class="soft">Order something. Anything counts, zero-proof too. Then phones down.</p></section>${reveal(n)}${away() ? '' : `<section><h3>Still on your way?</h3>${rideTo(st)}</section><section><h3>Finishing up?</h3>${B('stage', 'Open the vote', 'go', 'vote')}</section>`}`;
   if (stage === 'vote') {
     const r = ((S.ratings || {})['s' + n] || {})[pid] || {}, all = out(), inn = all.filter(([p]) => G.CATS.every(c => (((S.ratings || {})['s' + n] || {})[p] || {})[c])).length, full = G.CATS.every(c => r[c]);
     h = `<section class="hot"><p class="soft">${inn} of ${all.length} votes in</p><h2>${esc(st.pick)}: was it the finest?</h2></section>` + (away() ? '<section><p>Only people in the room rate the room. Result coming up.</p></section>'
@@ -344,7 +390,7 @@ function tonight() {
   const last = n > 1 && ['plan', 'guess'].includes(stage) && G.rating(S, n - 1);
   const on = G.ideas(S).filter(i => i.state === 'on');
   return palette() + (last ? `<p><b>${esc(G.stop(S, n - 1).pick)}</b> scored <b class="num">${last.score.toFixed(1)}</b></p>` : '') + h
-    + (on.length ? `<section><h3>Happening now</h3><ul class="list">${on.map(i => `<li><span>${esc(i.text)} <span class="soft small">from ${esc(i.by)}</span></span>${away() ? '' : B('idea', 'Done', '', i.id + ':done')}</li>`).join('')}</ul></section>` : '') + toasts();
+    + (on.length ? `<section><h3>Happening now</h3><ul class="list">${on.map(i => `<li><span>${esc(i.text)} <span class="soft small">from ${esc(i.by)}</span></span>${away() ? '' : B('idea', 'Done', '', i.id + ':done')}</li>`).join('')}</ul></section>` : '') + (away() ? '' : rideHome()) + toasts();
 }
 function toasts() {
   const t = Object.values(S.toasts || {}).sort((a, b) => b.at - a.at).slice(0, 5);
@@ -357,7 +403,7 @@ function ideasTab() {
 }
 function finestList() {
   const r = G.ranking(S);
-  return r.length ? r.map(x => `<section class="${x.verdict === 'finest' ? 'hot' : ''}"><div class="row"><h3 style="flex:1">${esc(x.name)}</h3><span class="num fix" style="color:inherit">${x.score.toFixed(1)}</span></div><p class="small">Fun ${x.fun.toFixed(1)}, venue ${x.venue.toFixed(1)}, drink ${x.drink.toFixed(1)}, finest ${x.finest.toFixed(1)}</p><p class="small">${x.verdict === 'finest' ? '<b>Only the finest</b>' : x.verdict === 'out' ? '<b>Below the line, off the list</b>' : 'Waiting on the line'}, picked by ${esc((x.crew || {}).name)}</p></section>`).join('') : '<p class="soft">Rated stops land here, best first.</p>';
+  return r.length ? r.map(x => `<section class="${x.verdict === 'finest' ? 'hot' : ''}"><div class="row"><h3 style="flex:1">${esc(x.name)}</h3><span class="num fix" style="color:inherit">${x.score.toFixed(1)}</span></div><p class="small">Fun ${x.fun.toFixed(1)}, venue ${x.venue.toFixed(1)}, drink ${x.drink.toFixed(1)}, finest ${x.finest.toFixed(1)}</p><p class="small">${x.verdict === 'finest' ? '<b>Only the finest</b>' : x.verdict === 'out' ? '<b>Below the line, off the list</b>' : 'Waiting on the line'}, picked by ${esc((x.crew || {}).name)}</p>${G.stop(S, x.n).addr ? `<p class="small"><a href="${esc(maps(G.stop(S, x.n)))}" target="_blank" rel="noopener">${esc(G.stop(S, x.n).addr)}</a></p>` : ''}</section>`).join('') : '<p class="soft">Rated stops land here, best first.</p>';
 }
 function lineCard() {
   const l = G.line(S), m = (S.lines || {})[pid];
@@ -370,7 +416,7 @@ function board() {
 }
 function finale() {
   const b = board(), top = b.filter(c => c.pts === b[0].pts).map(c => c.name).join(' and '), r = G.ranking(S)[0];
-  return `${palette()}<section class="hot"><h2>${r ? `${esc(r.name)} takes the night` : 'That’s the night'}</h2><p class="soft">${r ? `${r.score.toFixed(1)} out of 10. ` : ''}Top of the points: ${esc(top)}.</p></section>${lineCard()}${finestList()}${B('copyres', 'Copy the results', 'go')}<p class="soft">Get everyone home safe: walk, ride or sober driver.</p>${toasts()}`;
+  return `${palette()}<section class="hot"><h2>${r ? `${esc(r.name)} takes the night` : 'That’s the night'}</h2><p class="soft">${r ? `${r.score.toFixed(1)} out of 10. ` : ''}Top of the points: ${esc(top)}.</p></section>${lineCard()}${finestList()}${B('copyres', 'Copy the results', 'go')}<p class="soft">Get everyone home safe: walk, ride or sober driver.</p>${away() ? '' : rideHome()}${toasts()}`;
 }
 function crewsTab() {
   const p = G.points(S), who = c => Object.values(S.players || {}).filter(x => x.crew === c).map(x => x.name).join(', '), n = G.now(S);
@@ -413,6 +459,8 @@ document.addEventListener('focusout', () => setTimeout(() => { if (dirty) render
 // ── Actions ──
 const clear = id => { if ($(id)) $(id).value = ''; };
 const stp = (n, o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [`stops/s${n}/${k}`, v]));
+// Coordinates only count while the address is still the one they came with.
+function place() { const addr = val('k-addr') || null, g = geo && geo.addr === addr ? geo : null; geo = null; found = null; return { addr, lat: g ? g.lat : null, lon: g ? g.lon : null }; }
 function newNight(live) {
   const name = val('n-me') || (live ? '' : 'Me'); if (!name) return note('Add your name first.');
   let h = null; if (live) { h = cleanDb(val('n-db') || DEFAULT_DB); if (!h) return note('That isn’t a Firebase database address. It ends in firebaseio.com or firebasedatabase.app.'); mem.set('db', 'https://' + h); }
@@ -432,7 +480,19 @@ const ACT = {
   join() { const name = val('j-me'); if (!name) return note('Add your name first.'); const crew = $('j-crew').value; write({ ['players/' + pid]: { name: name.slice(0, 30), crew } }); mem.set('last', location.hash); },
   saveme() { const name = val('m-n'); if (name) { write({ ['players/' + pid]: { name: name.slice(0, 30), crew: $('m-c').value } }); note('Saved.'); } },
   forthem() { sealed = true; render(true); },
-  seal() { const p = val('k-pick'), n = G.now(S); if (!p) return note('Name the place first.'); sealed = false; const c = G.picker(S, n); write(stp(n, { pick: p, hint: val('k-hint') || null, stage: 'guess', crew: c ? c.id : null })); },
+  seal() { const p = val('k-pick'), n = G.now(S); if (!p) return note('Name the place first.'); sealed = false; const c = G.picker(S, n); write(stp(n, { ...place(), peek: null, pick: p, hint: val('k-hint') || null, stage: 'guess', crew: c ? c.id : null })); },
+  editpick() { editing = true; found = null; const st = G.stop(S, G.now(S)); geo = coords(st) ? { addr: st.addr, lat: st.lat, lon: st.lon } : null; render(true); },
+  savepick() { const p = val('k-pick'); if (!p) return note('Name the place first.'); editing = false; write(stp(G.now(S), { ...place(), pick: p, hint: val('k-hint') || null })); note('Pick updated.'); },
+  async findaddr() {
+    const p = val('k-pick'), a = val('k-addr'), t = [p, a].filter(Boolean).join(', '); if (found === 'busy') return; if (!t) return note('Type the place or address first.');
+    found = 'busy'; render(true); let r = await search(t); if (!r.length && p && a) r = await search(a); found = r; render();
+  },
+  useaddr(v) { const f = found[+v]; if (!f) return; geo = { addr: f.addr, lat: f.lat, lon: f.lon }; $('k-addr').value = f.addr; if (!val('k-pick')) $('k-pick').value = f.name; found = null; render(true); },
+  peek() { write({ [`stops/s${G.now(S)}/peek/${pid}`]: true }); },
+  ride(v) { try { navigator.clipboard.writeText(v).catch(() => {}); } catch {} },
+  saveride() { const tel = val('r-tel'), name = val('r-name') || 'My ride'; if (!cleanTel(tel)) return note('Add a full phone number first.'); mem.set('rides', [...(mem.get('rides') || []), { name, tel }].slice(-5)); clear('r-name'); clear('r-tel'); render(true); note('Saved on this phone.'); },
+  unride(v) { mem.set('rides', (mem.get('rides') || []).filter((_, i) => i !== +v)); render(true); },
+  async contact() { try { const [c] = await navigator.contacts.select(['name', 'tel']); if (!c) return; $('r-name').value = (c.name || [])[0] || ''; $('r-tel').value = (c.tel || [])[0] || ''; if (cleanTel(val('r-tel'))) ACT.saveride(); else note('That contact has no phone number.'); } catch { note('Couldn’t open contacts. Type the number instead.'); } },
   guess() { const t = val('g-t'), n = G.now(S); if (!t) return note('Type a guess first.'); write({ [`guesses/s${n}/${pid}`]: t }); note('Locked in.'); },
   leave(v) { const n = G.now(S), d = v === 'near' || v === 'far'; write(stp(n, { stage: 'travel', mode: d ? 'drive' : v, near: v === 'near' || null, leftAt: Date.now() })); },
   arrive() { write(stp(G.now(S), { stage: 'here', arrivedAt: Date.now() })); },

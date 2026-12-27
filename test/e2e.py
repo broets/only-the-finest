@@ -3,12 +3,14 @@ from playwright.sync_api import sync_playwright
 U='http://localhost:8123/'
 import sys
 def get(p): return urllib.request.urlopen(U+p).read()
-errs=[]
+errs=[];fail=[0]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     def phone(n):
         c=b.new_context(viewport={'width':375,'height':740},is_mobile=True,has_touch=True,device_scale_factor=2)
         c.route('**/fonts.g*',lambda r:r.abort())
+        c.route('**/nominatim.openstreetmap.org/**',lambda r:r.fulfill(json=[{'name':'The Tin Cup','lat':'43.1','lon':'-77.4','display_name':'x','address':{'house_number':'12','road':'Main <St>','village':'Testville','state':'New York'}}] if fail[0]==0 else [],headers={'Access-Control-Allow-Origin':'*'}))
+        c.route('**/photon.komoot.io/**',lambda r:r.abort())
         g=c.new_page(); g.on('pageerror',lambda e:errs.append(n+': '+str(e))); g.set_default_timeout(6000); return g
     def tap(g,a,v=None): g.locator(f'[data-a="{a}"]'+(f'[data-v="{v}"]' if v is not None else '')).first.click()
     def see(g,t): g.get_by_text(t).first.wait_for()
@@ -22,14 +24,24 @@ with sync_playwright() as p:
     for g,n,c in((B,'Bro','c1'),(C,'Sis','c1'),(Z,'Remote <b>','away')):
         g.goto(link); g.fill('#j-me',n); g.select_option('#j-crew',c); tap(g,'join'); g.locator('#nav').wait_for()
     tap(A,'tab','tonight'); see(A,'choosing stop 1'); 
-    B.fill('#k-pick','The Tin Cup'); B.fill('#k-hint','Bad art'); tap(B,'seal')
+    B.fill('#k-pick','The Tin Cup'); B.fill('#k-hint','Bad art'); tap(B,'findaddr'); B.locator('.hit').first.click(timeout=15000)
+    assert B.input_value('#k-addr')=='12 Main <St>, Testville, New York',B.input_value('#k-addr'); assert B.input_value('#k-hint')=='Bad art'
+    B.screenshot(path='/tmp/8.png',full_page=True); tap(B,'seal'); see(B,'Testville')
+    u=B.get_by_role('link',name='Uber').first.get_attribute('href'); assert 'dropoff[latitude]=43.1' in u and 'Tin%20Cup' in u,u
+    assert 'destination[longitude]=-77.4' in B.get_by_role('link',name='Lyft').first.get_attribute('href')
     see(A,'Bad art'); see(Z,'Bad art'); assert 'Tin Cup' not in A.inner_text('body')
     # typing survives live updates
     A.focus('#g-t'); A.keyboard.type('tin '); 
     Z.fill('#t-t','Cheers <img src=x onerror=alert(1)>'); tap(Z,'toast'); time.sleep(.5); A.keyboard.type('cup'); assert A.input_value('#g-t')=='tin cup'
     tap(A,'guess'); see(A,'You said tin cup'); see(A,'Cheers <img')
     A.screenshot(path='/tmp/2.png',full_page=True); ov(A,'guess')
-    tap(B,'arrive'); see(A,'The Tin Cup'); see(A,'Got it')
+    assert 'Testville' not in A.inner_text('body') and 'Testville' not in Z.inner_text('body') and Z.locator('[data-a=peek]').count()==0
+    A.locator('#d-ride summary').click(); A.fill('#r-name','Sam'); A.fill('#r-tel','(585) 555-0142'); tap(A,'saveride'); h=A.get_by_role('link',name='Call').get_attribute('href'); assert h=='tel:5855550142',h
+    assert '555-0142' not in get('_db').decode()
+    tap(A,'peek'); see(A,'Say nothing'); see(A,'Testville'); assert A.locator('#g-t').count()==0; A.screenshot(path='/tmp/9.png',full_page=True); ov(A,'peek')
+    tap(B,'editpick'); assert B.input_value('#k-addr').startswith('12 Main'); fail[0]=1; tap(B,'findaddr'); B.get_by_text('find it.').first.wait_for(timeout=20000)
+    B.fill('#k-addr','99 Other Rd'); tap(B,'savepick'); see(A,'99 Other Rd'); assert 'latitude' not in A.get_by_role('link',name='Uber').first.get_attribute('href')
+    tap(B,'arrive'); see(A,'The Tin Cup'); assert 'Tin%20Cup' in A.get_by_role('link',name='Text').get_attribute('href'); print('rides ok'); see(A,'Got it')
     tap(C,'stage','vote'); see(A,'0 of 3 votes in')
     assert Z.locator('[data-a=rate]').count()==0
     for g,v in((A,5),(B,4),(C,5)):
