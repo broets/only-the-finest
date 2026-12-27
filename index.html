@@ -60,7 +60,7 @@ nav button:has(>svg.i){flex-direction:column;gap:2px;justify-content:center;font
 nav{border-top:1px solid #332b1d}
 .playing h1{font-size:40px}#link::before{content:"";display:inline-block;width:8px;height:8px;border-radius:9px;background:#e04a55;margin-right:7px;vertical-align:1px}#link.ok::before{background:#8fd6a1}
 summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}summary::-webkit-details-marker{display:none}summary::after{content:"";width:9px;height:9px;flex:none;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:4px;transition:transform .2s}details[open]>summary::after{transform:rotate(-135deg)}
-#sheet{border:0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:620px;max-height:88dvh;overflow:auto;border-radius:26px 26px 0 0;background:#161310;color:var(--ink)}
+#sheet{border:0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:620px;max-height:88vh;max-height:88dvh;overflow:auto;border-radius:26px 26px 0 0;background:#161310;color:var(--ink)}
 #sheet::backdrop{background:#000000b0}#sheet[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(60%)}}
 .bar{display:flex;align-items:flex-start;gap:10px;padding:10px 4px 6px}.bar>div{flex:1}.bar button{border-radius:99px;min-height:44px;width:44px;padding:0;justify-content:center}
 .cells{background:#231f19;border-radius:18px;overflow:hidden;margin:12px 0}.cell{display:flex!important;align-items:center;gap:14px;width:100%;min-height:62px;padding:10px 16px;background:none;border-radius:0;color:var(--ink);text-decoration:none;text-align:left;font-weight:600;border-top:1px solid #4a3f2c88}.cells>:first-child{border-top:0}.cell>svg.i:first-child{color:var(--sun)}.cell>span{flex:1;line-height:1.25}.cell small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
@@ -226,7 +226,7 @@ summary{list-style:none;display:flex;justify-content:space-between;align-items:c
 {
 // ── Settings. Paste your Firebase address here to skip that field when starting a night. ──
 const DEFAULT_DB = "https://onlythefinest-db-default-rtdb.firebaseio.com";
-const VERSION = '3.1';
+const VERSION = '3.2';
 
 const G = window.OTF, $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -254,27 +254,42 @@ const api = () => `${/^(localhost|127)/.test(host) ? 'http' : 'https'}://${host}
 const shareLink = () => location.origin + location.pathname + '#' + room + (host && host !== cleanDb(DEFAULT_DB) ? '/' + host : '');
 const saveQ = () => mem.set('q:' + room, q);
 
-function write(p) {
+// Every change is applied here at once, then queued until the database has it.
+// A change that moves the night along also carries where the night was (at), so a tap
+// that arrives late, or twice from two phones, is dropped instead of dragging everyone back.
+function write(p, at) {
   S = G.patch(S, '', p);
-  if (!host) mem.set('practice', S); else { q.push(p); saveQ(); flush(); }
+  if (!host) mem.set('practice', S); else { q.push(at ? { p, at } : { p }); saveQ(); flush(); }
   render();
+}
+const move = p => { const n = G.now(S), at = { n, st: G.stage(S, n) }; write(p, at); };
+const patchOf = x => x.p || x;
+async function call(url, opt) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+  try { return await fetch(url, { ...opt, signal: c.signal }); } finally { clearTimeout(t); }
 }
 async function flush() {
   if (flushing || !host || !q.length) return; flushing = true; clearTimeout(retryT);
-  const at = room;
-  while (q.length && room === at) {
+  const mine = q, key = 'q:' + room, url = api(), done = () => { mine.shift(); mem.set(key, mine); };
+  while (mine.length && q === mine) {
     try {
-      const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
-      const r = await fetch(api(), { method: 'PATCH', body: JSON.stringify(q[0]), signal: c.signal }); clearTimeout(t);
-      if (r.ok) { q.shift(); saveQ(); continue; }
-      if (r.status >= 400 && r.status < 500 && r.status !== 429) { q.shift(); saveQ(); note('That didn’t save. The database said no: check its rules.'); connect(); continue; }
+      const x = mine[0];
+      if (x.at) {
+        const get = async path => { const r = await call(url.replace(/\.json$/, path + '.json')); if (!r.ok) throw 0; return r.json(); };
+        const [n, st] = await Promise.all([get('/now'), get(`/stops/s${x.at.n}/stage`)]);
+        if ((n || 1) !== x.at.n || (st || 'plan') !== x.at.st) { done(); if (q === mine) { note('Someone beat you to it. You’re all caught up.'); connect(); } continue; }
+      }
+      const r = await call(url, { method: 'PATCH', body: JSON.stringify(patchOf(x)) });
+      if (r.ok) { done(); continue; }
+      if (r.status >= 400 && r.status < 500 && r.status !== 429 && r.status !== 408) { done(); if (q === mine) { note('That didn’t save. The database said no: check its rules.'); connect(); } continue; }
       throw 0;
-    } catch { setLink('off'); retryT = setTimeout(flush, 3000); break; }
+    } catch { if (q === mine) { setLink('off'); retryT = setTimeout(flush, 3000); } break; }
   }
-  flushing = false;
+  flushing = false; showLink(); if (q !== mine && q.length) flush();
 }
-function setLink(v) { if (link !== v) { link = v; const e = $('link'); if (e) { e.textContent = linkText(); e.classList.toggle('ok', v === 'on'); } } }
-const linkText = () => !host ? 'Practice, this phone only' : link === 'on' ? 'Live' : link === 'denied' ? 'Database is refusing' : 'Reconnecting…';
+function showLink() { const e = $('link'); if (e) { e.textContent = linkText(); e.classList.toggle('ok', link === 'on'); } }
+function setLink(v) { link = v; showLink(); }
+const linkText = () => !host ? 'Practice, this phone only' : link === 'on' ? 'Live' : link === 'denied' ? 'Database is refusing' : q.length ? 'Weak signal. Your taps are saved and will send' : 'Weak signal. Reconnecting…';
 
 function connect() {
   if (es) es.close(); es = null; if (!host) return;
@@ -282,8 +297,8 @@ function connect() {
   const take = kind => e => {
     if (es !== mine) return; beat = Date.now(); let m; try { m = JSON.parse(e.data); } catch { return; } if (!m) return;
     if (kind === 'put') S = G.put(S, m.path, m.data); else S = G.patch(S, m.path, m.data);
-    q.forEach(p => { S = G.patch(S, '', p); });
-    setLink('on'); if (!loaded) loaded = true;
+    q.forEach(x => { S = G.patch(S, '', patchOf(x)); });
+    setLink('on'); loaded = true; mem.set('last-state', { room, S });
     if (seenReload === null) seenReload = S.reload || 0; else if ((S.reload || 0) > seenReload) return location.replace(location.origin + location.pathname + '?v=' + Date.now() + location.hash);
     if (S.plan) remember(room, S.plan);
     render(); flush();
@@ -297,9 +312,10 @@ function connect() {
   };
 }
 let loaded = false;
-setInterval(() => { if (host && Date.now() - beat > 80000 && !document.hidden) connect(); }, 10000);
+setInterval(() => { if (host && !document.hidden && Date.now() - beat > (link === 'on' ? 80000 : 20000)) connect(); }, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && host) { connect(); flush(); } });
 addEventListener('online', () => { if (host) { connect(); flush(); } });
+addEventListener('pageshow', e => { if (e.persisted && host) { connect(); flush(); } });
 
 // ── Small helpers ──
 const me = () => (S.players || {})[pid];
@@ -331,7 +347,7 @@ const cleanTel = t => { const d = String(t || '').replace(/[^\d+]/g, ''); return
 function whereNow() { const n = G.now(S), k = G.after(S, n, 'here') ? n : n - 1; return k > 0 ? G.stop(S, k) : null; }
 function pickupText() { const w = whereNow(); return `Can you come get us?${w && w.pick ? ` We’re at ${[w.pick, w.addr].filter(Boolean).join(', ')}. ${pin(w)}` : ''}`; }
 const rideHome = () => B('sheet', I('car') + 'Get a ride home', 'pick', 'home');
-let asking = null, askWho = null;
+let asking = null, askWho = null, askAt = 1;
 // Resets. Each one first keeps a copy of the night, so a mistaken reset can be brought back.
 const KEEP = ['now', 'over', 'stops', 'guesses', 'ratings', 'ideas', 'lines', 'adj', 'toasts', 'players'];
 const copyOf = label => ({ backup: { label, by: me().name, at: Date.now(), data: Object.fromEntries(KEEP.filter(k => S[k] !== undefined).map(k => [k, G.clone(S[k])])) } });
@@ -344,7 +360,7 @@ const ASK = {
     if (s1.booked) { const { pick, addr, hint, lat, lon, crew } = s1; delete o.stops; for (let k = 2; k <= 6; k++) o['stops/s' + k] = null; o['stops/s1'] = JSON.parse(JSON.stringify({ pick, addr, hint, lat, lon, crew, booked: true, stage: 'guess' })); }
     for (const id in S.ideas || {}) for (const f of ['votes', 'on', 'off', 'done']) if (S.ideas[id][f] !== undefined) o[`ideas/${id}/${f}`] = null;
     for (const id in S.toasts || {}) if (!S.toasts[id].booked) o['toasts/' + id] = null; return o; } }; },
-  restore() { const b = S.backup || {}; return { t: 'Bring it back?', sub: `The night goes back to how it was before this was cleared: ${esc(b.label)}. Anything done since then is replaced.`, yes: 'Yes, bring it back', do: () => { const o = { backup: null }; KEEP.forEach(k => { o[k] = (b.data || {})[k] === undefined ? null : G.clone(b.data[k]); }); if (!(o.players || {})[pid]) o['players'] = { ...o.players, [pid]: G.clone(me()) }; return o; } }; },
+  restore() { const b = S.backup || {}; return { t: 'Bring it back?', sub: `The night goes back to how it was before this was cleared: ${esc(b.label)}. Anything done since then is replaced.`, yes: 'Yes, bring it back', do: () => { const o = { backup: null }; KEEP.forEach(k => { o[k] = (b.data || {})[k] === undefined ? null : G.clone(b.data[k]); }); o.players = { ...G.clone(S.players || {}), ...o.players }; return o; } }; },
   person() { const p = (S.players || {})[askWho] || {}; return { t: `Remove ${esc(p.name)}?`, sub: 'Their guesses and votes stop counting. They can join again with the link.', yes: 'Yes, remove them', do: () => ({ ...copyOf(`${p.name} removed`), ['players/' + askWho]: null }) }; }
 };
 let sheet = null, backup = null;
@@ -412,7 +428,7 @@ const cell = (ic, t, sub, a, v = '') => `<button class="cell" data-a="${a}" data
 const appCell = (ic, t, sub, href, web, copyText = '') => `<a class="cell" href="${esc(href)}" data-a="app" data-v="${esc(copyText)}" data-w="${esc(web)}" data-t="${esc(t)}">${I(ic)}<span>${t}<small>${sub}</small></span></a>`;
 const bar = (t, sub, back) => `<div class="bar">${back ? `<button data-a="sheet" data-v="home" aria-label="Back">${I('back')}</button>` : ''}<div><h2>${t}</h2>${sub ? `<p class="soft" style="margin:4px 0 0">${sub}</p>` : ''}</div><button data-a="shut" aria-label="Close">${I('x')}</button></div>`;
 function drawSheet() {
-  const d = $('sheet'); if (!sheet) { if (d.open) d.close(); return; }
+  const d = $('sheet'); if (!sheet) { if (d.close) { if (d.open) d.close(); } else d.removeAttribute('open'); return; }
   const st = G.stop(S, G.now(S)), where = st.addr || st.pick || '', fb = backup ? `<p class="mid small">${esc(backup.t)} didn’t open? <a href="${esc(backup.w)}" target="_blank" rel="noopener">Use the website</a></p>` : '';
   if (sheet === 'go') d.innerHTML = bar(esc(st.pick), st.addr ? esc(st.addr) : 'No address yet, so apps may need you to search.') + `<div class="cells">${appCell('car', 'Uber', 'Opens the Uber app', uber(st), 'https://m.uber.com/', where)}${appCell('car', 'Lyft', 'Opens the Lyft app', lyft(st), 'https://ride.lyft.com/', where)}${appCell('map', apple ? 'Apple Maps' : 'Maps', 'Directions from here', maps(st), 'https://www.google.com/maps/dir/?api=1&destination=' + enc(where), where)}${cell('copy', 'Copy the address', '', 'copyaddr', where)}</div>${fb}`;
   if (sheet === 'home') {
@@ -423,7 +439,7 @@ function drawSheet() {
   if (sheet === 'ask') { const q = ASK[asking](); d.innerHTML = bar(q.t, q.sub) + `<div style="padding:6px 4px">${B('doit', q.yes, 'go')}<div class="mid" style="margin-top:8px">${B('shut', 'Never mind', 'plain')}</div></div>`; }
   if (sheet === 'add') d.innerHTML = bar('Add your ride', '', true) + `${apple ? '<p class="soft">Tap a box below. Above the keyboard, tap <b>AutoFill Contact</b>, then <b>Other Contact</b>, and choose your person.</p>' : ''}
     <form id="addform" autocomplete="on"><label for="r-name">Name</label><input id="r-name" name="name" autocomplete="name" maxlength="40" placeholder="Name"><label for="r-tel">Phone</label><input id="r-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="Phone number"><button class="go" type="submit">Save</button></form><p class="mid small soft">Saved on this phone only. Nobody else in the game sees it.</p>`;
-  if (!d.open) d.showModal();
+  if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
 }
 function pickForm(st, save) {
   return `<section>${F('k-pick', 'Where are we going?', 'Name of the place', st.pick)}${F('k-addr', 'Address', 'Street and town, or paste it', st.addr).replace('maxlength="90"', 'maxlength="160"')}
@@ -482,12 +498,12 @@ function start() {
   <label for="n-mine">Your crew</label><select id="n-mine">${Array.from({ length: crewCount }, (_, i) => `<option value="${i}"${i === 1 ? ' selected' : ''}>Crew ${i + 1}</option>`).join('')}</select>
   ${on ? '' : F('n-db', 'Firebase database address', 'https://your-project-default-rtdb.firebaseio.com', db, 'inputmode="url" maxlength="200"')}
   ${framed ? '' : B('create', 'Start and get the link', 'go')}
-  ${B('practice', framed ? 'Try it on this phone' : 'Practice first, on this phone only', framed ? 'go' : 'plain')}
+  ${(mem.get('practice') || {}).crews ? B('contpractice', 'Continue the practice game', 'plain') : ''}${B('practice', framed ? 'Try it on this phone' : 'Practice first, on this phone only', framed ? 'go' : 'plain')}
   ${framed ? '<p class="small soft">This is the practice copy. It stays on this phone and doesn’t sync.</p>' : '</details>'}</section>`;
 }
 function join() {
   return `${hero()}<section><h2 class="mid">${S.crews ? 'Your presence is requested' : loaded ? 'Nothing here yet' : 'Finding the party…'}</h2>
-  ${link === 'denied' ? '<p>The database is refusing this page. Whoever set it up needs to publish the rules.</p>' : !S.crews ? `<p class="soft">${loaded ? 'This link has no night behind it. Ask for a fresh one.' : 'One moment.'}</p>` : `<p class="soft mid">${S.when ? `<b>${esc(whenText(S.when))}</b><br>` : ''}${S.line ? esc(S.line) : 'Flower City. Flour City. Only the finest.<br>Black tie optional, ugly sweater welcome.'}</p>${(() => { const inv = Object.entries(S.players || {}).filter(([, p]) => p.wait); return inv.length ? `<h3 class="mid" style="margin-top:18px">Tap your name</h3>${inv.map(([id, p]) => B('iam', esc(p.name), 'pick on', id)).join('')}<h3 class="mid" style="margin-top:28px">Not listed?</h3>` : ''; })()}${F('j-me', '1. Type your first name', 'First name')}
+  ${link === 'denied' ? '<p>The database is refusing this page. Whoever set it up needs to publish the rules.</p>' : !S.crews ? `<p class="soft">${loaded ? 'This link has no night behind it. Ask for a fresh one.' : 'One moment. This can take longer on weak signal.'}</p>` : `<p class="soft mid">${S.when ? `<b>${esc(whenText(S.when))}</b><br>` : ''}${S.line ? esc(S.line) : 'Flower City. Flour City. Only the finest.<br>Black tie optional, ugly sweater welcome.'}</p>${(() => { const inv = Object.entries(S.players || {}).filter(([, p]) => p.wait); return inv.length ? `<h3 class="mid" style="margin-top:18px">Tap your name</h3>${inv.map(([id, p]) => B('iam', esc(p.name), 'pick on', id)).join('')}<h3 class="mid" style="margin-top:28px">Not listed?</h3>` : ''; })()}${F('j-me', '1. Type your first name', 'First name')}
   <p style="font-weight:600;margin-top:18px">2. Tap who you’re with</p>${G.crews(S).filter(c => c.id !== 'away').map(c => B('join', esc(c.name), 'pick on', c.id)).join('')}${B('join', 'I’m far away, playing along', 'pick', 'away')}<p class="small soft">That’s it. No account, no app.</p>`}</section>${S.crews ? `<section><details id="d-iam"><summary>Already playing? Find your name</summary>${Object.entries(S.players || {}).filter(([, p]) => !p.wait).map(([id, p]) => B('iam', esc(p.name), 'pick', id)).join('')}</details></section>${HOW}` : ''}`;
 }
 
@@ -580,11 +596,13 @@ function crewsTab() {
 function qr(t) { const m = window.makeQR(t); if (!m) return ''; const n = m.length + 8; let d = ''; m.forEach((r, y) => r.forEach((v, x) => { if (v) d += `M${x + 4} ${y + 4}h1v1h-1z`; })); return `<svg class="qr" viewBox="0 0 ${n} ${n}" role="img" aria-label="QR code for tonight's link" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n}v${n}H0z"/><path fill="#000" d="${d}"/></svg>`; }
 
 // ── Drawing. Never redraw under someone who is typing. ──
-let lastKey = '';
+let lastKey = '', shown = 1, pressing = false;
+addEventListener('pointerdown', () => { pressing = true; }, true);
+for (const x of ['pointerup', 'pointercancel']) addEventListener(x, () => setTimeout(() => { pressing = false; if (dirty) render(); }, 60), true);
 function render(force) {
   const a = document.activeElement;
-  if (!force && a && /INPUT|SELECT/.test(a.tagName)) { dirty = true; return; }
-  dirty = false;
+  if (!force && (pressing || a && /INPUT|SELECT/.test(a.tagName))) { dirty = true; return; }
+  dirty = false; shown = G.now(S);
   const ready = !mode && room && me() && S.crews, key = [mode + step + room, !!ready, tab, S.now, G.stage(S, G.now(S)), !!S.over].join(), keep = {}, open = [...document.querySelectorAll('details[id][open]')].map(d => d.id);
   if (key === lastKey) document.querySelectorAll('#app input,#app select:not([data-c])').forEach(e => { keep[e.id] = e.value; });
   if (key !== lastKey && !lastKey.startsWith([mode + step + room, !!ready, tab, S.now].join() + ',' + G.stage(S, G.now(S)))) scrollTo(0, 0);
@@ -602,6 +620,10 @@ function render(force) {
 document.addEventListener('focusout', () => setTimeout(() => { if (dirty) render(); }, 300));
 
 // ── Actions ──
+// True when the night moved on while someone was still typing or deciding.
+function late(st, msg) { if (shown === G.now(S) && G.stage(S, shown) === st && !S.over) return false; render(true); note(msg); return true; }
+let busy = false;
+const once = f => async (...a) => { if (busy) return; busy = true; try { await f(...a); } finally { busy = false; } };
 const clear = id => { if ($(id)) $(id).value = ''; };
 const stp = (n, o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [`stops/s${n}/${k}`, v]));
 // Coordinates only count while the address is still the one they came with.
@@ -625,9 +647,9 @@ const ACT = {
   join(v) { const name = val('j-me'); if (!name) { $('j-me').focus(); return note('Type your first name, then tap again.'); } const crew = v; write({ ['players/' + pid]: { name: name.slice(0, 30), crew } }); mem.set('last', location.hash); },
   saveme() { const name = val('m-n'); if (name) { write({ ['players/' + pid]: { name: name.slice(0, 30), crew: $('m-c').value } }); note('Saved.'); } },
   helper() { helping = G.now(S); render(true); },
-  seal() { const p = val('k-pick'), n = G.now(S); if (!p) return note('Name the place first.'); helping = 0; const c = G.picker(S, n); write(stp(n, { ...place(), peek: null, pick: p, hint: val('k-hint') || null, stage: 'guess', crew: c ? c.id : null })); },
+  seal() { const p = val('k-pick'), n = G.now(S); if (late('plan', 'This stop is already picked.')) return; if (!p) return note('Name the place first.'); helping = 0; const c = G.picker(S, n); move(stp(n, { ...place(), peek: null, pick: p, hint: val('k-hint') || null, stage: 'guess', crew: c ? c.id : null })); },
   editpick() { editing = true; found = null; const st = G.stop(S, G.now(S)); geo = coords(st) ? { addr: st.addr, lat: st.lat, lon: st.lon } : null; render(true); },
-  savepick() { const p = val('k-pick'); if (!p) return note('Name the place first.'); editing = false; write(stp(G.now(S), { ...place(), pick: p, hint: val('k-hint') || null })); note('Pick updated.'); },
+  savepick() { const p = val('k-pick'); if (late('guess', 'Too late to change it. You’re already on the way.')) { editing = false; return render(true); } if (!p) return note('Name the place first.'); editing = false; write(stp(G.now(S), { ...place(), pick: p, hint: val('k-hint') || null })); note('Pick updated.'); },
   async findaddr() {
     const p = val('k-pick'), a = val('k-addr'), t = [p, a].filter(Boolean).join(', '); if (found === 'busy') return; if (!t) return note('Type the place or address first.');
     found = 'busy'; render(true); let r = await search(t); if (!r.length && p && a) r = await search(a); found = r; render();
@@ -636,8 +658,8 @@ const ACT = {
   peek() { write({ [`stops/s${G.now(S)}/peek/${pid}`]: true }); },
   sheet(v) { sheet = v; backup = null; drawSheet(); },
   shut() { sheet = null; drawSheet(); },
-  ask(v) { if (v === 'person') askWho = $('h-who').value; asking = v; sheet = 'ask'; drawSheet(); },
-  doit() { const o = ASK[asking]().do(), what = asking; sheet = null; drawSheet(); helping = 0; editing = false; clear('g-t'); write(o); if (what === 'night' || what === 'stop') { tab = 'tonight'; render(true); scrollTo(0, 0); } note(what === 'restore' ? 'It’s back.' : 'Done. You can bring it back in Host tools.'); },
+  ask(v) { if (v === 'person') askWho = $('h-who').value; asking = v; askAt = G.now(S); sheet = 'ask'; drawSheet(); },
+  doit() { if (askAt !== G.now(S) && asking !== 'person') { sheet = null; drawSheet(); render(true); return note('The night moved on, so nothing was cleared. Check and try again.'); } const o = ASK[asking]().do(), what = asking; sheet = null; drawSheet(); helping = 0; editing = false; clear('g-t'); move(o); if (what === 'night' || what === 'stop') { tab = 'tonight'; render(true); scrollTo(0, 0); } note(what === 'restore' ? 'It’s back.' : 'Done. You can bring it back in Host tools.'); },
   moveperson() { const id = $('h-who').value, crew = $('h-to').value; if ((S.players || {})[id]) { write({ [`players/${id}/crew`]: crew }); note(`Moved to ${crewName(crew)}.`); } },
   lock() { const on = S.lock === pid; write({ lock: on ? null : pid }); note(on ? 'Everyone out tonight can use host tools.' : 'Only you can use host tools now.'); },
   crewup(v) { collect(); const l = planCrews(D), i = l.findIndex(c => c.id === v); if (i < 1) return; [l[i - 1], l[i]] = [l[i], l[i - 1]]; l.forEach((c, k) => { D.crews[c.id].order = k + 1; }); const y = scrollY; render(true); planCrews(D).forEach((c, k) => { $('v-c' + k).value = c.name; $('v-p' + k).value = c.people; }); scrollTo(0, y); },
@@ -663,31 +685,32 @@ const ACT = {
   occ(v) { D.occasion = v; if ($('v-occ')) $('v-occ').value = ''; ACT.next(); },
   stops(v) { D.max = +v; render(true); },
   morecrew() { collect(); const n = Object.keys(D.crews).length + 1; D.crews['c' + n] = { name: '', people: '', order: n }; const y = scrollY; render(true); planCrews(D).forEach((c, i) => { $('v-c' + i).value = c.name; $('v-p' + i).value = c.people; }); scrollTo(0, y); },
-  async saveplan() {
+  saveplan: once(async () => {
     const p = JSON.parse(JSON.stringify(D)); for (const id in p.crews) if (!p.crews[id].name && !people(p.crews[id].people).length) delete p.crews[id];
     if (editingPlan) { write({ plan: p }); remember(room, p); mode = null; render(true); return note('Booking updated.'); }
     p.made = Date.now(); const code = rid(18); if (!await send(code, { plan: p })) return; remember(code, p); mem.set('draft', null); mode = null; location.hash = hashFor(code);
-  },
+  }),
   editplan() { D = { ...blank(), ...JSON.parse(JSON.stringify(S.plan)) }; editingPlan = true; mode = 'book'; goStep(0); },
-  async startplan() { const code = rid(18); if (!await send(code, nightFrom(S.plan))) return; write({ ['nights/' + code]: Date.now() }); await send(room, { ['nights/' + code]: Date.now() }); tab = 'crews'; location.hash = hashFor(code); },
+  startplan: once(async () => { const code = rid(18); if (!await send(code, nightFrom(S.plan))) return; write({ ['nights/' + code]: Date.now() }); await send(room, { ['nights/' + code]: Date.now() }); tab = 'crews'; location.hash = hashFor(code); }),
   opennight(v) { location.hash = hashFor(v); }, openplan(v) { location.hash = v; }, home() { location.hash = ''; },
   async shareplan() { const url = linkFor(room); if (navigator.share) { try { await navigator.share({ title: S.plan.title, text: 'Here’s the booking for our night. Open it to start.', url }); } catch {} } else copy(url); },
   async sharebook() { const url = linkFor('book'); if (navigator.share) { try { await navigator.share({ title: 'Only the Finest', text: 'Answer a few questions to book your night. When you’re done, send me the booking.', url }); } catch {} } else copy(url); },
-  async savesetup() {
+  savesetup: once(async () => {
     const p = blank(); p.host = me().name; p.title = S.title || p.title; p.line = S.line || ''; p.max = G.max(S); p.hopMin = S.hopMin || 15; p.need = S.need || 3; p.crews = {}; p.made = Date.now();
     const of = c => Object.values(S.players || {}).filter(x => x.crew === c).map(x => x.name.replace(/,/g, ' ')).join(', ');
     G.crews(S).filter(c => c.id !== 'away').forEach((c, i) => { p.crews[c.id] = { name: c.name, people: of(c.id), order: i + 1 }; }); p.away = of('away');
     const code = rid(18); if (await send(code, { plan: p })) { remember(code, p); note('Saved. It’s under Your bookings on the start page.'); }
-  },
+  }),
+  contpractice() { const p = mem.get('practice'); if (!p) return; room = 'practice'; host = null; S = p; loaded = true; tab = 'tonight'; render(true); },
   resume() { location.hash = mem.get('last'); },
   async sharelink() { if (navigator.share) { try { await navigator.share({ title: 'Only the Finest', text: 'Your presence is requested.', url: shareLink() }); } catch {} } else copy(shareLink()); },
-  guess() { const t = val('g-t'), n = G.now(S); if (!t) return note('Type a guess first.'); write({ [`guesses/s${n}/${pid}`]: t }); note('Locked in.'); },
-  leave(v) { const n = G.now(S), d = v === 'near' || v === 'far'; write(stp(n, { stage: 'travel', mode: d ? 'drive' : v, near: v === 'near' || null, leftAt: Date.now() })); },
-  arrive() { write(stp(G.now(S), { stage: 'here', arrivedAt: Date.now() })); },
-  stage(v) { write(stp(G.now(S), { stage: v })); },
+  guess() { const t = val('g-t'), n = G.now(S); if (late('guess', 'Too late. Guessing is closed.')) return; if ((G.stop(S, n).peek || {})[pid]) return render(true); if (!t) return note('Type a guess first.'); write({ [`guesses/s${n}/${pid}`]: t }); note('Locked in.'); },
+  leave(v) { const n = G.now(S), d = v === 'near' || v === 'far'; if (late('guess', 'You’re already on the way.')) return; move(stp(n, { stage: 'travel', mode: d ? 'drive' : v, near: v === 'near' || null, leftAt: Date.now() })); },
+  arrive() { if (!['guess', 'travel'].includes(G.stage(S, G.now(S)))) return render(true); move(stp(G.now(S), { stage: 'here', arrivedAt: Date.now() })); },
+  stage(v) { if (late('here', 'The ratings are already open.')) return; move(stp(G.now(S), { stage: v })); },
   right(p) { const n = G.now(S), g = G.guesses(S, n).find(x => x.pid === p); if (g) write({ [`stops/s${n}/right/${p}`]: !g.right }); },
-  rate(v) { const [c, k] = v.split(':'); write({ [`ratings/s${G.now(S)}/${pid}/${c}`]: +k }); },
-  close(v) { const n = +v; if (!G.rating(S, n)) return note('Nobody has finished rating yet.'); if (G.stage(S, n) !== 'vote') return; write({ ...stp(n, { stage: 'done' }), ...(n >= G.max(S) ? { over: true } : { now: n + 1 }) }); },
+  rate(v) { if (late('vote', 'The ratings just closed.')) return; const [c, k] = v.split(':'); write({ [`ratings/s${G.now(S)}/${pid}/${c}`]: +k }); },
+  close(v) { const n = +v; if (!G.rating(S, n)) return note('Nobody has finished rating yet.'); if (G.stage(S, n) !== 'vote') return; move({ ...stp(n, { stage: 'done' }), ...(n >= G.max(S) ? { over: true } : { now: n + 1 }) }); },
   toast() { const t = val('t-t'); if (!t) return; clear('t-t'); write({ ['toasts/t' + rid(10)]: { text: t, by: me().name, at: Date.now() } }); },
   spark() { const used = G.ideas(S).map(i => i.text), f = SPARKS.filter(x => !used.includes(x) && x !== val('i-t')); $('i-t').value = f[Math.floor(Math.random() * f.length)] || SPARKS[0]; },
   addidea() { const t = val('i-t'); if (!t) return note('Type an idea first.'); clear('i-t'); write({ ['ideas/i' + rid(10)]: { text: t, by: me().name, crew: me().crew, at: Date.now(), votes: { [pid]: 1 } } }); },
@@ -696,11 +719,11 @@ const ACT = {
   line(v) { write({ ['lines/' + pid]: +v }); },
   back() {
     if (S.over) return ACT.reopen(); let n = G.now(S), st = G.stage(S, n);
-    if (st === 'plan') { if (n === 1) return note('Already at the start.'); return write({ now: n - 1, ...stp(n - 1, { stage: 'vote' }) }); }
-    let p = G.STAGES[G.STAGES.indexOf(st) - 1]; if (n === 1 && p === 'travel') p = 'guess'; write(stp(n, { stage: p })); note('Went back one step.');
+    if (st === 'plan') { if (n === 1) return note('Already at the start.'); return move({ now: n - 1, ...stp(n - 1, { stage: 'vote' }) }); }
+    let p = G.STAGES[G.STAGES.indexOf(st) - 1]; if (n === 1 && p === 'travel') p = 'guess'; move(stp(n, { stage: p })); note('Went back one step.');
   },
-  end() { const n = G.now(S), done = G.stage(S, n) === 'vote' && G.rating(S, n); write({ over: true, ...(done ? stp(n, { stage: 'done' }) : {}) }); tab = 'tonight'; render(true); },
-  reopen() { const n = G.now(S); write({ over: null, ...(G.stage(S, n) === 'done' ? stp(n, { stage: 'vote' }) : {}) }); note('Night’s back on.'); },
+  end() { const n = G.now(S), done = G.stage(S, n) === 'vote' && G.rating(S, n); move({ over: true, ...(done ? stp(n, { stage: 'done' }) : {}) }); tab = 'tonight'; render(true); },
+  reopen() { const n = G.now(S); move({ over: null, ...(G.stage(S, n) === 'done' ? stp(n, { stage: 'vote' }) : {}) }); note('Night’s back on.'); },
   rename() { const t = val('h-name'); if (!t) return; clear('h-name'); write(stp(G.now(S), { pick: t })); note('Name saved.'); },
   adj(v) { write({ ['adj/a' + rid(8)]: { crew: $('h-ac').value, pts: +v, why: val('h-why') || 'Host call' } }); clear('h-why'); note('Points updated.'); },
   newcrew() { const t = val('h-new'); if (!t) return; clear('h-new'); const o = Math.max(0, ...G.crews(S).filter(c => c.id !== 'away').map(c => c.order)) + 1; write({ ['crews/c' + rid(6)]: { name: t, order: o } }); note('Crew added.'); },
@@ -718,12 +741,14 @@ $('sheet').addEventListener('close', () => { sheet = null; });
 
 // ── Boot ──
 function boot() {
-  const m = decodeURIComponent(location.hash.slice(1)).match(/^([a-z0-9]{16,24})(?:\/(.+))?$/), h = m && cleanDb(m[2] || DEFAULT_DB);
+  let raw = ''; try { raw = decodeURIComponent(location.hash.slice(1)); } catch {}
+  const m = raw.trim().match(/^([a-z0-9]{16,24})(?:\/(.+))?$/), h = m && cleanDb(m[2] || DEFAULT_DB);
   if (/^#book(\/|$)/.test(location.hash)) { if (es) es.close(); es = null; const h = cleanDb(location.hash.slice(6)); if (h) mem.set('db', 'https://' + h); room = host = null; S = {}; return ACT.book(); }
   mode = null; if (es) es.close(); es = null; S = {}; loaded = false; seenReload = null; helping = 0; editing = false; found = null;
-  if (m && h) { room = m[1]; host = h; q = mem.get('q:' + room) || []; render(true); connect(); }
-  else { host = null; const p = mem.get('practice'); if (p && p.crews && !m) { room = 'practice'; S = p; loaded = true; } else room = null; render(true); if (m) note('That link is missing its database. Ask for a fresh one.'); }
+  if (m && h) { room = m[1]; host = h; q = mem.get('q:' + room) || []; const c = mem.get('last-state'); if (c && c.room === room && c.S) { S = c.S; loaded = true; } render(true); connect(); flush(); }
+  else { host = null; room = null; q = []; render(true); if (m) note('That link is missing its database. Ask for a fresh one.'); }
 }
 addEventListener('hashchange', boot); boot();
+if ('serviceWorker' in navigator && !framed) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script></body></html>

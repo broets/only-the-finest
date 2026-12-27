@@ -7,7 +7,7 @@ errs=[];fail=[0]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     def phone(n):
-        c=b.new_context(viewport={'width':375,'height':740},is_mobile=True,has_touch=True,device_scale_factor=2)
+        c=b.new_context(viewport={'width':375,'height':740},is_mobile=True,has_touch=True,device_scale_factor=2,service_workers='block')
         c.route('**/fonts.g*',lambda r:r.abort())
         c.route('**/nominatim.openstreetmap.org/**',lambda r:r.fulfill(json=[{'name':'The Tin Cup','lat':'43.1','lon':'-77.4','display_name':'x','address':{'house_number':'12','road':'Main <St>','village':'Testville','state':'New York'}}] if fail[0]==0 else [],headers={'Access-Control-Allow-Origin':'*'}))
         c.route('**/photon.komoot.io/**',lambda r:r.abort())
@@ -92,6 +92,6 @@ with sync_playwright() as p:
     tap(W,'tab','tonight'); see(W,'It is shiny'); see(W,'To us'); assert '4' in W.locator('#glasses').text_content() and '5' not in W.locator('#glasses').text_content()
     K.goto(night); see(K,'Tap your name'); assert K.locator('[data-a=iam]',has_text='Jo').is_visible()==False; K.locator('[data-a=iam]',has_text='Dana').click(); see(K,'Secret Spot')
     W.goto(plan); see(W,'Open tonight'); tap(W,'opennight'); W.locator('#nav').wait_for(); tap(W,'tab','crews'); W.locator('#d-run summary').click(); tap(W,'savesetup'); see(W,'Saved. It'); tap(W,'home'); W.locator('[data-a=openplan]').nth(1).wait_for(); W.screenshot(path='/tmp/k11.png',full_page=True); W.locator('[data-a=openplan]').first.click(); see(W,'Dana, Lee'); print('booking ok')
-    X=phone('X'); X.goto(U); X.locator('#d-quick summary').click(); X.fill('#n-me','Solo'); tap(X,'practice'); see(X,'choosing stop 1'); tap(X,'helper'); X.fill('#k-pick','Q'); tap(X,'seal'); X.reload(); see(X,'Where are we headed'); print('practice ok')
+    X=phone('X'); X.goto(U); X.locator('#d-quick summary').click(); X.fill('#n-me','Solo'); tap(X,'practice'); see(X,'choosing stop 1'); tap(X,'helper'); X.fill('#k-pick','Q'); tap(X,'seal'); X.reload(); X.locator('#d-quick summary').click(); tap(X,'contpractice'); see(X,'Where are we headed'); print('practice ok')
     b.close()
 print('ERRORS',errs)
