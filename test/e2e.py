@@ -1,0 +1,57 @@
+import json,urllib.request,time
+from playwright.sync_api import sync_playwright
+U='http://localhost:8123/'
+import sys
+def get(p): return urllib.request.urlopen(U+p).read()
+errs=[]
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    def phone(n):
+        c=b.new_context(viewport={'width':375,'height':740},is_mobile=True,has_touch=True,device_scale_factor=2)
+        c.route('**/fonts.g*',lambda r:r.abort())
+        g=c.new_page(); g.on('pageerror',lambda e:errs.append(n+': '+str(e))); g.set_default_timeout(6000); return g
+    def tap(g,a,v=None): g.locator(f'[data-a="{a}"]'+(f'[data-v="{v}"]' if v is not None else '')).first.click()
+    def see(g,t): g.get_by_text(t).first.wait_for()
+    def ov(g,w): 
+        x=g.evaluate('document.documentElement.scrollWidth-innerWidth'); 
+        if x>0: errs.append(f'overflow {w} {x}')
+    A=phone('A'); A.goto(U); A.screenshot(path='/tmp/0.png',full_page=True); ov(A,'start')
+    A.fill('#n-me','Capn'); A.fill('#n-db','http://localhost:8123'); tap(A,'create'); see(A,'Bring people in'); A.wait_for_function("document.getElementById('link').textContent=='Live'")
+    A.screenshot(path='/tmp/1.png',full_page=True); link=A.url; print(link)
+    B=phone('B');C=phone('C');Z=phone('Z')
+    for g,n,c in((B,'Bro','c1'),(C,'Sis','c1'),(Z,'Remote <b>','away')):
+        g.goto(link); g.fill('#j-me',n); g.select_option('#j-crew',c); tap(g,'join'); g.locator('#nav').wait_for()
+    tap(A,'tab','tonight'); see(A,'choosing stop 1'); 
+    B.fill('#k-pick','The Tin Cup'); B.fill('#k-hint','Bad art'); tap(B,'seal')
+    see(A,'Bad art'); see(Z,'Bad art'); assert 'Tin Cup' not in A.inner_text('body')
+    # typing survives live updates
+    A.focus('#g-t'); A.keyboard.type('tin '); 
+    Z.fill('#t-t','Cheers <img src=x onerror=alert(1)>'); tap(Z,'toast'); time.sleep(.5); A.keyboard.type('cup'); assert A.input_value('#g-t')=='tin cup'
+    tap(A,'guess'); see(A,'You said tin cup'); see(A,'Cheers <img')
+    A.screenshot(path='/tmp/2.png',full_page=True); ov(A,'guess')
+    tap(B,'arrive'); see(A,'The Tin Cup'); see(A,'Got it')
+    tap(C,'stage','vote'); see(A,'0 of 3 votes in')
+    assert Z.locator('[data-a=rate]').count()==0
+    for g,v in((A,5),(B,4),(C,5)):
+        for c in('fun','venue','drink','finest'): tap(g,'rate',f'{c}:{v}')
+    see(A,'3 of 3 votes in'); A.screenshot(path='/tmp/3.png',full_page=True); ov(A,'vote')
+    tap(A,'close'); see(A,'Stop 2 is yours'); see(B,'choosing stop 2')
+    # outage: write while down, then recover
+    get('_down?1'); A.fill('#k-pick','Backroom'); tap(A,'seal'); time.sleep(1); get('_down?0'); B.get_by_text('No hint').first.wait_for(timeout=15000); print('outage ok')
+    for g in(A,B,C,Z): g.wait_for_function("document.getElementById('link').textContent=='Live'",timeout=15000)
+    B.fill('#g-t','zoo'); tap(B,'guess'); see(A,'1 guess in'); tap(A,'leave','walk'); see(Z,'On the move'); tap(A,'arrive'); see(B,'Close pick: +3')
+    tap(A,'tab','crews'); A.locator('#d-run summary').click(); tap(A,'back'); see(B,'On the move'); tap(A,'back'); see(B,'Where are we headed'); tap(B,'leave','near'); tap(B,'arrive'); see(B,'Close pick by the map')
+    # ideas
+    tap(Z,'tab','ideas'); tap(Z,'spark'); Z.fill('#i-t','Napkin portraits'); tap(Z,'addidea')
+    for g in(A,B): tap(g,'tab','ideas'); see(g,'Napkin portraits'); g.locator('[data-a=vote]').first.click()
+    see(Z,'Happening now'); tap(A,'idea'); see(Z,'done, +3'); A.screenshot(path='/tmp/4.png',full_page=True); ov(A,'ideas')
+    for g,v in((A,8),(B,9),(C,8)): tap(g,'tab','finest'); tap(g,'line',v)
+    see(A,'8.0'); see(A,'Only the finest'); A.screenshot(path='/tmp/5.png',full_page=True); ov(A,'finest')
+    tap(A,'tab','crews'); A.screenshot(path='/tmp/6.png',full_page=True); ov(A,'crews'); print(A.locator('#app section').first.inner_text())
+    if not A.locator('[data-a=end]').is_visible(): A.locator('#d-run summary').click()
+    tap(A,'end'); see(Z,'Top of the points') if Z.locator('[data-a=tab].on').inner_text()=='Tonight' else (tap(Z,'tab','tonight'),see(Z,'takes the night')); A.screenshot(path='/tmp/7.png',full_page=True)
+    A.reload(); see(A,'takes the night'); 
+    tap(A,'tab','crews'); A.locator('#d-run summary').click(); tap(A,'reopen'); see(Z,'Backroom')
+    X=phone('X'); X.goto(U); X.fill('#n-me','Solo'); tap(X,'practice'); see(X,'choosing stop 1'); tap(X,'forthem'); X.fill('#k-pick','Q'); tap(X,'seal'); X.reload(); see(X,'Where are we headed'); print('practice ok')
+    b.close()
+print('ERRORS',errs)
