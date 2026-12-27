@@ -66,10 +66,24 @@ with sync_playwright() as p:
     A.reload(); see(A,'takes the night'); 
     tap(A,'tab','crews'); A.locator('#d-run summary').click(); tap(A,'reopen'); see(Z,'Backroom')
     Y=phone('Y'); Y.goto(link); Y.locator('#d-iam summary').click(); Y.locator('[data-a=iam]',has_text='Sis').click(); see(Y,'Backroom'); assert get('_db').decode().count('"Sis"')==1; Y.goto(U); tap(Y,'resume'); see(Y,'Backroom'); print('return ok')
+    # resets, picking order, lock
+    tap(A,'tab','crews'); before=json.loads(get('_db')); 
+    if not A.locator('[data-a=lock]').is_visible(): A.locator('#d-run summary').click()
+    A.screenshot(path='/tmp/r1.png',full_page=True); ov(A,'reset')
+    A.select_option('#o-3','c2'); time.sleep(.5); tap(B,'tab','crews'); assert B.input_value('#o-3')=='c2'
+    tap(A,'lock'); B.wait_for_function("!document.getElementById('d-run')"); assert B.locator('#o-3').count()==0
+    tap(A,'ask','night'); A.wait_for_timeout(350); A.screenshot(path='/tmp/r2.png'); tap(A,'doit'); see(B,'The out-of-towners'); tap(B,'tab','tonight'); see(B,'Stop 1 is yours'); see(A,'choosing stop 1')
+    db=json.loads(get('_db')); nm=[k for k in db if 'crews' in db[k] and any(x['name']=='Capn' for x in db[k]['players'].values())][0]; assert 'ratings' not in db[nm] and 'stops' not in db[nm] and len(db[nm]['players'])==4 and 'ideas' in db[nm]
+    tap(A,'tab','crews'); 
+    if not A.locator('[data-a=lock]').is_visible(): A.locator('#d-run summary').click()
+    tap(A,'ask','restore'); tap(A,'doit'); time.sleep(.5); db=json.loads(get('_db'))[nm]; assert db['ratings']==before[nm]['ratings'] and db['now']==2 and db['stops']['s2']==before[nm]['stops']['s2'] and 'backup' not in db
+    A.select_option('#h-who',label='Sis, The out-of-towners'); A.locator('[data-a=ask][data-v=person]').click(); tap(A,'doit'); see(C,'Your presence is requested'); tap(A,'ask','restore'); tap(A,'doit'); C.locator('#nav').wait_for()
+    tap(A,'ask','stop'); tap(A,'doit'); see(A,'Stop 2 is yours'); see(C,'choosing stop 2') if C.locator('[data-a=tab].on').inner_text()=='Tonight' else None
+    print('resets ok')
     # booking: interview, save, load on another phone, start, tap your name
     tap(A,'tab','crews') if False else None
     K=phone('K'); K.goto(U+'#book/localhost:8123'); K.fill('#v-host','Dana'); tap(K,'next'); tap(K,'occ','Reunion'); K.fill('#v-when','2027-01-16T19:30'); tap(K,'next')
-    K.fill('#v-c0','The Rivers'); K.fill('#v-p0','Dana, Lee'); K.fill('#v-c1','The Lakes'); K.fill('#v-p1','Jo, Max'); tap(K,'morecrew'); K.screenshot(path='/tmp/k3.png',full_page=True); ov(K,'crews q'); assert K.input_value('#v-p1')=='Jo, Max'
+    K.fill('#v-c0','The Rivers'); K.fill('#v-p0','Dana, Lee'); K.fill('#v-c1','The Lakes'); K.fill('#v-p1','Jo, Max'); tap(K,'morecrew'); K.locator('[data-a=crewup]').first.click(); assert K.input_value('#v-c0')=='The Lakes'; K.locator('[data-a=crewup]').first.click(); K.screenshot(path='/tmp/k3.png',full_page=True); ov(K,'crews q'); assert K.input_value('#v-p1')=='Jo, Max'
     tap(K,'next'); tap(K,'stops','4'); tap(K,'next'); K.fill('#k-pick','Secret Spot'); K.fill('#k-hint','It is shiny'); tap(K,'next'); K.fill('#v-line','Together again <i>'); K.fill('#v-toast','To us'); K.fill('#v-i0','Sing a carol'); K.reload(); see(K,'Make it personal'); K.fill('#v-line','Together again <i>'); K.fill('#v-toast','To us'); K.fill('#v-i0','Sing a carol')
     tap(K,'next'); see(K,'Secret Spot'); see(K,'Jo, Max'); K.screenshot(path='/tmp/k8.png',full_page=True); tap(K,'prev'); assert K.input_value('#v-toast')=='To us'; tap(K,'next'); tap(K,'saveplan'); K.locator('[data-a=startplan]').wait_for(); plan=K.url
     W=phone('W'); W.goto(plan); W.locator('[data-a=startplan]').wait_for(); W.screenshot(path='/tmp/k9.png',full_page=True); tap(W,'editplan')

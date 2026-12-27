@@ -74,7 +74,7 @@ summary{list-style:none;display:flex;justify-content:space-between;align-items:c
 {
 // ── Settings. Paste your Firebase address here to skip that field when starting a night. ──
 const DEFAULT_DB = '';
-const VERSION = '3.0';
+const VERSION = '3.1';
 
 const G = window.OTF, $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -153,11 +153,12 @@ addEventListener('online', () => { if (host) { connect(); flush(); } });
 const me = () => (S.players || {})[pid];
 const crewName = id => ((S.crews || {})[id] || {}).name || 'Someone';
 const away = () => (me() || {}).crew === 'away';
+const isHost = () => !S.lock || S.lock === pid || !(S.players || {})[S.lock];
 const out = () => Object.entries(S.players || {}).filter(([, p]) => p.crew !== 'away' && !p.wait);
 const names = n => { const c = G.picker(S, n); return c ? c.name : 'Nobody'; };
 function note(t) { $('note').textContent = t; $('note').hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { $('note').hidden = true; }, 3800); }
 async function copy(t) { try { await navigator.clipboard.writeText(t); note('Copied.'); } catch { note('Couldn’t copy. Press and hold the text instead.'); } }
-const IC = { car: 'M4 16v-3l2-5.5A2 2 0 0 1 8 6h8a2 2 0 0 1 2 1.5L20 13v3M4 13h16M4 16h16v2.5h-3V16M7 16v2.5H4V16M7.5 10h9', map: 'M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', msg: 'M4 5h16v11H10l-4.500 4V16H4z', phone: 'M6 3h3.500l1.500 5-2 1.500a12 12 0 0 0 5.500 5.500l1.500-2 5 1.500V18a3 3 0 0 1-3 3C10 21 3 14 3 6a3 3 0 0 1 3-3z', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', plus: 'M12 5v14M5 12h14', share: 'M12 15V3M8 6.500L12 3l4 3.500M7 10H5v11h14V10h-2', x: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', walk: 'M13 4.500a1 1 0 1 0 0-.1zM12.500 8l-2 6 3.500 3 1 4.500M10.500 14l-3 6.500M12.500 8L8 10v3.500M12.500 8l3 3.500 3 .5', tonight: 'M6 4h12c0 6-2 9-6 9S6 10 6 4zM12 13v7M8 20h8', ideas: 'M9 17a6.500 6.500 0 1 1 6 0v1.500H9zM10 21.500h4', finest: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', crews: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500' };
+const IC = { up: 'M12 19V5M6 11l6-6 6 6', undo: 'M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', car: 'M4 16v-3l2-5.5A2 2 0 0 1 8 6h8a2 2 0 0 1 2 1.5L20 13v3M4 13h16M4 16h16v2.5h-3V16M7 16v2.5H4V16M7.5 10h9', map: 'M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', msg: 'M4 5h16v11H10l-4.500 4V16H4z', phone: 'M6 3h3.500l1.500 5-2 1.500a12 12 0 0 0 5.500 5.500l1.500-2 5 1.500V18a3 3 0 0 1-3 3C10 21 3 14 3 6a3 3 0 0 1 3-3z', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', plus: 'M12 5v14M5 12h14', share: 'M12 15V3M8 6.500L12 3l4 3.500M7 10H5v11h14V10h-2', x: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', walk: 'M13 4.500a1 1 0 1 0 0-.1zM12.500 8l-2 6 3.500 3 1 4.500M10.500 14l-3 6.500M12.500 8L8 10v3.500M12.500 8l3 3.500 3 .5', tonight: 'M6 4h12c0 6-2 9-6 9S6 10 6 4zM12 13v7M8 20h8', ideas: 'M9 17a6.500 6.500 0 1 1 6 0v1.500H9zM10 21.500h4', finest: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', crews: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500' };
 const I = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 const B = (a, t, c = '', v = '') => `<button data-a="${a}" data-v="${esc(v)}" class="${c}">${t}</button>`;
 const F = (id, l, ph = '', v = '', x = '') => `<label for="${id}">${l}</label><input id="${id}" placeholder="${esc(ph)}" value="${esc(v)}" autocomplete="off" maxlength="90" ${x}>`;
@@ -178,6 +179,22 @@ const cleanTel = t => { const d = String(t || '').replace(/[^\d+]/g, ''); return
 function whereNow() { const n = G.now(S), k = G.after(S, n, 'here') ? n : n - 1; return k > 0 ? G.stop(S, k) : null; }
 function pickupText() { const w = whereNow(); return `Can you come get us?${w && w.pick ? ` We’re at ${[w.pick, w.addr].filter(Boolean).join(', ')}. ${pin(w)}` : ''}`; }
 const rideHome = () => B('sheet', I('car') + 'Get a ride home', 'pick', 'home');
+let asking = null, askWho = null;
+// Resets. Each one first keeps a copy of the night, so a mistaken reset can be brought back.
+const KEEP = ['now', 'over', 'stops', 'guesses', 'ratings', 'ideas', 'lines', 'adj', 'toasts', 'players'];
+const copyOf = label => ({ backup: { label, by: me().name, at: Date.now(), data: Object.fromEntries(KEEP.filter(k => S[k] !== undefined).map(k => [k, G.clone(S[k])])) } });
+const ASK = {
+  stop() { const n = G.now(S); return { t: `Redo stop ${n}?`, sub: 'Its place, guesses and ratings are cleared, and the same crew picks again.', yes: `Yes, redo stop ${n}`, do: () => ({ ...copyOf(`Stop ${n}`), over: null, ['stops/s' + n]: { crew: (G.picker(S, n) || {}).id || null }, ['guesses/s' + n]: null, ['ratings/s' + n]: null }) }; },
+  guesses() { const n = G.now(S); return { t: 'Clear the guesses?', sub: `Everyone guesses stop ${n} again.`, yes: 'Yes, clear them', do: () => ({ ...copyOf(`Guesses for stop ${n}`), ['guesses/s' + n]: null, [`stops/s${n}/right`]: null, [`stops/s${n}/peek`]: null }) }; },
+  ratings() { const n = G.now(S); return { t: 'Clear the ratings?', sub: `Everyone rates stop ${n} again.`, yes: 'Yes, clear them', do: () => ({ ...copyOf(`Ratings for stop ${n}`), ['ratings/s' + n]: null }) }; },
+  night() { return { t: 'Start the whole night over?', sub: 'Every stop, guess, rating and point is cleared on every phone. Crews, people and ideas stay.', yes: 'Yes, start over', do: () => {
+    const s1 = G.stop(S, 1), o = { ...copyOf('The whole night'), now: 1, over: null, stops: null, guesses: null, ratings: null, lines: null, adj: null };
+    if (s1.booked) { const { pick, addr, hint, lat, lon, crew } = s1; delete o.stops; for (let k = 2; k <= 6; k++) o['stops/s' + k] = null; o['stops/s1'] = JSON.parse(JSON.stringify({ pick, addr, hint, lat, lon, crew, booked: true, stage: 'guess' })); }
+    for (const id in S.ideas || {}) for (const f of ['votes', 'on', 'off', 'done']) if (S.ideas[id][f] !== undefined) o[`ideas/${id}/${f}`] = null;
+    for (const id in S.toasts || {}) if (!S.toasts[id].booked) o['toasts/' + id] = null; return o; } }; },
+  restore() { const b = S.backup || {}; return { t: 'Bring it back?', sub: `The night goes back to how it was before this was cleared: ${esc(b.label)}. Anything done since then is replaced.`, yes: 'Yes, bring it back', do: () => { const o = { backup: null }; KEEP.forEach(k => { o[k] = (b.data || {})[k] === undefined ? null : G.clone(b.data[k]); }); if (!(o.players || {})[pid]) o['players'] = { ...o.players, [pid]: G.clone(me()) }; return o; } }; },
+  person() { const p = (S.players || {})[askWho] || {}; return { t: `Remove ${esc(p.name)}?`, sub: 'Their guesses and votes stop counting. They can join again with the link.', yes: 'Yes, remove them', do: () => ({ ...copyOf(`${p.name} removed`), ['players/' + askWho]: null }) }; }
+};
 let sheet = null, backup = null;
 
 // ── Bookings: an interview saved to the database, then loaded to start a night ──
@@ -201,7 +218,7 @@ function interview() {
     () => `<h2>Who’s hosting?</h2>${T('v-host', 'Your first name', 'First name', D.host, 30)}`,
     () => `<h2>What’s the occasion?</h2>${OCC.map(o => B('occ', o, 'pick' + (D.occasion === o ? ' on' : ''), o)).join('')}${T('v-occ', 'Something else', 'Tell us', OCC.includes(D.occasion) ? '' : D.occasion, 60)}`,
     () => `<h2>When is it?</h2><label for="v-when">Date and time</label><input id="v-when" type="datetime-local" value="${esc(D.when)}"><p class="soft">Not sure yet? Skip it.</p>`,
-    () => `<h2>Who’s coming?</h2><p class="soft">Put people in crews, such as one per couple. Crew 1 picks the first stop.</p>${cs.map((c, i) => `<div style="margin-top:20px"><h3>Crew ${i + 1}</h3>${T('v-c' + i, 'Crew name', i ? 'The home team' : 'The out-of-towners', c.name, 40)}${T('v-p' + i, 'First names, with commas between', 'Sam, Alex', c.people, 200)}</div>`).join('')}${cs.length < 6 ? `<div style="margin-top:12px">${B('morecrew', I('plus') + 'Add another crew')}</div>` : ''}`,
+    () => `<h2>Who’s coming?</h2><p class="soft">Put people in crews, such as one per couple. They take turns picking stops in this order.</p>${cs.map((c, i) => `<div style="margin-top:20px"><div class="row"><h3>Crew ${i + 1}</h3>${i ? B('crewup', I('up') + 'Pick earlier', 'fix', c.id) : ''}</div>${T('v-c' + i, 'Crew name', i ? 'The home team' : 'The out-of-towners', c.name, 40)}${T('v-p' + i, 'First names, with commas between', 'Sam, Alex', c.people, 200)}</div>`).join('')}${cs.length < 6 ? `<div style="margin-top:12px">${B('morecrew', I('plus') + 'Add another crew')}</div>` : ''}`,
     () => `<h2>How many stops?</h2><div class="five" style="grid-template-columns:repeat(6,minmax(0,1fr))">${[1, 2, 3, 4, 5, 6].map(n => `<button data-a="stops" data-v="${n}" class="${+D.max === n ? 'on' : ''}" aria-pressed="${+D.max === n}">${n}</button>`).join('')}</div><p class="soft">You can always end early.</p>`,
     () => `<h2>Is the first stop chosen?</h2><p class="soft">If so, it starts sealed with your hint. If not, skip this and Crew 1 picks on the night.</p>${pickForm(D.first || {}, '')}`,
     () => `<h2>Make it personal</h2>${T('v-title', 'Name of the night', 'Only the Finest', D.title, 40)}${T('v-line', 'Line for the invitation', 'Together again, at last', D.line)}${T('v-toast', 'Opening toast', 'To old friends and new shoes', D.toast)}<h3 style="margin-top:22px">Things to do during the night</h3><p class="soft small">Inside jokes, dares, traditions. The group votes on them.</p>${[0, 1, 2].map(i => T('v-i' + i, `Idea ${i + 1}`, SPARKS[i], (D.ideas || {})['i' + i] || '')).join('')}`,
@@ -234,9 +251,9 @@ function nightFrom(p) {
   if (p.line) n.line = p.line; if (p.when) n.when = p.when; if (p.hopMin) n.hopMin = p.hopMin; if (p.need) n.need = p.need;
   planCrews(p).filter(c => c.name || people(c.people).length).forEach((c, i) => { n['crews/' + c.id] = { name: c.name || people(c.people).join(' and '), order: i + 1 }; people(c.people).forEach(name => { n['players/p' + rid(12)] = { name, crew: c.id, wait: true }; }); });
   people(p.away).forEach(name => { n['players/p' + rid(12)] = { name, crew: 'away', wait: true }; });
-  const c1 = planCrews(p)[0]; if (p.first && p.first.pick) n['stops/s1'] = { ...p.first, crew: c1.id, stage: 'guess' };
+  const c1 = planCrews(p)[0]; if (p.first && p.first.pick) n['stops/s1'] = { ...p.first, crew: c1.id, stage: 'guess', booked: true };
   Object.values(p.ideas || {}).forEach((text, i) => { n['ideas/i' + rid(10)] = { text, by: p.host || 'The host', crew: 'host', at: at + i }; });
-  if (p.toast) n['toasts/t' + rid(10)] = { text: p.toast, by: p.host || 'The host', at };
+  if (p.toast) n['toasts/t' + rid(10)] = { text: p.toast, by: p.host || 'The host', at, booked: true };
   return n;
 }
 const cell = (ic, t, sub, a, v = '') => `<button class="cell" data-a="${a}" data-v="${esc(v)}">${I(ic)}<span>${t}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
@@ -251,6 +268,7 @@ function drawSheet() {
     d.innerHTML = bar('Get a ride', 'Nobody drives after drinks.') + `<div class="cells">${appCell('car', 'Uber', 'Opens the Uber app', uber(), 'https://m.uber.com/')}${appCell('car', 'Lyft', 'Opens the Lyft app', lyft(), 'https://ride.lyft.com/')}${cell('msg', 'Ask someone to pick us up', 'Choose anyone in your phone', 'askride')}</div>
     <h3 style="margin:18px 4px 0">Phone a ride</h3><div class="cells">${list.map((c, i) => `<div class="cell"><span>${esc(c.name)}<small>${esc(c.tel)}</small><button class="plain small" style="min-height:44px;padding:0" data-a="unride" data-v="${i}">Remove</button></span><a class="round" href="${esc('sms:' + cleanTel(c.tel) + (apple ? '&' : '?') + 'body=' + enc(pickupText()))}" aria-label="Text ${esc(c.name)}">${I('msg')}</a><a class="round" href="tel:${esc(cleanTel(c.tel))}" aria-label="Call ${esc(c.name)}">${I('phone')}</a></div>`).join('')}${cell('plus', list.length ? 'Add another person' : 'Add your ride', 'From your contacts. Stays on this phone', 'addride')}</div>${fb}`;
   }
+  if (sheet === 'ask') { const q = ASK[asking](); d.innerHTML = bar(q.t, q.sub) + `<div style="padding:6px 4px">${B('doit', q.yes, 'go')}<div class="mid" style="margin-top:8px">${B('shut', 'Never mind', 'plain')}</div></div>`; }
   if (sheet === 'add') d.innerHTML = bar('Add your ride', '', true) + `${apple ? '<p class="soft">Tap a box below. Above the keyboard, tap <b>AutoFill Contact</b>, then <b>Other Contact</b>, and choose your person.</p>' : ''}
     <form id="addform" autocomplete="on"><label for="r-name">Name</label><input id="r-name" name="name" autocomplete="name" maxlength="40" placeholder="Name"><label for="r-tel">Phone</label><input id="r-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="Phone number"><button class="go" type="submit">Save</button></form><p class="mid small soft">Saved on this phone only. Nobody else in the game sees it.</p>`;
   if (!d.open) d.showModal();
@@ -333,7 +351,7 @@ function tonight() {
   const n = G.now(S), st = G.stop(S, n), stage = G.stage(S, n), pk = G.picker(S, n), mine = me().crew === (pk || {}).id, who = esc(names(n)), first = n === 1, peeked = !!(st.peek || {})[pid], run = mine || helping === n;
   const gs = G.guesses(S, n), myG = ((S.guesses || {})['s' + n] || {})[pid]; let h = '';
   // One crew runs each stop. Everyone else sees who they are waiting on.
-  const lead = (html, wait) => away() ? '' : run ? html : `<p class="soft mid">${wait}<br>${B('helper', 'Do it for them', 'plain')}</p>`;
+  const lead = (html, wait) => away() ? '' : run ? html : `<p class="soft mid">${wait}${isHost() ? `<br>${B('helper', 'Do it for them', 'plain')}` : ''}</p>`;
   if (stage === 'plan') h = run ? `<section class="hot"><h2>${mine ? `Stop ${n} is yours` : `Picking stop ${n} for ${who}`}</h2><p class="soft">Pick a place and keep it secret. Nobody sees it until you arrive.</p></section>${pickForm({}, B('seal', 'Lock in our secret place', 'go'))}`
     : `<section class="hot"><h2>${who} ${/s$/i.test(names(n)) ? 'are' : 'is'} choosing stop ${n}</h2><p class="soft">Nothing for you to do. Look distinguished and merry.</p></section>${lead('', 'Are they struggling?')}`;
   if (stage === 'guess') h = `<section class="hot"><p class="soft">A hint from ${who}</p><h2>${st.hint ? `“${esc(st.hint)}”` : 'No hint. How mysterious.'}</h2></section>
@@ -378,14 +396,26 @@ function finale() {
   const b = board(), top = b.filter(c => c.pts === b[0].pts).map(c => c.name).join(' and '), r = G.ranking(S)[0];
   return `${hero()}${glasses()}<section class="hot"><h2>${r ? `${esc(r.name)} takes the night` : 'That’s the night'}</h2><p class="soft">${r ? `${r.score.toFixed(1)} out of 10. ` : ''}Top of the points: ${esc(top)}.</p></section>${lineCard()}${finestList()}${B('copyres', I('share') + 'Share the results', 'go')}<p class="soft">Get everyone home safe: walk, ride or sober driver.</p>${away() ? '' : rideHome()}${toasts()}`;
 }
+function orderCard() {
+  const n = G.now(S), m = G.max(S), edit = !away() && isHost(), cs = G.crews(S).filter(c => c.id !== 'away');
+  if (S.over) return '';
+  return `<section><h3>Who picks next</h3><ul class="list">${Array.from({ length: m - n + 1 }, (_, i) => n + i).map(k => { const c = G.picker(S, k) || {}; return `<li><span>Stop ${k}${k === n ? ' <span class="tag y">Now</span>' : ''}</span>${edit ? `<select id="o-${k}" data-c="pick${k}" aria-label="Who picks stop ${k}" style="width:66%;margin:0;padding-inline:10px;font-size:16px">${cs.map(x => `<option value="${esc(x.id)}"${x.id === c.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : `<b>${esc(c.name)}</b>`}</li>`; }).join('')}</ul></section>`;
+}
+function resetTools(n) {
+  const b = S.backup, people = Object.entries(S.players || {}).filter(([id]) => id !== pid);
+  return `<h3 style="margin-top:14px">Something went wrong?</h3><div class="cells">${cell('undo', 'Undo one step', 'Goes back to the screen before', 'back')}${cell('x', `Redo stop ${n}`, 'Clears its place, guesses and ratings', 'ask', 'stop')}${cell('x', 'Clear the guesses', `Everyone guesses stop ${n} again`, 'ask', 'guesses')}${cell('x', 'Clear the ratings', `Everyone rates stop ${n} again`, 'ask', 'ratings')}${cell('x', 'Start the whole night over', 'Keeps crews, people and ideas', 'ask', 'night')}${b ? cell('undo', 'Bring back what was cleared', esc(`${b.label}, by ${b.by}`), 'ask', 'restore') : ''}</div>
+  ${people.length ? `<label for="h-who">Fix a person</label><select id="h-who">${people.map(([id, p]) => `<option value="${esc(id)}">${esc(p.name)}, ${esc(crewName(p.crew))}</option>`).join('')}</select><label for="h-to">Move them to</label><select id="h-to">${G.crews(S).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><div class="row" style="margin-top:8px">${B('moveperson', 'Move them')}${B('ask', 'Remove them', '', 'person')}</div>` : ''}
+  <div class="cells" style="margin-top:18px">${cell('lock', S.lock && isHost() && S.lock === pid ? 'Host tools are locked to you' : 'Lock host tools to me', S.lock === pid ? 'Tap to share them again' : 'Nobody else can reset or run other crews’ stops', 'lock')}</div>`;
+}
 function crewsTab() {
   const p = G.points(S), who = c => Object.entries(S.players || {}).filter(([, x]) => x.crew === c).map(([id, x]) => x.wait ? `${x.name}, invited` : `${x.name}, ${titleOf(id)}`), n = G.now(S);
   return `<h2>Crews</h2><section><ul class="list">${board().map(c => `<li><span><b>${esc(c.name)}</b><br><span class="soft small">${who(c.id).map(esc).join('<br>') || 'Nobody yet'}</span></span><span class="num">${c.pts}</span></li>`).join('')}</ul>${p.log.length ? `<details><summary>Where the points came from</summary><ul class="list">${p.log.map(l => `<li><span>${esc(crewName(l.crew))}<br><span class="soft small">${esc(l.why)}</span></span><b>${l.pts > 0 ? '+' : ''}${l.pts}</b></li>`).join('')}</ul></details>` : ''}</section>
+  ${orderCard()}
   ${host ? `<section><h3>Bring people in</h3>${qr(shareLink())}<p class="soft">Scan it, or send the link. Works from anywhere.</p>${B('sharelink', I('share') + 'Invite people', 'go')}<div class="mid">${B('copylink', 'Copy the link', 'plain')}</div></section><section><details id="d-hs"><summary>Keep it on your Home Screen</summary><p>${apple ? 'In Safari, tap the Share button, then <b>Add to Home Screen</b>.' : 'In your browser’s menu, tap <b>Add to Home screen</b>.'} It opens full screen, like an app.</p><p class="soft">The first time, tap <b>Already playing?</b> and choose your name.</p></details></section>` : '<section><h3>Practice night</h3><p class="soft">This copy lives on this phone only.</p>' + B('quit', 'Clear it and start over') + '</section>'}
-  ${away() ? '' : `<section><details id="d-run"><summary>Host tools: fix or change things</summary>
+  ${away() || !isHost() ? '' : `<section><details id="d-run"><summary>Host tools: fix or change things</summary>
   <p class="soft">Changes hit every phone right away.</p>
-  <div class="row">${B('back', 'Undo one step')}${S.over ? B('reopen', 'Reopen the night') : B('end', 'End the night here')}</div>
-  <label for="h-crew">Who picks stop ${n}?</label><select id="h-crew" data-c="crew">${G.crews(S).filter(c => c.id !== 'away').map(c => `<option value="${esc(c.id)}"${(G.picker(S, n) || {}).id === c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+  ${resetTools(n)}
+  <h3 style="margin-top:22px">Change the night</h3><div style="margin-top:8px">${S.over ? B('reopen', 'Reopen the night') : B('end', 'End the night here')}</div>
   <label for="h-max">Number of stops</label><select id="h-max" data-c="max">${[1, 2, 3, 4, 5, 6].filter(x => x >= n).map(x => `<option${x === G.max(S) ? ' selected' : ''}>${x}</option>`).join('')}</select>
   <label for="h-need">Votes an idea needs</label><select id="h-need" data-c="need">${[1, 2, 3, 4, 5, 6].map(x => `<option${x === (S.need || 3) ? ' selected' : ''}>${x}</option>`).join('')}</select>
   <label for="h-hop">Close-pick limit, minutes</label><select id="h-hop" data-c="hopMin">${[10, 15, 20, 30].map(x => `<option${x === (S.hopMin || 15) ? ' selected' : ''}>${x}</option>`).join('')}</select>
@@ -415,7 +445,7 @@ function render(force) {
   for (const id in keep) if ($(id) && keep[id]) $(id).value = keep[id];
   open.forEach(id => { if ($(id)) $(id).open = true; });
   if (sheet === 'go' && !G.stop(S, G.now(S)).pick) sheet = null;
-  if (sheet !== 'add') drawSheet();
+  if (sheet !== 'add' && sheet !== 'ask') drawSheet();
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (dirty) render(); }, 300));
 
@@ -454,6 +484,11 @@ const ACT = {
   peek() { write({ [`stops/s${G.now(S)}/peek/${pid}`]: true }); },
   sheet(v) { sheet = v; backup = null; drawSheet(); },
   shut() { sheet = null; drawSheet(); },
+  ask(v) { if (v === 'person') askWho = $('h-who').value; asking = v; sheet = 'ask'; drawSheet(); },
+  doit() { const o = ASK[asking]().do(), what = asking; sheet = null; drawSheet(); helping = 0; editing = false; clear('g-t'); write(o); if (what === 'night' || what === 'stop') { tab = 'tonight'; render(true); scrollTo(0, 0); } note(what === 'restore' ? 'It’s back.' : 'Done. You can bring it back in Host tools.'); },
+  moveperson() { const id = $('h-who').value, crew = $('h-to').value; if ((S.players || {})[id]) { write({ [`players/${id}/crew`]: crew }); note(`Moved to ${crewName(crew)}.`); } },
+  lock() { const on = S.lock === pid; write({ lock: on ? null : pid }); note(on ? 'Everyone out tonight can use host tools.' : 'Only you can use host tools now.'); },
+  crewup(v) { collect(); const l = planCrews(D), i = l.findIndex(c => c.id === v); if (i < 1) return; [l[i - 1], l[i]] = [l[i], l[i - 1]]; l.forEach((c, k) => { D.crews[c.id].order = k + 1; }); const y = scrollY; render(true); planCrews(D).forEach((c, k) => { $('v-c' + k).value = c.name; $('v-p' + k).value = c.people; }); scrollTo(0, y); },
   app(v, b) { if (v) try { navigator.clipboard.writeText(v).catch(() => {}); } catch {} const w = b.dataset.w, t = b.dataset.t; setTimeout(() => { if (sheet) { backup = { w, t }; drawSheet(); } }, 1200); },
   copyaddr(v) { sheet = null; drawSheet(); copy(v); },
   async askride() { const text = pickupText(); if (navigator.share) { try { await navigator.share({ text }); } catch {} } else location.href = 'sms:' + (apple ? '&' : '?') + 'body=' + enc(text); },
@@ -522,7 +557,7 @@ const ACT = {
   async copyres() { const l = G.line(S), r = G.ranking(S), b = board(); const text = ['ONLY THE FINEST', ...r.map((x, i) => `${i + 1}. ${x.name} ${x.score.toFixed(1)}${x.verdict === 'finest' ? ' (only the finest)' : x.verdict === 'out' ? ' (off the list)' : ''}`), l ? `The line: ${l.at.toFixed(1)}` : 'The line: not drawn yet', '', ...b.map(c => `${c.name}: ${c.pts} points`)].join('\n'); if (navigator.share) { try { await navigator.share({ text }); } catch {} } else copy(text); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a !== 'spark' && document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName)) document.activeElement.blur(); ACT[b.dataset.a](b.dataset.v, b); });
-document.addEventListener('change', e => { const c = e.target.dataset.c; if (!c) return; const v = e.target.value; e.target.blur(); write(c === 'crew' ? stp(G.now(S), { crew: v }) : { [c]: +v }); note('Changed for everyone.'); });
+document.addEventListener('change', e => { const c = e.target.dataset.c; if (!c) return; const v = e.target.value; e.target.blur(); write(c.startsWith('pick') ? stp(+c.slice(4), { crew: v }) : { [c]: +v }); note('Changed for everyone.'); });
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return; const go = { 't-t': 'toast', 'i-t': 'addidea', 'g-t': 'guess' }[e.target.id]; if (go) { e.target.blur(); ACT[go](); } });
 
 document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'addform') ACT.saveride(); });
