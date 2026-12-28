@@ -226,7 +226,7 @@ summary{list-style:none;display:flex;justify-content:space-between;align-items:c
 {
 // ── Settings. Paste your Firebase address here to skip that field when starting a night. ──
 const DEFAULT_DB = "https://onlythefinest-db-default-rtdb.firebaseio.com";
-const VERSION = '3.2';
+const VERSION = '3.3';
 
 const G = window.OTF, $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -519,9 +519,9 @@ function tonight() {
   const n = G.now(S), st = G.stop(S, n), stage = G.stage(S, n), pk = G.picker(S, n), mine = me().crew === (pk || {}).id, who = esc(names(n)), first = n === 1, peeked = !!(st.peek || {})[pid], run = mine || helping === n;
   const gs = G.guesses(S, n), myG = ((S.guesses || {})['s' + n] || {})[pid]; let h = '';
   // One crew runs each stop. Everyone else sees who they are waiting on.
-  const lead = (html, wait) => away() ? '' : run ? html : `<p class="soft mid">${wait}${isHost() ? `<br>${B('helper', 'Do it for them', 'plain')}` : ''}</p>`;
+  const lead = (html, wait) => away() ? '' : run ? html : `<p class="soft mid">${wait}</p>${B('helper', 'Do it for them', 'pick')}`;
   if (stage === 'plan') h = run ? `<section class="hot"><h2>${mine ? `Stop ${n} is yours` : `Picking stop ${n} for ${who}`}</h2><p class="soft">Pick a place and keep it secret. Nobody sees it until you arrive.</p></section>${pickForm({}, B('seal', 'Lock in our secret place', 'go'))}`
-    : `<section class="hot"><h2>${who} ${/s$/i.test(names(n)) ? 'are' : 'is'} choosing stop ${n}</h2><p class="soft">Nothing for you to do. Look distinguished and merry.</p></section>${lead('', 'Are they struggling?')}`;
+    : `<section class="hot"><h2>${who} ${/s$/i.test(names(n)) ? 'are' : 'is'} choosing stop ${n}</h2><p class="soft">Nothing for you to do. Look distinguished and merry.</p></section>${away() ? `<section><h3>Here with the group?</h3><p class="soft">Tap your crew to join in.</p>${G.crews(S).filter(c => c.id !== 'away').map(c => B('imhere', esc(c.name), 'pick', c.id)).join('')}</section>` : `<section><h3>Is it really your turn?</h3>${B('claim', 'My crew is picking this one', 'go')}${B('helper', 'Do it for them', 'pick')}</section>`}`;
   if (stage === 'guess') h = `<section class="hot"><p class="soft">A hint from ${who}</p><h2>${st.hint ? `“${esc(st.hint)}”` : 'No hint. How mysterious.'}</h2></section>
     ${mine && editing ? pickForm(st, B('savepick', 'Save changes', 'go')) : ''}<section>${mine ? `<h3>Your secret place</h3>${rideTo(st)}${editing ? '' : B('editpick', st.addr ? 'Change it' : 'Add the address', st.addr ? 'plain' : '')}<p class="soft">${gs.length} ${gs.length === 1 ? 'guess' : 'guesses'} in. If nobody gets it, you win ${G.PTS.stumped} points. Reveal nothing.</p>` : peeked ? `<h3>You’ve seen it. Say nothing.</h3>${rideTo(st)}<p class="soft">${myG ? `Your guess stays: ${esc(myG)}.` : 'No guess for you this round.'}</p>` : `<h3>Where are we headed?</h3>${F('g-t', 'Your best guess', 'Name of the place', myG || '')}${B('guess', myG ? 'Change my guess' : 'Send my guess', 'go')}<p class="soft">${myG ? `You said ${esc(myG)}. ` : ''}Get it right and your crew wins ${G.PTS.guess} points.</p>${away() ? '' : B('peek', 'I need the address. Ends my guessing', 'plain')}`}</section>
     ${lead(first ? `<section><h3>Everyone here?</h3>${B('arrive', 'We’re all here, reveal it', 'go')}</section>` : `<section><h3>Time to go? How are you getting there?</h3>${B('leave', I('walk') + 'Walking', 'pick on', 'walk')}${B('leave', I('car') + 'Uber, Lyft or cab', 'pick on', 'ride')}${B('leave', I('car') + 'Someone sober is driving, short trip', 'pick on', 'near')}${B('leave', I('car') + 'Someone sober is driving, longer trip', 'pick on', 'far')}<p class="soft small">Picking somewhere within ${S.hopMin || 15} minutes wins ${G.PTS.hop} points. For a drive, go by the map’s estimate. No rushing.</p></section>`, first ? `${who} will reveal it once everyone’s there.` : `${who} will tap when it’s time to go.`)}`;
@@ -596,13 +596,16 @@ function crewsTab() {
 function qr(t) { const m = window.makeQR(t); if (!m) return ''; const n = m.length + 8; let d = ''; m.forEach((r, y) => r.forEach((v, x) => { if (v) d += `M${x + 4} ${y + 4}h1v1h-1z`; })); return `<svg class="qr" viewBox="0 0 ${n} ${n}" role="img" aria-label="QR code for tonight's link" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n}v${n}H0z"/><path fill="#000" d="${d}"/></svg>`; }
 
 // ── Drawing. Never redraw under someone who is typing. ──
+let typedAt = 0; addEventListener('input', () => { typedAt = Date.now(); }, true);
+setInterval(() => { if (dirty && !pressing && Date.now() - typedAt > 8000 && shownKey !== stageKey()) render(true); }, 2000);
+const stageKey = () => [room, S.now, G.stage(S, G.now(S)), !!S.over].join(); let shownKey = '';
 let lastKey = '', shown = 1, pressing = false;
 addEventListener('pointerdown', () => { pressing = true; }, true);
 for (const x of ['pointerup', 'pointercancel']) addEventListener(x, () => setTimeout(() => { pressing = false; if (dirty) render(); }, 60), true);
 function render(force) {
   const a = document.activeElement;
   if (!force && (pressing || a && /INPUT|SELECT/.test(a.tagName))) { dirty = true; return; }
-  dirty = false; shown = G.now(S);
+  dirty = false; shown = G.now(S); shownKey = stageKey();
   const ready = !mode && room && me() && S.crews, key = [mode + step + room, !!ready, tab, S.now, G.stage(S, G.now(S)), !!S.over].join(), keep = {}, open = [...document.querySelectorAll('details[id][open]')].map(d => d.id);
   if (key === lastKey) document.querySelectorAll('#app input,#app select:not([data-c])').forEach(e => { keep[e.id] = e.value; });
   if (key !== lastKey && !lastKey.startsWith([mode + step + room, !!ready, tab, S.now].join() + ',' + G.stage(S, G.now(S)))) scrollTo(0, 0);
@@ -646,6 +649,8 @@ const ACT = {
   quit() { mem.set('practice', null); room = null; S = {}; tab = 'tonight'; render(true); },
   join(v) { const name = val('j-me'); if (!name) { $('j-me').focus(); return note('Type your first name, then tap again.'); } const crew = v; write({ ['players/' + pid]: { name: name.slice(0, 30), crew } }); mem.set('last', location.hash); },
   saveme() { const name = val('m-n'); if (name) { write({ ['players/' + pid]: { name: name.slice(0, 30), crew: $('m-c').value } }); note('Saved.'); } },
+  claim() { if (late('plan', 'This stop is already picked.')) return; move(stp(G.now(S), { crew: me().crew })); },
+  imhere(v) { write({ [`players/${pid}/crew`]: v }); },
   helper() { helping = G.now(S); render(true); },
   seal() { const p = val('k-pick'), n = G.now(S); if (late('plan', 'This stop is already picked.')) return; if (!p) return note('Name the place first.'); helping = 0; const c = G.picker(S, n); move(stp(n, { ...place(), peek: null, pick: p, hint: val('k-hint') || null, stage: 'guess', crew: c ? c.id : null })); },
   editpick() { editing = true; found = null; const st = G.stop(S, G.now(S)); geo = coords(st) ? { addr: st.addr, lat: st.lat, lon: st.lon } : null; render(true); },
