@@ -8,7 +8,7 @@ First live night, 2026-12-27: used at the first bar, never opened again, and the
 
 ## How it fits together
 - `src.html` + `engine.js` + `qr.js` -> `node build.js https://onlythefinest-db-default-rtdb.firebaseio.com` -> `index.html`
-- `impostor/` is plain files, no build. It was copied from the `impostor-game` repo; this copy is the one to edit from now on.
+- `impostor/` is plain files. `build.js` only stamps their links so phones load fresh copies: run it before every commit. It was copied from the `impostor-game` repo; this copy is the one to edit from now on.
 - `impostor/js/live.js` keeps phones on the host's round. The host writes one note to `rooms/CODE/imp`; everyone else listens.
 - Data: Firebase Realtime Database, free Spark plan. Rules in `rules.json`. Never upgrade to Blaze.
 - `sw.js` keeps a copy of each page for bad signal.
