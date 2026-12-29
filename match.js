@@ -27,6 +27,8 @@
     const c = l => l.filter(w => !PLAIN.has(w)).join(''), u = c(x), v = c(y); if (u.length > 4 && v.length > 4 && (u === v || !/\d/.test(u + v))) { const n = near(u, v); if (n > .94) s = Math.max(s, n * .93); } // the same, leaving out words like "The" and "Bar"
     return strong(x) || !strong(y) ? s : 0; // "The pub" on its own is not a match for anyone's pub
   }
+  // The words that set a place apart, leaving out "Brewing" and the like, even misspelled.
+  const core = t => { const l = words(t), k = l.filter(w => w.length < 3 || ![...PLAIN].some(p => p.length > 2 && near(w, p) >= .9)); return (strong(k) ? k : l).join(' '); };
   const metres = (a, b) => typeof a.lat === 'number' && typeof b.lat === 'number' && typeof a.lon === 'number' && typeof b.lon === 'number' ? Math.hypot((a.lat - b.lat) * 111320, (a.lon - b.lon) * 111320 * Math.cos(a.lat * Math.PI / 180)) : null;
   // typed: { name, address (free text), lat, lon }. real: { name, address, town, lat, lon }.
   function place(typed, real) {
@@ -73,6 +75,6 @@
     return { id: id(p), name: p.name, type: p.type, address: p.address, town: p.town, state: p.state, zip: p.zip || null, lat: p.lat, lon: p.lon, price: null, games: extra.games || [], events: [], kids: null, zero_proof: null, patio: null, hint: extra.hint || null,
       note: extra.open ? null : 'Found on the map, but nobody has confirmed it’s open. Call first.', links: { website: p.website || null, instagram: null, facebook: null }, source: `https://www.openstreetmap.org/${p.osm}`, checked: day };
   }
-  root.Match = { pair, name, near, place, best, fromNominatim, fromPhoton, whole, row, id };
+  root.Match = { core, pair, name, near, place, best, fromNominatim, fromPhoton, whole, row, id };
   if (typeof module !== 'undefined') module.exports = root.Match;
 })(typeof window !== 'undefined' ? window : globalThis);

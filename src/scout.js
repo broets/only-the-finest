@@ -22,7 +22,8 @@ async function identify(name, address, at = {}) {
   if (!sure()) {
     // Not spelled the way the map has it: find the address first, then look for a similar name right there.
     if (address) await ask('OpenStreetMap search', async () => { const l = (await askMap(nom + enc(address), true)).map(Match.fromNominatim); add(l); door = l.find(a => a.address) || null; if (door && typeof typed.lat !== 'number') { typed.lat = door.lat; typed.lon = door.lon; } });
-    const near = typeof typed.lat === 'number'; await ask('Photon', async () => add(((await askMap(`https://photon.komoot.io/api/?limit=10${near ? `&lat=${typed.lat}&lon=${typed.lon}` : ''}&q=${enc(near ? name : full)}`)).features || []).map(Match.fromPhoton)));
+    if (door && !sure()) await ask('OpenStreetMap search', async () => add((await askMap(`${nom}${enc(Match.core(name))}&bounded=1&viewbox=${door.lon - .004},${door.lat + .003},${door.lon + .004},${door.lat - .003}`, true)).map(Match.fromNominatim)));
+    const near = typeof typed.lat === 'number'; if (!top().length) await ask('Photon', async () => add(((await askMap(`https://photon.komoot.io/api/?limit=10${near ? `&lat=${typed.lat}&lon=${typed.lon}` : ''}&q=${enc(near ? name : full)}`)).features || []).map(Match.fromPhoton)));
   }
   // "No match" is only true if everyone was asked. Otherwise the honest answer is that it couldn't be checked.
   const out = top().slice(0, 3); if (!out.length && failed.length) throw new Error([...new Set(failed)].join(' and ')); return out;
