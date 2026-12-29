@@ -40,6 +40,7 @@
     else if (n >= .93 && sameTown && !num) verdict = 'sure';
     else if (n >= .6 && (door || spot)) verdict = 'close';
     else if (n >= .85 && here) verdict = 'close';
+    if (real.paired && verdict === 'sure') verdict = 'close';
     return { verdict, score: Math.round((n * .7 + (door || spot ? .3 : sameTown ? .15 : 0)) * 1000) / 1000, name: n, door, spot, sameTown, dist };
   }
   function best(typed, list) {
@@ -59,12 +60,19 @@
   const fromNominatim = r => { const a = r.address || {}, e = r.extratags || {}; return made({ name: r.name || '', key: r.category, value: r.type, no: a.house_number, street: a.road, town: a.village || a.town || a.city || a.hamlet, state: a.state, zip: a.postcode, lat: r.lat, lon: r.lon, ot: r.osm_type, id: r.osm_id, site: e.website || e['contact:website'], brews: e.craft === 'brewery' || e.microbrewery === 'yes' }); };
   const fromPhoton = f => { const p = f.properties || {}, c = (f.geometry || {}).coordinates || []; return made({ name: p.name, key: p.osm_key, value: p.osm_value, no: p.housenumber, street: p.street, town: p.city || p.town || p.village, state: p.state, zip: p.postcode, lat: c[1], lon: c[0], ot: p.osm_type, id: p.osm_id }); };
   const whole = p => !!(p && p.name && p.type && p.address && p.town && p.state && p.osm && p.lat !== null && p.lon !== null);
+  // The map often knows a business by name and spot but not its street number. If the map also has a real numbered address within
+  // 60 metres on the same street, the two go together, and it can only ever be a close match for a person to confirm.
+  function pair(p, door) {
+    if (!p || p.address || !p.name || !p.type || !p.osm || !door || !door.address || !door.town || !door.state) return null;
+    const d = metres(p, door), s = l => road(l).filter(w => !/^\d/.test(w)).join(' '); if (d === null || d > 60 || p.street && s(p.street) !== s(door.street)) return null;
+    return { ...p, address: door.address, town: door.town, state: door.state, zip: p.zip || door.zip, paired: true };
+  }
   const id = p => words(`${p.name} ${p.town}`).join('-');
   // A row for the places file. What nobody has checked is null, empty, or says so.
   function row(p, extra = {}, day) {
     return { id: id(p), name: p.name, type: p.type, address: p.address, town: p.town, state: p.state, zip: p.zip || null, lat: p.lat, lon: p.lon, price: null, games: extra.games || [], events: [], kids: null, zero_proof: null, patio: null, hint: extra.hint || null,
       note: extra.open ? null : 'Found on the map, but nobody has confirmed it’s open. Call first.', links: { website: p.website || null, instagram: null, facebook: null }, source: `https://www.openstreetmap.org/${p.osm}`, checked: day };
   }
-  root.Match = { name, near, place, best, fromNominatim, fromPhoton, whole, row, id };
+  root.Match = { pair, name, near, place, best, fromNominatim, fromPhoton, whole, row, id };
   if (typeof module !== 'undefined') module.exports = root.Match;
 })(typeof window !== 'undefined' ? window : globalThis);

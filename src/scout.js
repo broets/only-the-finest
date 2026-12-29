@@ -13,20 +13,23 @@ async function askMap(url, slow) { // the map asks for no more than one question
 }
 // Finds the real business behind a typed name and address. Returns the best matches, or nothing. It never fills a gap itself.
 async function identify(name, address, at = {}) {
-  const typed = { name, address, lat: at.lat, lon: at.lon }, seen = {}, add = l => l.forEach(p => { if (Match.whole(p)) seen[p.osm] = seen[p.osm] || p; }), top = () => Match.best(typed, Object.values(seen));
-  const nom = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&limit=5&q=', full = [name, address].filter(Boolean).join(', ');
-  let answered = false; const ask = async f => { try { await f(); answered = true; } catch {} };
-  await ask(async () => add((await askMap(nom + enc(full), true)).map(Match.fromNominatim)));
-  if (!(top()[0] || {}).real || top()[0].verdict !== 'sure') {
+  const typed = { name, address, lat: at.lat, lon: at.lon }, seen = {}, half = []; let door = null, failed = [];
+  const add = l => l.forEach(p => { if (Match.whole(p)) seen[p.osm] = seen[p.osm] || p; else half.push(p); });
+  const top = () => { half.forEach(p => { const w = Match.pair(p, door); if (w && Match.whole(w) && !seen[w.osm]) seen[w.osm] = w; }); return Match.best(typed, Object.values(seen)); };
+  const nom = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&limit=5&q=', full = [name, address].filter(Boolean).join(', '), sure = () => (top()[0] || {}).verdict === 'sure';
+  const ask = async (who, f) => { try { await f(); } catch (e) { failed.push(who); } };
+  await ask('OpenStreetMap search', async () => add((await askMap(nom + enc(full), true)).map(Match.fromNominatim)));
+  if (!sure()) {
     // Not spelled the way the map has it: find the address first, then look for a similar name right there.
-    if (address && typeof typed.lat !== 'number') await ask(async () => { const [a] = await askMap(nom + enc(address), true); if (a && a.address && a.address.house_number) { typed.lat = +a.lat; typed.lon = +a.lon; } });
-    await ask(async () => add(((await askMap(`https://photon.komoot.io/api/?limit=10${typeof typed.lat === 'number' ? `&lat=${typed.lat}&lon=${typed.lon}` : ''}&q=${enc(typeof typed.lat === 'number' ? name : full)}`)).features || []).map(Match.fromPhoton)));
+    if (address) await ask('OpenStreetMap search', async () => { const l = (await askMap(nom + enc(address), true)).map(Match.fromNominatim); add(l); door = l.find(a => a.address) || null; if (door && typeof typed.lat !== 'number') { typed.lat = door.lat; typed.lon = door.lon; } });
+    const near = typeof typed.lat === 'number'; await ask('Photon', async () => add(((await askMap(`https://photon.komoot.io/api/?limit=10${near ? `&lat=${typed.lat}&lon=${typed.lon}` : ''}&q=${enc(near ? name : full)}`)).features || []).map(Match.fromPhoton)));
   }
-  if (!answered) throw 0; return top().slice(0, 3);
+  // "No match" is only true if everyone was asked. Otherwise the honest answer is that it couldn't be checked.
+  const out = top().slice(0, 3); if (!out.length && failed.length) throw new Error([...new Set(failed)].join(' and ')); return out;
 }
 const onList = (name, address, at = {}) => Match.best({ name, address, lat: at.lat, lon: at.lon }, PLACES.map(asList))[0] || null;
 async function suggest(p, verdict) {
-  const url = inboxUrl(); if (!url) return false; const { osm, ...rest } = p;
+  const url = inboxUrl(); if (!url) return false; const { osm, paired, street, ...rest } = p;
   const r = await call(url, { method: 'PATCH', body: JSON.stringify({ ['s/' + osm.replace('/', '-')]: { ...rest, osm, match: verdict, at: Date.now() } }) }); if (!r.ok) throw 0; return true;
 }
 // Called when a stop has been revealed, so a secret pick is never sent early.
@@ -44,7 +47,7 @@ async function runScout() {
       if (known && known.verdict === 'sure') {
         x.state = 'known'; const [r, n] = k.split(':'); if (r === room && host && G.stop(S, +n).pick === x.name && !G.stop(S, +n).place) write(stp(+n, { place: known.real.id })); // its games show up for the group
       } else { const [m] = await identify(x.name, x.address, x); if (m) { await suggest(m.real, m.verdict); x.state = 'sent'; } else x.state = 'none'; }
-    } catch { x.tries = (x.tries || 0) + 1; if (x.tries > 5) x.state = 'none'; keepScouted(); break; } // no signal: try again later
+    } catch { x.tries = (x.tries || 0) + 1; if (x.tries > 5) x.state = 'off'; keepScouted(); break; } // no signal: try again later
     keepScouted();
   }
   scouting = false; if (mode === 'admin') render();

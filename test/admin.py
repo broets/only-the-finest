@@ -3,6 +3,7 @@ import json,urllib.request,urllib.parse
 from playwright.sync_api import sync_playwright
 U='http://localhost:8123/'; errs=[]; asked=[]; C={'Access-Control-Allow-Origin':'*'}
 def nom(name,kind,no,road,i,cat='amenity'): return {'name':name,'category':cat,'type':kind,'osm_type':'node','osm_id':i,'lat':'43.2','lon':'-77.5','display_name':'x','address':{'house_number':no,'road':road,'village':'Testville','state':'New York','postcode':'14000'},'extratags':{'website':'https://real.example'}}
+down=[False]
 def answer(r):
     q=urllib.parse.parse_qs(urllib.parse.urlparse(r.request.url).query)['q'][0]; asked.append(q); out=[]
     if 'rusty anchor' in q.lower(): out=[nom('Rusty Anchor Tavern','bar','5','Dock Street',501),nom('5 Dock Street','house','5','Dock Street',502,'place')]
@@ -10,6 +11,7 @@ def answer(r):
     elif 'Grandma' in q: out=[nom('','house','8','Elm Street',10,'place')]
     r.fulfill(json=out,headers=C)
 def photon(r):
+    if down[0]: return r.abort()
     q=urllib.parse.parse_qs(urllib.parse.urlparse(r.request.url).query)['q'][0]; asked.append('p:'+q)
     r.fulfill(json={'features':[{'properties':{'name':'Hoppy Trails','osm_key':'amenity','osm_value':'pub','osm_type':'W','osm_id':77,'housenumber':'77','street':'Hop Road','city':'Testville','state':'New York'},'geometry':{'coordinates':[-77.5,43.2]}}] if 'Hopy' in q else []},headers=C)
 with sync_playwright() as p:
@@ -55,7 +57,7 @@ with sync_playwright() as p:
     with M.expect_download() as d: tap(M,'makelist')
     assert json.load(open(d.value.path()))['places'][-1]['note'] is None; print('new list ok')
     # adding one by hand has to match too
-    M.locator('#d-find summary').click(); tap(M,'identify'); see(M,'Add both'); M.fill('#a-n','Made Up Place'); M.fill('#a-a','1 Nowhere Rd, Testville'); tap(M,'identify'); see(M,'No real business matched'); M.fill('#a-n','rusty anchor'); M.fill('#a-a','5 Dock St, Testville'); tap(M,'identify'); M.locator('[data-k="in-node/501"]').wait_for(); tap(M,'yea','node/501'); see(M,'Ready to add: 2')
+    M.locator('#d-find summary').click(); tap(M,'identify'); see(M,'Add both'); M.fill('#a-n','Made Up Place'); M.fill('#a-a','1 Nowhere Rd, Testville'); tap(M,'identify'); see(M,'No real business matched'); down[0]=True; M.fill('#a-n','Some Place'); tap(M,'identify'); see(M,'Couldn’t check it. Photon'); assert 'No real business' not in M.inner_text('#app'); down[0]=False; M.fill('#a-n','rusty anchor'); M.fill('#a-a','5 Dock St, Testville'); tap(M,'identify'); M.locator('[data-k="in-node/501"]').wait_for(); tap(M,'yea','node/501'); see(M,'Ready to add: 2')
     M.reload(); see(M,'Ready to add: 2'); o=M.evaluate('document.documentElement.scrollWidth-innerWidth'); assert o<=0,o; tap(M,'home'); see(M,'What are we playing'); tap(M,'nightout'); see(M,'Places admin'); print('by hand ok')
     b.close()
 print('ERRORS',errs)
