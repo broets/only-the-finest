@@ -61,10 +61,10 @@ with sync_playwright() as p:
     for g,v in((A,8),(B,9),(C,8)): tap(g,'tab','finest'); tap(g,'line',v)
     see(A,'8.0'); see(A,'Only the finest'); A.screenshot(path='/tmp/5.png',full_page=True); ov(A,'finest')
     tap(A,'tab','crews'); A.screenshot(path='/tmp/6.png',full_page=True); ov(A,'crews'); print(A.locator('#app section').first.inner_text())
-    if not A.locator('[data-a=end]').is_visible(): A.locator('#d-run summary').click()
+    A.locator('#d-set summary').click()
     tap(A,'end'); see(Z,'Top of the points') if Z.locator('[data-a=tab].on').inner_text()=='Tonight' else (tap(Z,'tab','tonight'),see(Z,'takes the night')); A.screenshot(path='/tmp/7.png',full_page=True)
     A.reload(); see(A,'takes the night'); 
-    tap(A,'tab','crews'); A.locator('#d-run summary').click(); tap(A,'reopen'); see(Z,'Backroom')
+    tap(A,'tab','crews'); A.locator('#d-set summary').click(); tap(A,'reopen'); see(Z,'Backroom')
     Y=phone('Y'); Y.goto(link); Y.locator('#d-iam summary').click(); Y.locator('[data-a=iam]',has_text='Sis').click(); see(Y,'Backroom'); assert get('_db').decode().count('"Sis"')==1; Y.goto(U); tap(Y,'resume'); see(Y,'Backroom'); print('return ok')
     # resets, picking order, lock
     tap(A,'tab','crews'); before=json.loads(get('_db')); 
@@ -89,9 +89,9 @@ with sync_playwright() as p:
     W=phone('W'); W.goto(plan); W.locator('[data-a=startplan]').wait_for(); W.screenshot(path='/tmp/k9.png',full_page=True); tap(W,'editplan')
     for _ in range(7): tap(W,'next')
     tap(W,'saveplan'); tap(W,'startplan'); see(W,'Tap your name'); see(W,'Together again <i>'); see(W,'Saturday, January 16'); assert 'Secret Spot' not in W.inner_text('body'); W.screenshot(path='/tmp/k10.png',full_page=True); night=W.url; W.locator('[data-a=iam]',has_text='Jo').click(); see(W,'invited'); assert W.locator('[data-a=sharelink]').is_visible()
-    tap(W,'tab','tonight'); see(W,'It is shiny'); see(W,'To us'); assert '4' in W.locator('#glasses').text_content() and '5' not in W.locator('#glasses').text_content()
+    tap(W,'tab','tonight'); see(W,'It is shiny'); see(W,'To us'); assert '4' in W.locator('#street').text_content() and '5' not in W.locator('#street').text_content()
     K.goto(night); see(K,'Tap your name'); assert K.locator('[data-a=iam]',has_text='Jo').is_visible()==False; K.locator('[data-a=iam]',has_text='Dana').click(); see(K,'Secret Spot')
-    W.goto(plan); see(W,'Open tonight'); tap(W,'opennight'); W.locator('#nav').wait_for(); tap(W,'tab','crews'); W.locator('#d-run summary').click(); tap(W,'savesetup'); see(W,'Saved. It'); tap(W,'home'); tap(W,'nightout'); W.locator('[data-a=openplan]').nth(1).wait_for(); W.screenshot(path='/tmp/k11.png',full_page=True); W.locator('[data-a=openplan]').first.click(); see(W,'Dana, Lee'); print('booking ok')
+    W.goto(plan); see(W,'Open tonight'); tap(W,'opennight'); W.locator('#nav').wait_for(); tap(W,'tab','crews'); W.locator('#d-again summary').click(); tap(W,'savesetup'); see(W,'Saved. It'); tap(W,'home'); tap(W,'nightout'); W.locator('[data-a=openplan]').nth(1).wait_for(); W.screenshot(path='/tmp/k11.png',full_page=True); W.locator('[data-a=openplan]').first.click(); see(W,'Dana, Lee'); print('booking ok')
     # locked host tools never block a pick
     A.goto(link); tap(A,'tab','crews')
     if not A.locator('[data-a=lock]').is_visible(): A.locator('#d-run summary').click()

@@ -1,73 +1,140 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Only the Finest</title>
-<meta name="claude:search" content="A live party game for a night out with friends. Crews take turns choosing a secret stop, everyone guesses where they are headed, then rates each place for fun, venue, drink and an overall finest score. Friends far away can guess, suggest activities and vote. A short booking interview saves the crews, guests and first stop so a night can be loaded and started again. Black and gold holiday look: Christmas lights, golden lilacs and wheat in a Rochester flour sack, and six glasses that fill as the night goes on. Similar to a pub crawl scorecard.">
+<meta name="claude:search" content="A live party game for a night out with friends. Crews take turns choosing a secret stop, everyone guesses where they are headed, then rates each place for fun, venue, drink and an overall finest score. Friends far away can guess, suggest activities and vote. A short booking interview saves the crews, guests and first stop so a night can be loaded and started again. Black and gold city look: the Rochester skyline at night, and a street of six buildings that light up as the night goes on. Similar to a pub crawl scorecard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0c0b09"><meta name="robots" content="noindex">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finest"><meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="apple-touch-icon" href="icon.png?v=2"><link rel="icon" href="icon.png?v=2">
-<meta property="og:title" content="Only the Finest"><meta property="og:description" content="Your presence is requested. Black tie optional, ugly sweater welcome."><meta property="og:image" content="https://broets.github.io/only-the-finest/card.png?v=2"><meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Gloock&family=Figtree:wght@400;600;800&display=swap">
-<style>
-:root{color-scheme:dark;--bg:#0c0b09;--card:#1b1814;--deep:#050504;--ink:#fbf5e6;--soft:#cdbf9f;--sun:#e6bd55;--sky:#fff6e0;--rule:#3d3426}
+<meta name="theme-color" content="#060505"><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finest"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png?v=5"><link rel="icon" href="icon.png?v=5">
+<meta property="og:title" content="Only the Finest"><meta property="og:description" content="Your presence is requested. Black tie optional, ugly sweater welcome."><meta property="og:image" content="https://broets.github.io/only-the-finest/card.png?v=5"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600;700&display=swap">
+<style>/* How both games move and press. Each game keeps its own colours and letters. */
+:root{--spring:cubic-bezier(.2,.9,.25,1);--h:58px}
+html{-webkit-text-size-adjust:100%}
+button,a.btn,.btn,.cell,.tile,.chip,.pill,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button,a.btn,.tile{transition:transform .3s var(--spring),background-color .25s,color .25s,box-shadow .25s,opacity .25s}
+button:active:not(:disabled),a.btn:active,.tile:active{transform:scale(.965);transition-duration:.08s}
+/* A new screen glides in: forward from the right, back from the left. */
+.go-next>*,.go-back>*,.go-fade>*{animation:.42s var(--spring) backwards}
+.go-next>*{animation-name:in-next}.go-back>*{animation-name:in-back}.go-fade>*{animation-name:in-fade}
+.go-next>:nth-child(2),.go-back>:nth-child(2){animation-delay:.035s}.go-next>:nth-child(n+3),.go-back>:nth-child(n+3){animation-delay:.07s}
+@keyframes in-next{from{opacity:0;transform:translateX(34px)}}
+@keyframes in-back{from{opacity:0;transform:translateX(-34px)}}
+@keyframes in-fade{from{opacity:0;transform:translateY(8px)}}
+/* Sheets rise from the bottom, follow a finger, and drop away. */
+dialog.rise{animation:sheet-up .42s var(--spring)}dialog.rise::backdrop{animation:dim .25s}
+dialog.bye{animation:none;transform:translateY(105%)!important;transition:transform .2s ease-in}dialog.bye::backdrop{opacity:0;transition:opacity .2s}
+dialog.drag{transition:none}dialog.home{transition:transform .3s var(--spring)}
+@keyframes sheet-up{from{transform:translateY(100%)}}@keyframes dim{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation:none!important;transition:none!important}}
+/* City lights: a black night, warm gold light, one bright thing per screen. */
+:root{color-scheme:dark;--bg:#060505;--card:#17110a;--deep:#0b0805;--ink:#fff3d6;--soft:#dcc79a;--sun:#f0c257;--lite:#ffe39a;--rule:#3a2c18;--key:#2a1f10;--dark:#1d1204;--gold:linear-gradient(180deg,#ffe39a,#edb945);--title:'Young Serif',Georgia,serif;--r:20px}
 *{box-sizing:border-box;min-width:0}
-html{height:100%}
-body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:18px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
-main,header{max-width:620px;margin:auto;padding:0 18px}
-h1,h2,h3,.big{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.08;margin:0;overflow-wrap:anywhere}
-h1{font-family:'Pinyon Script',Gloock,cursive;font-size:clamp(46px,14vw,66px);line-height:1;color:var(--sun);text-align:center}h2{font-size:30px}h3{font-size:21px}
-p{margin:8px 0}.soft{color:var(--soft)}.small{font-size:15px}
-section{background:var(--card);border-radius:22px;padding:20px;margin:14px 0}
-section.hot{border:0;box-shadow:inset 0 0 0 5px var(--sun),inset 0 0 0 6.5px #8a6420;background:var(--sun);color:#171208}section.hot .soft{color:#574010}
-section.dark{background:var(--deep)}
-button,input,select{font:inherit;color:inherit}
-button{min-height:48px;border:0;border-radius:14px;padding:10px 16px;font-weight:800;background:var(--rule);color:var(--ink);cursor:pointer;touch-action:manipulation}
-button.go{width:100%;background:var(--sun);color:#171208;font-size:19px;min-height:56px;margin-top:10px}
-.hot button.go{background:#171208;color:var(--sun)}
-a.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;padding:10px 14px;font-weight:800;background:var(--rule);color:var(--ink);text-decoration:none;text-align:center}
-.hit{display:block;width:100%;text-align:left;margin-top:8px;font-weight:600}a{color:inherit}
-button.plain{background:none;text-decoration:underline;font-weight:600;padding-inline:4px}
-button:disabled{opacity:.45}
-:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-label{display:block;font-weight:600;margin-top:12px}
-input,select{width:100%;min-height:50px;margin-top:5px;border:2px solid var(--rule);border-radius:14px;padding:10px 13px;background:var(--deep);color:var(--ink);font-size:17px}
-input::placeholder{color:#9c8f74}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 auto}.row .fix{flex:none}
-.list{list-style:none;margin:8px 0 0;padding:0}.list li{display:flex;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--rule)}.list li>:first-child{flex:1;overflow-wrap:anywhere}
-.num{font-family:Gloock,Georgia,serif;font-size:26px;line-height:1;color:var(--sun)}
-.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:6px}
-.five button{padding:0;font-size:20px}.on,.five button.on{background:var(--sun);color:#171208}
-nav{position:fixed;inset:auto 0 0;background:var(--deep);padding:8px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:6px;z-index:5}
-nav[hidden]{display:none}main>h2{margin-top:16px}
-nav button{background:none;flex:1;max-width:150px;font-size:15px;padding:6px 2px}nav button.on{background:var(--rule);color:var(--ink)}
-#hero,#glasses{display:block;width:100%;height:auto;margin:6px 0 2px}
-.pick{display:block;width:100%;text-align:left;margin-top:10px;min-height:58px;font-size:19px}.ends{display:flex;justify-content:space-between}.mid{text-align:center}
-section>details:only-child>summary{padding:4px 0;min-height:32px}section:has(>details:only-child:not([open])){padding-block:12px}
-#note{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));margin:auto;max-width:580px;background:var(--sky);color:#171208;padding:13px 16px;border-radius:14px;font-weight:600;z-index:6}
-#note[hidden]{display:none}
-.tag{display:inline-block;border-radius:99px;padding:3px 11px;font-size:14px;font-weight:800;background:var(--rule)}.tag.y{background:var(--sun);color:#171208}
-.qr{width:min(240px,70%);display:block;margin:14px auto;border-radius:12px}
-.live{animation:p 1.6s infinite alternate}@keyframes p{to{opacity:.55}}
-details summary{cursor:pointer;font-weight:800;min-height:44px;padding:9px 0}
-code{overflow-wrap:anywhere;font-size:15px}
-.lights{display:block;width:calc(100% + 36px);margin:0 -18px -4px}.tw{animation:tw 1.8s infinite alternate}@keyframes tw{from{opacity:1}to{opacity:.45}}
-.steps{display:flex;gap:6px;margin:20px 0 4px}.steps i{flex:1;height:5px;border-radius:9px;background:var(--rule)}.steps i.on{background:var(--sun)}section section{padding:0;margin:0;background:none}
-/* app feel */
-button,a.btn,a.cell{transition:transform .12s,filter .12s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}button:active,a.btn:active,.cell:active{transform:scale(.975);filter:brightness(1.12)}
+html{height:100%;background:var(--bg)}
+body{margin:0;min-height:100%;min-height:100dvh;background:var(--bg);color:var(--ink);font:17px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(30px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums}
+body.playing{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+main,header{max-width:620px;margin:auto;padding:0 20px}#view{overflow-x:clip}
+h1,h2,h3{line-height:1.12;margin:0;overflow-wrap:anywhere;text-wrap:balance}
+h1,h2{font-family:var(--title);font-weight:400}h2{font-size:27px}h3{font-size:19px;font-weight:700}
+p{margin:8px 0}.soft{color:var(--soft)}.small{font-size:15px}.mid{text-align:center}a{color:inherit}
 svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-6px}
-button:has(>svg.i){display:flex;align-items:center;gap:12px}button.go:has(>svg.i){justify-content:center}
-nav button:has(>svg.i){flex-direction:column;gap:2px;justify-content:center;font-size:13px;color:var(--soft)}nav button.on:has(>svg.i){background:none;color:var(--sun)}
-nav{border-top:1px solid #332b1d}
-.playing h1{font-size:40px}#link::before{content:"";display:inline-block;width:8px;height:8px;border-radius:9px;background:#e04a55;margin-right:7px;vertical-align:1px}#link.ok::before{background:#8fd6a1}
-summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}summary::-webkit-details-marker{display:none}summary::after{content:"";width:9px;height:9px;flex:none;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:4px;transition:transform .2s}details[open]>summary::after{transform:rotate(-135deg)}
-#sheet{border:0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:620px;max-height:88vh;max-height:88dvh;overflow:auto;border-radius:26px 26px 0 0;background:#161310;color:var(--ink)}
-#sheet::backdrop{background:#000000b0}#sheet[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(60%)}}
-.bar{display:flex;align-items:flex-start;gap:10px;padding:10px 4px 6px}.bar>div{flex:1}.bar button{border-radius:99px;min-height:44px;width:44px;padding:0;justify-content:center}
-.cells{background:#231f19;border-radius:18px;overflow:hidden;margin:12px 0}.cell{display:flex!important;align-items:center;gap:14px;width:100%;min-height:62px;padding:10px 16px;background:none;border-radius:0;color:var(--ink);text-decoration:none;text-align:left;font-weight:600;border-top:1px solid #4a3f2c88}.cells>:first-child{border-top:0}.cell>svg.i:first-child{color:var(--sun)}.cell>span{flex:1;line-height:1.25}.cell small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
-.round{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--sun);color:#171208}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
-<header id="head"></header><main id="app"><p>Setting the table…</p></main><nav id="nav" hidden></nav><dialog id="sheet" aria-label="Get a ride"></dialog><div id="note" role="status" hidden></div>
+:focus-visible{outline:3px solid var(--lite);outline-offset:2px}
+
+/* Cards */
+section{background:var(--card);border-radius:26px;padding:20px;margin:14px 0;box-shadow:inset 0 0 0 1px #2a1f10}
+section.bare{background:none;box-shadow:none;padding:6px 4px}
+section.hot{background:var(--gold);color:var(--dark);box-shadow:inset 0 1px 0 #fff6d8}section.hot .soft{color:#4b3408}
+section.dark{background:var(--deep)}main>h2{margin:22px 4px 0}main>p{margin-inline:4px}
+section:has(>details:only-child){padding-block:8px}
+
+/* Buttons */
+button,input,select{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:18px;padding:10px 18px;font-weight:700;background:var(--key);cursor:pointer}
+button:has(>svg.i){display:flex;align-items:center;justify-content:center;gap:10px}
+button.go,button.wide{width:100%;min-height:var(--h);font-size:19px;border-radius:var(--r);margin-top:12px}
+button.go{background:var(--gold);color:var(--dark);box-shadow:inset 0 1px 0 #fff6d8,0 8px 22px #0009}
+.hot button.go{background:var(--dark);color:var(--lite)}
+button.plain{background:none;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#8a6d3a;font-weight:600;padding-inline:8px;color:var(--soft)}
+button.pick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:10px;min-height:var(--h);font-size:18px;border-radius:var(--r);justify-content:flex-start}
+button.pick.on{background:#33250f;box-shadow:inset 0 0 0 1.500px #a87c2e;color:var(--ink)}button.pick:has(>svg.i){justify-content:flex-start}button.pick+button{margin-top:10px}button.pick>svg.i{color:var(--sun)}
+button.home{min-height:44px;border-radius:22px;padding:0 16px 0 13px;font-size:15px;font-weight:600;gap:8px;background:var(--key);color:#ffe7ac;flex:none}button.home svg.i{width:22px;height:22px}
+button:disabled{opacity:.45}.on{background:var(--gold);color:var(--dark)}
+a.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:18px;padding:10px 14px;font-weight:700;background:var(--key);text-decoration:none;text-align:center}
+.hit{display:block;width:100%;text-align:left;margin-top:8px;font-weight:600}
+.duo{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:12px}.duo button{margin:0;min-height:var(--h);border-radius:var(--r)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 auto}.row .fix{flex:none}
+
+/* Boxes to fill in */
+label{display:block;font-weight:600;margin-top:16px}section>label:first-child{margin-top:0}
+input,select{width:100%;min-height:54px;margin-top:7px;border:0;border-radius:18px;padding:10px 16px;background:#20180d;box-shadow:inset 0 0 0 1px #5a431d;font-size:17px;transition:box-shadow .2s;-webkit-appearance:none;appearance:none}
+input:focus,select:focus{outline:0;box-shadow:inset 0 0 0 2px var(--sun)}input::placeholder{color:#a8987a;opacity:1}
+select{background:#20180d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23dcc79a' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center;padding-right:40px}
+.ask{padding-top:2px!important}.ask label{font-size:20px;font-weight:700;margin-top:4px}.ask input{min-height:56px;font-size:18px;margin-top:10px}.ask .mid{margin:10px 0 0;font-size:15px}
+.ok{color:var(--lite);font-weight:600;white-space:normal}.ok svg.i{width:20px;height:20px;vertical-align:-5px;margin-right:3px}
+
+/* Lists */
+.list{list-style:none;margin:8px 0 0;padding:0}.list li{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--rule)}.list li:first-child{border-top:0}.list li>:first-child{flex:1;overflow-wrap:anywhere}
+.num{font-family:var(--title);font-size:28px;line-height:1;color:var(--lite)}.hot .num{color:inherit}
+.tag{display:inline-block;border-radius:99px;padding:3px 11px;font-size:14px;font-weight:700;background:var(--key)}.tag.y{background:var(--gold);color:var(--dark)}
+.cells{background:#211809;border-radius:22px;overflow:hidden;margin:12px 0;box-shadow:inset 0 0 0 1px var(--rule)}
+.cell,button.cell{display:flex;align-items:center;justify-content:flex-start;gap:14px;width:100%;min-height:64px;padding:11px 16px;background:none;border-radius:0;color:var(--ink);text-decoration:none;text-align:left;font-weight:600;border-top:1px solid var(--rule);transition:background-color .2s}
+.cells>:first-child{border-top:0}button.cell:active,a.cell:active{transform:none;background:#3a2b14}.cell>svg.i:first-child{color:var(--sun)}.cell>span{flex:1;line-height:1.25}.cell small{display:block;font-weight:400;font-size:15px;color:var(--soft);margin-top:2px}
+.round{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--gold);color:var(--dark)}
+details summary{cursor:pointer;font-weight:700;min-height:48px;padding:11px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;flex:none;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:4px;transition:transform .3s var(--spring)}details[open]>summary::after{transform:rotate(-135deg)}
+details[open]>:not(summary){animation:in-fade .3s var(--spring) backwards}.tools details+details{border-top:1px solid var(--rule)}.tools h3{margin-bottom:6px}
+.qr{width:min(230px,70%);display:block;margin:16px auto;border-radius:16px}code{overflow-wrap:anywhere;font-size:15px}
+.steps{display:flex;gap:6px;margin:14px 0 4px}.steps i{flex:1;height:6px;border-radius:9px;background:var(--rule);transition:background .4s}.steps i.on{background:var(--gold)}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}.five button{padding:0;font-size:19px;min-height:48px}.five button.on{background:var(--gold);color:var(--dark);box-shadow:0 0 18px #f0c25766}
+.rate{padding-top:12px}.rate h3{font-size:17px}.rate .soft{margin:0}.ends{display:flex;justify-content:space-between;margin-top:10px}
+
+/* The marquee: whatever matters most on this screen */
+section.sign{position:relative;background:#120c06;border:12px solid #d79c30;border-radius:24px;padding:16px 14px;text-align:center;box-shadow:inset 0 0 0 1px #6b4a14,0 10px 30px #000a;background-clip:padding-box}
+.sign h2{font-size:clamp(24px,8vw,33px);color:var(--lite)}.sign p{margin:0;font-size:15px;color:var(--soft);line-height:1.4}.sign h2+p{margin-top:6px}.sign p+h2{margin-top:5px}
+.bulbs{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);overflow:visible;pointer-events:none}.bulbs rect{fill:none;stroke:#fff6d8;stroke-width:6;stroke-linecap:round;stroke-dasharray:0 14}
+.reveal .bulbs rect{animation:chase .5s steps(2) 5}@keyframes chase{to{stroke-dashoffset:14}}
+.reveal h2{animation:lamp 1.1s .15s backwards}@keyframes lamp{0%{opacity:.05}12%{opacity:.9}18%{opacity:.15}30%{opacity:1}36%{opacity:.3}48%,100%{opacity:1}}
+.score{font:400 58px/1 var(--title);color:var(--lite);font-variant-numeric:lining-nums tabular-nums}.sign .score{display:block;margin-bottom:8px;font-size:66px}
+section.scored{display:flex;align-items:center;justify-content:center;gap:16px;background:none;box-shadow:none;padding:4px;margin:10px 0 4px;line-height:1.3}
+.wait{margin:16px 0 4px}
+
+/* Sky, city and street */
+header{position:relative;padding-top:env(safe-area-inset-top)}body:not(.playing):not(.asking) header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(#06050500,#060505)}
+#city{display:block;width:calc(100% + 40px);margin:0 -20px -64px;overflow:visible;position:relative;z-index:-1}
+body:not(.playing) header{overflow:clip;isolation:isolate}
+body:not(.playing) h1{font-size:clamp(42px,13.300vw,58px);line-height:1.02;text-align:center;color:#ffe7ac;padding:46px 0 14px;text-shadow:0 2px 18px #060505}
+body:not(.playing) main{position:relative}
+.door #view{margin-top:0}body.door{display:flex;flex-direction:column}.door header{flex:1 0 auto;width:100%;display:flex;flex-direction:column;justify-content:space-between}.door #view{flex:none;width:100%}.door main>h2{font:700 22px/1.2 Figtree,system-ui,sans-serif;margin:0 4px 12px}
+.asking h1{font-size:26px!important;padding:22px 0 2px!important}.welcome h1{font-size:clamp(34px,10.500vw,48px)!important;padding-top:58px!important}.welcome #city{margin-bottom:-40px}
+header>button.home{position:absolute;left:16px;top:calc(12px + env(safe-area-inset-top));z-index:1}
+.tile{display:flex;align-items:center;gap:16px;width:100%;min-height:92px;padding:12px 20px 12px 16px;margin:0 0 12px;border-radius:28px;text-align:left;text-decoration:none;justify-content:flex-start!important;font-weight:400}
+.tile>svg:first-child{width:58px;height:58px;flex:none}.tile>span{flex:1}.tile b{display:block;font-size:21px;line-height:1.2}.tile small{font-size:16px;line-height:1.3}.tile>svg.i{stroke-width:3}
+.tile.gold{background:var(--gold);color:var(--dark);box-shadow:inset 0 1px 0 #fff6d8,0 14px 30px #000a}.tile.dim{background:#33250f;color:var(--ink);box-shadow:inset 0 0 0 1px #6b4d1e,0 14px 30px #000a}.tile.dim>svg:first-child{background:var(--gold);border-radius:16px;padding:5px}
+.tile.fun{background:linear-gradient(180deg,#8a60ff,#6a3cf0);color:#fff;box-shadow:inset 0 1px 0 #c3adff,0 14px 30px #000a}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:10px 0 6px}.where{display:block;font:400 23px/1.15 var(--title);font-variant-numeric:lining-nums;overflow-wrap:anywhere}
+#link{display:block;font-size:13px;line-height:1.3;color:var(--soft)}#link::before{content:"";display:inline-block;width:7px;height:7px;border-radius:9px;background:#ff7a5c;margin-right:6px;vertical-align:1px}#link.ok::before{background:#8fd6a1}
+.block{height:clamp(150px,25dvh,240px);margin:0 -20px;overflow:clip;transition:height .5s var(--spring)}.at-vote .block{height:104px}.at-over .block{height:clamp(170px,30dvh,300px)}
+#street{display:block;width:100%;height:100%;overflow:visible}
+.shop{--wall:#120d08;--lit:#1f170d;--edge:#3a2c18;--awn:#1f170d;--door:#0a0704;--folk:0}.shop.off{--wall:#0d0906;--lit:#15100a;--edge:#241b0f;--awn:#15100a}
+.shop.done{--wall:#2a1c0c;--lit:#f0b94c;--edge:#8a6224;--awn:#8a6224;--folk:.7}.shop.now{--wall:#3a270f;--lit:#ffe39a;--edge:#f6cc66;--awn:#f6cc66;--door:#5d4218}.shop.now.open{--door:#ffe39a;--folk:.75}
+.shop path{transition:fill .9s,stroke .9s,opacity .9s}.wall{fill:var(--wall);stroke:var(--edge);stroke-width:1.200}.lit{fill:var(--lit)}.awn{fill:var(--awn)}.door{fill:var(--door);stroke:var(--edge)}.stripe{fill:#1d1204;opacity:.8}.dark .stripe,.off .stripe{opacity:0}.folk{fill:#1d1204;opacity:var(--folk)}
+.done .w1{opacity:.35}.now .w2{animation:tw 5s 1s infinite}.halo{transition:transform .9s var(--spring),opacity .9s}
+.shop text{font:400 17px var(--title);font-variant-numeric:lining-nums;fill:#a8987a;transition:fill .9s}.shop.done text,.shop.now text{font-size:22px;fill:#ffd97f}
+.tw{animation:tw 4s infinite}@keyframes tw{0%,100%{opacity:1}50%{opacity:.45}}.shim{opacity:.75;animation:shim 5s infinite ease-in-out}.shim.two{opacity:.4;animation-delay:-2.500s}@keyframes shim{50%{transform:translateX(5px);opacity:.35}}
+#sack{display:block;width:min(210px,56%);margin:-6px auto 10px}.lights{display:block;width:calc(100% + 40px);margin:0 -20px -10px}
+
+/* Tab bar, messages and sheets */
+nav{position:fixed;left:20px;right:20px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:440px;margin:auto;display:flex;padding:5px 6px;border-radius:34px;background:#17110af5;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px var(--rule),0 12px 28px #000c;z-index:5}
+nav[hidden]{display:none}nav button,nav button:has(>svg.i){flex:1;flex-direction:column;gap:3px;min-height:56px;padding:4px 2px;font-size:13px;font-weight:600;background:none;color:#bfae8c;border-radius:28px}nav button.on,nav button.on:has(>svg.i){background:#33250f;color:#ffd97f}
+#note{position:fixed;left:20px;right:20px;bottom:calc(102px + env(safe-area-inset-bottom));margin:auto;max-width:440px;background:#fff3d6;color:var(--dark);padding:14px 18px;border-radius:20px;font-weight:600;z-index:6;box-shadow:0 12px 30px #000c}
+#note[hidden]{display:none}#note.in{animation:note .4s var(--spring)}@keyframes note{from{opacity:0;transform:translateY(24px) scale(.96)}}body:not(.playing) #note{bottom:calc(24px + env(safe-area-inset-bottom))}
+#sheet{border:0;padding:0 18px calc(22px + env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:620px;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;border-radius:32px 32px 0 0;background:#1b140b;color:var(--ink);box-shadow:inset 0 1px 0 #6b4d1e}
+#sheet::backdrop{background:#000000b8}.grab{display:block;width:40px;height:5px;border-radius:9px;background:#5a431d;margin:10px auto 2px}
+.bar{display:flex;align-items:flex-start;gap:10px;padding:10px 4px 6px}.bar>div{flex:1}.bar button{border-radius:99px;min-height:44px;width:44px;padding:0;flex:none}
+@media(max-height:760px){.door h1{font-size:clamp(30px,11vw,48px)!important;padding:30px 0 6px!important}.door:has(.tile~.tile~.tile) #city{margin-bottom:-84px}.door .tile{min-height:84px}.door .tile~.tile~.tile,.door .tile:has(~.tile~.tile),.door .tile+.tile:has(~.tile){min-height:72px;padding-block:7px}.door main>h2{margin-bottom:10px}}
+@media(max-width:350px){.tile b{font-size:19px}.tile small{font-size:15px}.tile>svg:first-child{width:48px;height:48px}nav{left:10px;right:10px}main,header{padding-inline:16px}.block,#city{margin-inline:-16px}#city{width:calc(100% + 32px)}.tile{gap:12px;padding-inline:14px}}
+@media(min-width:621px){.block{border-radius:0 0 28px 28px}}</style></head><body class="door">
+<header id="head"></header><div id="view"><main id="app"><p>Setting the table…</p></main></div><nav id="nav" aria-label="Sections" hidden></nav><dialog id="sheet" aria-label="More"></dialog><div id="note" role="status" hidden></div>
 <script>// Small QR maker: text -> square array of booleans (byte mode, low error correction).
 // Returns null when the text is too long to scan comfortably from a phone screen.
 (function (root) {
@@ -120,8 +187,7 @@ summary{list-style:none;display:flex;justify-content:space-between;align-items:c
     return m;
   };
   if (typeof module !== 'undefined') module.exports = { makeQR: root.makeQR };
-})(typeof window !== 'undefined' ? window : globalThis);
-</script>
+})(typeof window !== 'undefined' ? window : globalThis);</script>
 <script>// Game rules: pure functions, no page access, so they can be tested alone.
 (function (root) {
   const STAGES = ['plan', 'guess', 'travel', 'here', 'vote', 'done'];
@@ -220,13 +286,64 @@ summary{list-style:none;display:flex;justify-content:space-between;align-items:c
 
   root.OTF = { STAGES, CATS, PTS, put, patch, crews, max, stop, stage, now, after, picker, same, guesses, hop, rating, line, ideas, points, ranking, clone };
   if (typeof module !== 'undefined') module.exports = root.OTF;
-})(typeof window !== 'undefined' ? window : globalThis);
-</script>
+})(typeof window !== 'undefined' ? window : globalThis);</script>
+<script>// Shared by both games. Changes only the parts of a screen that are different, so nothing jumps,
+// taps never land on a button that was just replaced, and colours can fade from one state to the next.
+(function (root) {
+  const still = () => !!(root.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const key = n => n.nodeType !== 1 ? '' : n.id ? '#' + n.id : n.getAttribute('data-k') || ['data-a', 'data-act'].map(a => n.hasAttribute(a) ? n.getAttribute(a) + ':' + (n.getAttribute('data-v') || '') : '').join('');
+  const same = (a, b) => a.nodeType === b.nodeType && a.nodeName === b.nodeName && key(a) === key(b);
+  const own = (n, a) => a === 'open' && /^(DETAILS|DIALOG)$/.test(n.nodeName); // the person opened it; leave it open
+  function node(a, b) {
+    if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+    for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && !own(a, name)) a.removeAttribute(name);
+    for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value && !own(a, name)) a.setAttribute(name, value);
+    if (a.nodeName === 'TEXTAREA') return;
+    kids(a, b);
+    // What someone typed stays. An empty box goes back to its starting words.
+    if (a.nodeName === 'INPUT' && !a.value && b.getAttribute('value') && a !== document.activeElement) a.value = b.getAttribute('value');
+    if (a.nodeName === 'SELECT' && a.dataset.c) a.value = b.value;
+  }
+  function kids(a, b) {
+    let x = a.firstChild;
+    for (const y of [...b.childNodes]) {
+      if (x && same(x, y)) { node(x, y); x = x.nextSibling; continue; }
+      let m = null; if (key(y)) for (m = x; m && !same(m, y);) m = m.nextSibling;
+      if (m) { a.insertBefore(m, x); node(m, y); } else a.insertBefore(document.importNode(y, true), x);
+    }
+    while (x) { const n = x.nextSibling; x.remove(); x = n; }
+  }
+  const HOW = ['go-next', 'go-back', 'go-fade'];
+  root.Feel = {
+    still,
+    morph(el, html) { const t = document.createElement(el.nodeName); t.innerHTML = html; kids(el, t); },
+    swap(el, html, how) { el.classList.remove(...HOW); el.innerHTML = html; if (how) { void el.offsetWidth; el.classList.add('go-' + how); clearTimeout(el.feelT); el.feelT = setTimeout(() => el.classList.remove(...HOW), 700); } },
+    // Counts up to a score the first time it is shown.
+    count(el) {
+      const to = +el.dataset.count, t0 = performance.now(), ms = 1100; if (still() || !to) return;
+      const f = t => { const k = Math.min(1, Math.max(0, (t - t0) / ms)); el.textContent = (to * (1 - Math.pow(1 - k, 3))).toFixed(1); if (k < 1 && el.isConnected) requestAnimationFrame(f); }; f(t0);
+    },
+    open(d) { clearTimeout(d.feelT); d.classList.remove('bye', 'home', 'drag'); d.style.transform = ''; if (!d.open) { d.classList.add('rise'); setTimeout(() => d.classList.remove('rise'), 450); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); } },
+    close(d) {
+      if (!d.open || d.classList.contains('bye')) return;
+      const end = () => { d.classList.remove('bye', 'home'); d.style.transform = ''; if (d.close) d.close(); else d.removeAttribute('open'); };
+      if (still()) return end(); d.classList.remove('drag', 'home', 'rise'); d.classList.add('bye'); d.feelT = setTimeout(end, 210);
+    },
+    // Pull a sheet down to put it away.
+    drag(d, shut) {
+      let y0 = null, by = 0;
+      d.addEventListener('touchstart', e => { y0 = d.scrollTop <= 0 && e.touches.length === 1 && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) ? e.touches[0].clientY : null; by = 0; }, { passive: true });
+      d.addEventListener('touchmove', e => { if (y0 === null) return; by = e.touches[0].clientY - y0; if (by <= 0) { if (d.classList.contains('drag')) { d.style.transform = ''; d.classList.remove('drag'); } if (by < -6) y0 = null; return; } if (by > 6) { d.classList.add('drag'); d.style.transform = `translateY(${by}px)`; if (e.cancelable) e.preventDefault(); } }, { passive: false });
+      const end = () => { if (y0 === null) return; y0 = null; d.classList.remove('drag'); if (by > 90) shut(); else if (by > 0) { d.classList.add('home'); d.style.transform = ''; } };
+      d.addEventListener('touchend', end); d.addEventListener('touchcancel', end);
+    }
+  };
+})(window);</script>
 <script>
 {
 // ── Settings. Paste your Firebase address here to skip that field when starting a night. ──
 const DEFAULT_DB = "https://onlythefinest-db-default-rtdb.firebaseio.com";
-const VERSION = '4.0 dev';
+const VERSION = '5.0 dev';
 
 const G = window.OTF, $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -235,10 +352,9 @@ const mem = { get(k) { try { return JSON.parse(localStorage.getItem('otf:' + k))
 const framed = (() => { try { return self !== top; } catch { return true; } })();
 const FUN = { fun: 'Fun', venue: 'Venue', drink: 'Drink', finest: 'Only the finest' };
 const MODES = { walk: 'Walking', ride: 'Rideshare or cab', drive: 'Sober driver or a friend' };
-const COLORS = ['#e6bd55', '#d0303f', '#2f9460', '#e6bd55', '#d0303f', '#2f9460'];
 const TITLES = ['Keeper of the Lilacs', 'Heir to the Corner Booth', 'Baron or Baroness of White Hots', 'Curator of Free Peanuts', 'Patron of the Happy Hour', 'Sommelier of Whatever’s on Tap', 'Duke or Duchess of Extra Hot Sauce', 'Minister of the Coat Pile', 'Guardian of the Good Parking Spot', 'Survivor of Lake Effect Snow', 'First in Line at the Buffet', 'Chairperson of the Jukebox'];
 const titleOf = id => TITLES[[...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % TITLES.length];
-const SPARKS = ['Pinkies up for this whole drink. First to forget gives a toast', 'Everyone gives a ten-second toast. It has to end with “only the finest”', 'Introduce the person on your left as if they were royalty', 'Loudest wins: everybody sings one line of a Christmas carol', 'Best and worst Christmas gift you ever got. Go around the table', 'Swap seats so nobody sits next to their partner', 'Tell the story of how you met, told by the other person', 'Describe your drink like a very serious wine critic', 'Order for someone else without telling them what it is', 'Ask the bartender for their finest story', 'Recreate an old photo of the group', 'Pick one song that sums up the group and get it played', 'Two truths and a lie, wedding edition', 'Best posh accent orders the next snack', 'Call the friend who should be here', 'Give the cheapest thing on the menu a five-star review out loud'];
+const SPARKS = ['Pinkies up for this whole drink. First to forget gives a toast', 'Everyone gives a ten-second toast. It has to end with “only the finest”', 'Introduce the person on your left as if they were royalty', 'Loudest wins: everybody sings one line of the same song', 'Best and worst gift you ever got. Go around the table', 'Swap seats so nobody sits next to their partner', 'Tell the story of how you met, told by the other person', 'Describe your drink like a very serious wine critic', 'Order for someone else without telling them what it is', 'Ask the bartender for their finest story', 'Recreate an old photo of the group', 'Pick one song that sums up the group and get it played', 'Two truths and a lie, wedding edition', 'Best posh accent orders the next snack', 'Call the friend who should be here', 'Give the cheapest thing on the menu a five-star review out loud'];
 
 let S = {}, room = null, host = null, tab = 'tonight', link = 'off', pid = mem.get('pid'), q = [], es = null, beat = 0, flushing = false, dirty = false, helping = 0, editing = false, found = null, geo = null, seenReload = null, crewCount = 2, noteT, retryT;
 if (!pid) { pid = 'p' + rid(12); mem.set('pid', pid); }
@@ -316,7 +432,6 @@ setInterval(() => { if (host && !document.hidden && Date.now() - beat > (link ==
 document.addEventListener('visibilitychange', () => { if (!document.hidden && host) { connect(); flush(); } });
 addEventListener('online', () => { if (host) { connect(); flush(); } });
 addEventListener('pageshow', e => { if (e.persisted && host) { connect(); flush(); } });
-
 // ── Small helpers ──
 const me = () => (S.players || {})[pid];
 const crewName = id => ((S.crews || {})[id] || {}).name || 'Someone';
@@ -324,9 +439,9 @@ const away = () => (me() || {}).crew === 'away';
 const isHost = () => !S.lock || S.lock === pid || !(S.players || {})[S.lock];
 const out = () => Object.entries(S.players || {}).filter(([, p]) => p.crew !== 'away' && !p.wait);
 const names = n => { const c = G.picker(S, n); return c ? c.name : 'Nobody'; };
-function note(t) { $('note').textContent = t; $('note').hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { $('note').hidden = true; }, 3800); }
+function note(t) { $('note').textContent = t; $('note').hidden = false; $('note').classList.remove('in'); void $('note').offsetWidth; $('note').classList.add('in'); clearTimeout(noteT); noteT = setTimeout(() => { $('note').hidden = true; }, 3800); }
 async function copy(t) { try { await navigator.clipboard.writeText(t); note('Copied.'); } catch { note('Couldn’t copy. Press and hold the text instead.'); } }
-const IC = { up: 'M12 19V5M6 11l6-6 6 6', undo: 'M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', car: 'M4 16v-3l2-5.5A2 2 0 0 1 8 6h8a2 2 0 0 1 2 1.5L20 13v3M4 13h16M4 16h16v2.5h-3V16M7 16v2.5H4V16M7.5 10h9', map: 'M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', msg: 'M4 5h16v11H10l-4.500 4V16H4z', phone: 'M6 3h3.500l1.500 5-2 1.500a12 12 0 0 0 5.500 5.500l1.500-2 5 1.500V18a3 3 0 0 1-3 3C10 21 3 14 3 6a3 3 0 0 1 3-3z', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', plus: 'M12 5v14M5 12h14', share: 'M12 15V3M8 6.500L12 3l4 3.500M7 10H5v11h14V10h-2', x: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', walk: 'M13 4.500a1 1 0 1 0 0-.1zM12.500 8l-2 6 3.500 3 1 4.500M10.500 14l-3 6.500M12.500 8L8 10v3.500M12.500 8l3 3.500 3 .5', tonight: 'M6 4h12c0 6-2 9-6 9S6 10 6 4zM12 13v7M8 20h8', ideas: 'M9 17a6.500 6.500 0 1 1 6 0v1.500H9zM10 21.500h4', finest: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', crews: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500' };
+const IC = { next: 'M9 5l7 7-7 7', check: 'M5 12.500l4.500 4.500L19 7', up: 'M12 19V5M6 11l6-6 6 6', undo: 'M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', car: 'M4 16v-3l2-5.5A2 2 0 0 1 8 6h8a2 2 0 0 1 2 1.5L20 13v3M4 13h16M4 16h16v2.5h-3V16M7 16v2.5H4V16M7.5 10h9', map: 'M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', msg: 'M4 5h16v11H10l-4.500 4V16H4z', phone: 'M6 3h3.500l1.500 5-2 1.500a12 12 0 0 0 5.500 5.500l1.500-2 5 1.500V18a3 3 0 0 1-3 3C10 21 3 14 3 6a3 3 0 0 1 3-3z', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', plus: 'M12 5v14M5 12h14', share: 'M12 15V3M8 6.500L12 3l4 3.500M7 10H5v11h14V10h-2', x: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', walk: 'M13 4.500a1 1 0 1 0 0-.1zM12.500 8l-2 6 3.500 3 1 4.500M10.500 14l-3 6.500M12.500 8L8 10v3.500M12.500 8l3 3.500 3 .5', tonight: 'M6 4h12c0 6-2 9-6 9S6 10 6 4zM12 13v7M8 20h8', ideas: 'M9 17a6.500 6.500 0 1 1 6 0v1.500H9zM10 21.500h4', finest: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', crews: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500' };
 const I = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 const B = (a, t, c = '', v = '') => `<button data-a="${a}" data-v="${esc(v)}" class="${c}">${t}</button>`;
 const F = (id, l, ph = '', v = '', x = '') => `<label for="${id}">${l}</label><input id="${id}" placeholder="${esc(ph)}" value="${esc(v)}" autocomplete="off" maxlength="90" ${x}>`;
@@ -346,7 +461,7 @@ const rideTo = st => `<p><b>${esc(st.pick)}</b><br>${st.addr ? esc(st.addr) : '<
 const cleanTel = t => { const d = String(t || '').replace(/[^\d+]/g, ''); return d.replace(/\D/g, '').length >= 7 ? d : ''; };
 function whereNow() { const n = G.now(S), k = G.after(S, n, 'here') ? n : n - 1; return k > 0 ? G.stop(S, k) : null; }
 function pickupText() { const w = whereNow(); return `Can you come get us?${w && w.pick ? ` We’re at ${[w.pick, w.addr].filter(Boolean).join(', ')}. ${pin(w)}` : ''}`; }
-const rideHome = () => B('sheet', I('car') + 'Get a ride home', 'pick', 'home');
+const rideHome = () => B('sheet', I('car') + 'Ride home', 'home', 'home');
 let asking = null, askWho = null, askAt = 1;
 // Resets. Each one first keeps a copy of the night, so a mistaken reset can be brought back.
 const KEEP = ['now', 'over', 'stops', 'guesses', 'ratings', 'ideas', 'lines', 'adj', 'toasts', 'players'];
@@ -364,7 +479,6 @@ const ASK = {
   person() { const p = (S.players || {})[askWho] || {}; return { t: `Remove ${esc(p.name)}?`, sub: 'Their guesses and votes stop counting. They can join again with the link.', yes: 'Yes, remove them', do: () => ({ ...copyOf(`${p.name} removed`), ['players/' + askWho]: null }) }; }
 };
 let sheet = null, backup = null;
-
 // ── Bookings: an interview saved to the database, then loaded to start a night ──
 const STEPS = 7, OCC = ['Night out', 'Birthday', 'Anniversary', 'Reunion', 'Holiday party', 'Work outing'];
 let mode = null, step = 0, D = null, editingPlan = false;
@@ -392,7 +506,7 @@ function interview() {
     () => `<h2>Make it personal</h2>${T('v-title', 'Name of the night', 'Only the Finest', D.title, 40)}${T('v-line', 'Line for the invitation', 'Together again, at last', D.line)}${T('v-toast', 'Opening toast', 'To old friends and new shoes', D.toast)}<h3 style="margin-top:22px">Things to do during the night</h3><p class="soft small">Inside jokes, dares, traditions. The group votes on them.</p>${[0, 1, 2].map(i => T('v-i' + i, `Idea ${i + 1}`, SPARKS[i], (D.ideas || {})['i' + i] || '')).join('')}`,
     () => `<h2>Does this look right?</h2>${summary(D, true)}`
   ];
-  return `<div class="steps" role="img" aria-label="Step ${step + 1} of ${STEPS + 1}">${q.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div><section>${q[step]()}</section><div class="row">${B('prev', step ? 'Back' : 'Cancel')}${step < STEPS ? B('next', 'Next', 'on') : B('saveplan', editingPlan ? 'Save changes' : 'Save this booking', 'on')}</div>`;
+  return `<div class="steps" role="img" aria-label="Step ${step + 1} of ${STEPS + 1}">${q.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div><section>${q[step]()}</section><div class="duo">${B('prev', step ? 'Back' : 'Cancel')}${step < STEPS ? B('next', 'Next', 'go') : B('saveplan', editingPlan ? 'Save changes' : 'Save this booking', 'go')}</div>`;
 }
 function summary(p, secret) {
   const row = (k, v) => v ? `<li><span><span class="soft small">${k}</span><br>${v}</span></li>` : '';
@@ -400,7 +514,7 @@ function summary(p, secret) {
 }
 function planPage() {
   const p = S.plan, nights = Object.entries(S.nights || {}).sort((a, b) => b[1] - a[1]);
-  return `${hero()}<section class="hot"><h2>${esc(p.title || 'Only the Finest')}</h2><p class="soft">${esc([p.occasion, whenText(p.when)].filter(Boolean).join(', ') || 'Booked and ready')}</p>${nights.length ? B('opennight', 'Open tonight’s game', 'go', nights[0][0]) : B('startplan', 'Start this night', 'go')}</section>
+  return `${sign(`<h2>${esc(p.title || 'Only the Finest')}</h2><p>${esc([p.occasion, whenText(p.when)].filter(Boolean).join(', ') || 'Booked and ready')}</p>`)}${nights.length ? B('opennight', 'Open tonight’s game', 'go', nights[0][0]) : B('startplan', 'Start this night', 'go')}
   ${nights.length ? `<p class="mid">${B('startplan', 'Start a fresh game from this booking', 'plain')}</p>` : ''}<section><h3>The booking</h3>${summary(p, true)}<div class="row" style="margin-top:12px">${B('editplan', 'Change it')}${B('shareplan', I('share') + 'Send to the host')}</div></section>
   <p class="soft small">This page is for the host. Guests get their own link once the night starts, so the first stop stays secret.</p><p class="mid">${B('home', 'Back to the start page', 'plain')}</p>`;
 }
@@ -412,7 +526,7 @@ function collect() {
   if (has('v-title')) { D.title = val('v-title') || 'Only the Finest'; D.line = val('v-line'); D.toast = val('v-toast'); D.ideas = {}; for (let i = 0; i < 3; i++) if (val('v-i' + i)) D.ideas['i' + i] = val('v-i' + i); }
   if (!editingPlan) mem.set('draft', { D, step });
 }
-function goStep(n) { step = n; found = null; const f = D.first; geo = n === 5 && f && typeof f.lat === 'number' ? { addr: f.addr, lat: f.lat, lon: f.lon } : null; render(true); scrollTo(0, 0); }
+function goStep(n) { step = n; found = null; const f = D.first; geo = n === 5 && f && typeof f.lat === 'number' ? { addr: f.addr, lat: f.lat, lon: f.lon } : null; render(true); }
 // Everything a new game needs, built from the booking. Guests are placed as invited until they tap their name.
 function nightFrom(p) {
   const at = Date.now(), n = { title: p.title || 'Only the Finest', now: 1, max: +p.max || 6, made: at, 'crews/away': { name: 'Far away', order: 99 } };
@@ -427,19 +541,21 @@ function nightFrom(p) {
 const cell = (ic, t, sub, a, v = '') => `<button class="cell" data-a="${a}" data-v="${esc(v)}">${I(ic)}<span>${t}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
 const appCell = (ic, t, sub, href, web, copyText = '') => `<a class="cell" href="${esc(href)}" data-a="app" data-v="${esc(copyText)}" data-w="${esc(web)}" data-t="${esc(t)}">${I(ic)}<span>${t}<small>${sub}</small></span></a>`;
 const bar = (t, sub, back) => `<div class="bar">${back ? `<button data-a="sheet" data-v="home" aria-label="Back">${I('back')}</button>` : ''}<div><h2>${t}</h2>${sub ? `<p class="soft" style="margin:4px 0 0">${sub}</p>` : ''}</div><button data-a="shut" aria-label="Close">${I('x')}</button></div>`;
+let lastSheet = '';
 function drawSheet() {
-  const d = $('sheet'); if (!sheet) { if (d.close) { if (d.open) d.close(); } else d.removeAttribute('open'); return; }
+  const d = $('sheet'); if (!sheet) { Feel.close(d); lastSheet = ''; return; }
+  const put = html => { html = '<i class="grab"></i>' + html; if (sheet === lastSheet) Feel.morph(d, html); else Feel.swap(d, html, lastSheet ? 'fade' : ''); };
   const st = G.stop(S, G.now(S)), where = st.addr || st.pick || '', fb = backup ? `<p class="mid small">${esc(backup.t)} didn’t open? <a href="${esc(backup.w)}" target="_blank" rel="noopener">Use the website</a></p>` : '';
-  if (sheet === 'go') d.innerHTML = bar(esc(st.pick), st.addr ? esc(st.addr) : 'No address yet, so apps may need you to search.') + `<div class="cells">${appCell('car', 'Uber', 'Opens the Uber app', uber(st), 'https://m.uber.com/', where)}${appCell('car', 'Lyft', 'Opens the Lyft app', lyft(st), 'https://ride.lyft.com/', where)}${appCell('map', apple ? 'Apple Maps' : 'Maps', 'Directions from here', maps(st), 'https://www.google.com/maps/dir/?api=1&destination=' + enc(where), where)}${cell('copy', 'Copy the address', '', 'copyaddr', where)}</div>${fb}`;
+  if (sheet === 'go') put(bar(esc(st.pick), st.addr ? esc(st.addr) : 'No address yet, so apps may need you to search.') + `<div class="cells">${appCell('car', 'Uber', 'Opens the Uber app', uber(st), 'https://m.uber.com/', where)}${appCell('car', 'Lyft', 'Opens the Lyft app', lyft(st), 'https://ride.lyft.com/', where)}${appCell('map', apple ? 'Apple Maps' : 'Maps', 'Directions from here', maps(st), 'https://www.google.com/maps/dir/?api=1&destination=' + enc(where), where)}${cell('copy', 'Copy the address', '', 'copyaddr', where)}</div>${fb}`);
   if (sheet === 'home') {
     const list = mem.get('rides') || [];
-    d.innerHTML = bar('Get a ride', 'Nobody drives after drinks.') + `<div class="cells">${appCell('car', 'Uber', 'Opens the Uber app', uber(), 'https://m.uber.com/')}${appCell('car', 'Lyft', 'Opens the Lyft app', lyft(), 'https://ride.lyft.com/')}${cell('msg', 'Ask someone to pick us up', 'Choose anyone in your phone', 'askride')}</div>
-    <h3 style="margin:18px 4px 0">Phone a ride</h3><div class="cells">${list.map((c, i) => `<div class="cell"><span>${esc(c.name)}<small>${esc(c.tel)}</small><button class="plain small" style="min-height:44px;padding:0" data-a="unride" data-v="${i}">Remove</button></span><a class="round" href="${esc('sms:' + cleanTel(c.tel) + (apple ? '&' : '?') + 'body=' + enc(pickupText()))}" aria-label="Text ${esc(c.name)}">${I('msg')}</a><a class="round" href="tel:${esc(cleanTel(c.tel))}" aria-label="Call ${esc(c.name)}">${I('phone')}</a></div>`).join('')}${cell('plus', list.length ? 'Add another person' : 'Add your ride', 'From your contacts. Stays on this phone', 'addride')}</div>${fb}`;
+    put(bar('Get a ride', 'Nobody drives after drinks.') + `<div class="cells">${appCell('car', 'Uber', 'Opens the Uber app', uber(), 'https://m.uber.com/')}${appCell('car', 'Lyft', 'Opens the Lyft app', lyft(), 'https://ride.lyft.com/')}${cell('msg', 'Ask someone to pick us up', 'Choose anyone in your phone', 'askride')}</div>
+    <h3 style="margin:18px 4px 0">Phone a ride</h3><div class="cells">${list.map((c, i) => `<div class="cell"><span>${esc(c.name)}<small>${esc(c.tel)}</small><button class="plain small" style="min-height:44px;padding:0" data-a="unride" data-v="${i}">Remove</button></span><a class="round" href="${esc('sms:' + cleanTel(c.tel) + (apple ? '&' : '?') + 'body=' + enc(pickupText()))}" aria-label="Text ${esc(c.name)}">${I('msg')}</a><a class="round" href="tel:${esc(cleanTel(c.tel))}" aria-label="Call ${esc(c.name)}">${I('phone')}</a></div>`).join('')}${cell('plus', list.length ? 'Add another person' : 'Add your ride', 'From your contacts. Stays on this phone', 'addride')}</div>${fb}`);
   }
-  if (sheet === 'ask') { const q = ASK[asking](); d.innerHTML = bar(q.t, q.sub) + `<div style="padding:6px 4px">${B('doit', q.yes, 'go')}<div class="mid" style="margin-top:8px">${B('shut', 'Never mind', 'plain')}</div></div>`; }
-  if (sheet === 'add') d.innerHTML = bar('Add your ride', '', true) + `${apple ? '<p class="soft">Tap a box below. Above the keyboard, tap <b>AutoFill Contact</b>, then <b>Other Contact</b>, and choose your person.</p>' : ''}
-    <form id="addform" autocomplete="on"><label for="r-name">Name</label><input id="r-name" name="name" autocomplete="name" maxlength="40" placeholder="Name"><label for="r-tel">Phone</label><input id="r-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="Phone number"><button class="go" type="submit">Save</button></form><p class="mid small soft">Saved on this phone only. Nobody else in the game sees it.</p>`;
-  if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  if (sheet === 'ask') { const q = ASK[asking](); put(bar(q.t, q.sub) + `<div style="padding:6px 4px">${B('doit', q.yes, 'go')}<div class="mid" style="margin-top:8px">${B('shut', 'Never mind', 'plain')}</div></div>`); }
+  if (sheet === 'add') put(bar('Add your ride', '', true) + `${apple ? '<p class="soft">Tap a box below. Above the keyboard, tap <b>AutoFill Contact</b>, then <b>Other Contact</b>, and choose your person.</p>' : ''}
+    <form id="addform" autocomplete="on"><label for="r-name">Name</label><input id="r-name" name="name" autocomplete="name" maxlength="40" placeholder="Name"><label for="r-tel">Phone</label><input id="r-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="Phone number"><button class="go" type="submit">Save</button></form><p class="mid small soft">Saved on this phone only. Nobody else in the game sees it.</p>`);
+  lastSheet = sheet; Feel.open(d);
 }
 function pickForm(st, save) {
   return `<section>${F('k-pick', 'Where are we going?', 'Name of the place', st.pick)}${F('k-addr', 'Address', 'Street and town, or paste it', st.addr).replace('maxlength="90"', 'maxlength="160"')}
@@ -460,43 +576,77 @@ async function search(t) {
     return r.features.map(x => ({ name: x.properties.name || line(x.properties), addr: line(x.properties), lat: x.geometry.coordinates[1], lon: x.geometry.coordinates[0] }));
   } catch { return []; }
 }
-
-// ── The pictures: Flower City meets Flour City, holiday lights, and one glass per stop ──
-function hero() {
+// ── The pictures: Rochester at night, the street of stops, and the flour sack ──
+// 'holiday' brings back the string lights, the red bow and the carols. Leave it empty the rest of the year.
+const SEASON = '';
+function skyline() {
+  return `<svg id="city" viewBox="0 196 390 344" role="img" aria-label="Rochester at night, its skyline and bridge reflected in the river"><defs><linearGradient id="c-sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="440"><stop offset="0" stop-color="#060505"/><stop offset=".5" stop-color="#1b1208"/><stop offset=".82" stop-color="#6b4210"/><stop offset="1" stop-color="#c98a2b"/></linearGradient><linearGradient id="c-river" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4210"/><stop offset=".3" stop-color="#221608"/><stop offset="1" stop-color="#060505"/></linearGradient><linearGradient id="c-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0bf"/><stop offset=".5" stop-color="#f0c257"/><stop offset="1" stop-color="#a86f1a"/></linearGradient><linearGradient id="c-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2c1e0d"/><stop offset=".6" stop-color="#120c06"/><stop offset="1" stop-color="#080604"/></linearGradient><radialGradient id="c-glow"><stop offset="0" stop-color="#ffd77a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd77a" stop-opacity="0"/></radialGradient><pattern id="c-w1" width="15" height="33" patternUnits="userSpaceOnUse"><path d="M2 3h3v5H2zM10 3h3v5h-3zM2 14h3v5H2zM10 25h3v5h-3z" fill="#ffd46e"/><path d="M10 14h3v5h-3zM2 25h3v5H2z" fill="#5d3f14"/></pattern><pattern id="c-w2" width="12" height="28" patternUnits="userSpaceOnUse"><path d="M2 3h2v7H2zM8 17h2v7H8z" fill="#ffe3a0"/><path d="M8 3h2v7H8zM2 17h2v7H2z" fill="#6a4818"/></pattern><pattern id="c-w3" width="60" height="20" patternUnits="userSpaceOnUse"><path d="M3 4h16v3H3zM40 4h14v3H40zM22 14h30v3H22z" fill="#f5c661"/><path d="M22 4h14v3H22zM3 14h16v3H3z" fill="#5d3f14"/></pattern></defs>
+  <path d="M-600-900h1600V440H-600z" fill="url(#c-sky)"/>
+  <g fill="#fff3d6"><circle class="tw" style="animation-delay:-0.0s" cx="34" cy="52" r="1.2"/><circle class="tw" style="animation-delay:-1.3s" cx="88" cy="196" r="1"/><circle class="tw" style="animation-delay:-2.6s" cx="340" cy="40" r="1.4"/><circle class="tw" style="animation-delay:-3.9s" cx="366" cy="150" r="1"/><circle class="tw" style="animation-delay:-1.2s" cx="24" cy="226" r="1.3"/><circle class="tw" style="animation-delay:-2.5s" cx="196" cy="28" r="1"/><circle class="tw" style="animation-delay:-3.8s" cx="312" cy="204" r="1.2"/><circle class="tw" style="animation-delay:-1.1s" cx="152" cy="214" r="1"/><circle class="tw" style="animation-delay:-2.4s" cx="270" cy="120" r="1"/><circle class="tw" style="animation-delay:-3.7s" cx="60" cy="120" r="1.2"/><circle class="tw" style="animation-delay:-1.0s" cx="120" cy="-60" r="1.2"/><circle class="tw" style="animation-delay:-2.3s" cx="300" cy="-90" r="1.3"/><circle class="tw" style="animation-delay:-3.6s" cx="40" cy="-120" r="1"/></g>
+  <path d="M0 372h26v-26h30v40h20v-54h26v30h40v-44h22v52h58v-34h24v20h46v-40h28v28h34v-18h36v114H0z" fill="#4a2e0d"/>
+  <g><path d="M52 440V306h8v-20h6v-14h6l11-24 11 24h6v14h6v20h8v134z" fill="url(#c-side)"/><path d="M83 248v-34" stroke="url(#c-gold)" stroke-width="2.5"/><path d="M72 272l11-24 11 24z" fill="url(#c-gold)"/><path d="M58 312h50v128H58z" fill="url(#c-w2)"/></g>
+  <g><path d="M302 440V268h56v172z" fill="url(#c-side)"/><path d="M302 268h56v4h-56z" fill="#f0c257"/><path d="M304 278h54v162h-54z" fill="url(#c-w3)"/></g>
+  <ellipse cx="205" cy="250" rx="92" ry="84" fill="url(#c-glow)"/>
+  <g><path d="M164 440V330h12v-34h12v-22h34v22h12v34h12v110z" fill="url(#c-side)"/><path d="M180 304h52v136h-52z" fill="url(#c-w1)"/><path d="M168 336h12v104h-12zM232 336h12v104h-12z" fill="url(#c-w2)"/>
+  <path d="M205 276C180 272 158 256 148 226C164 238 188 246 205 270z" fill="url(#c-gold)"/><path d="M205 274C186 256 176 230 180 196C190 220 206 240 207 270z" fill="url(#c-gold)"/><path d="M204 272C184 262 168 250 156 236M205 268C194 248 185 226 184 210" stroke="#7a4d10" stroke-width="1.300" fill="none"/><g transform="matrix(-1 0 0 1 410 0)"><path d="M205 276C180 272 158 256 148 226C164 238 188 246 205 270z" fill="url(#c-gold)"/><path d="M205 274C186 256 176 230 180 196C190 220 206 240 207 270z" fill="url(#c-gold)"/><path d="M204 272C184 262 168 250 156 236M205 268C194 248 185 226 184 210" stroke="#7a4d10" stroke-width="1.300" fill="none"/></g></g>
+  <path d="M0 440v-62h22v18h26v-30h0v74zM118 440v-50h34v50zM256 440v-66h36v66zM366 440v-46h24v46z" fill="#0b0805"/><path d="M4 384h16v50H4zM122 396h28v40h-28zM260 380h30v56h-30zM370 400h20v36h-20z" fill="url(#c-w1)"/>
+  <path d="M-600 440h1600v160H-600z" fill="url(#c-river)"/>
+  <g fill="#ffcf6b"><path class="shim" d="M60 462h46v2H60zM70 474h30v2H70zM64 488h36v1.600H64zM76 504h18v1.500H76zM170 460h70v2.500h-70zM182 472h46v2h-46zM176 486h58v2h-58zM192 500h28v1.600h-28zM186 516h36v1.500h-36zM198 534h14v1.500h-14zM306 460h50v2h-50zM314 474h34v2h-34zM308 490h44v1.600h-44zM322 506h20v1.500h-20z" opacity=".75"/><path class="shim two" d="M8 468h30v1.500H8zM126 466h26v1.500h-26zM262 470h28v1.500h-28zM18 486h16v1.500H18zM132 484h12v1.500h-12zM266 492h16v1.500h-16z" opacity=".4"/></g>
+  <g fill="none" stroke="url(#c-gold)" stroke-linecap="round"><path d="M-30 441Q32 372 94 441M94 441Q195 336 296 441M296 441Q358 372 420 441" stroke-width="4"/><path d="M0 440v-16M16 440v-28M32 440v-33M48 440v-31M64 440v-23M116 440v-20M136 440v-33M156 440v-43M176 440v-49M195 440v-51M214 440v-49M234 440v-43M254 440v-33M274 440v-20M326 440v-23M342 440v-31M358 440v-33M374 440v-28M390 440v-16" stroke-width="1"/></g>
+  <path d="M0 438h390v7H0z" fill="#0a0704"/><path d="M0 438h390" stroke="#ffe3a0" stroke-width="1.500"/><path d="M88 445h12l3 14H85zM290 445h12l3 14h-18z" fill="#0a0704"/></svg>`;
+}
+// One building for each stop. Done ones stay lit with their score, tonight's is the brightest, the rest wait in the dark.
+const SHOPS = [[70, 118, 0], [62, 138, 1], [74, 152, 2], [60, 124, 0], [66, 144, 1], [58, 120, 2]];
+function street() {
+  const n = G.max(S), cur = G.now(S), from = Math.floor((6 - n) / 2), g = 164; let x = 0;
+  const b = SHOPS.map(([w, h, roof], i) => {
+    const k = i - from + 1, on = k >= 1 && k <= n, st = on ? G.stage(S, k) : '', rt = on && st === 'done' && G.rating(S, k), y = g - h, X = x, c = X + w / 2; x += w;
+    const is = !on ? 'off' : st === 'done' ? 'done' : k === cur && !S.over ? 'now' + (st === 'here' || st === 'vote' ? ' open' : '') : 'dark';
+    const top = roof === 1 ? `M${X} ${y + 20}L${c} ${y}L${X + w} ${y + 20}V${g}H${X}z` : roof === 2 ? `M${X} ${y + 18}h11v-9h11v-9h${w - 44}v9h11v9h11V${g}H${X}z` : `M${X} ${y + 4}h${w}V${g}H${X}zM${X - 1} ${y}h${w + 2}v6h-${w + 2}z`;
+    const rows = h > 130 ? 2 : 1, win = Array.from({ length: rows * 2 }, (_, q) => `<path class="lit w${q}" d="M${c + (q % 2 ? 6 : -20)} ${y + 40 + (q >> 1) * 23}v-9q7-8 14 0v9z"/>`).join('');
+    const s = (w - 8) / 6, stripe = [1, 3, 5].map(a => `<path class="stripe" d="M${(X + 4 + s * a).toFixed(1)} ${g - 64}h${s.toFixed(1)}l.5 13h-${s.toFixed(1)}z"/>`).join('');
+    return `<g class="shop ${is}" data-k="shop${i}"><path class="wall" d="${top}"/>${win}<path class="awn" d="M${X + 4} ${g - 64}h${w - 8}l3 13h-${w - 2}z"/>${stripe}<path class="lit" d="M${X + 8} ${g - 44}h${w - 34}v29H${X + 8}z"/><path class="folk" d="M${X + 13} ${g - 24}q0-9 5.500-9t5.500 9z${w > 64 ? `M${X + w - 44} ${g - 22}q0-11 5.500-11t5.500 11z` : ''}"/><path class="door" d="M${X + w - 22} ${g - 46}h15v46h-15z"/>${on ? `<text x="${c}" y="${g + 25}" text-anchor="middle">${rt ? rt.score.toFixed(1) : k}</text>` : ''}</g>`;
+  }).join('');
+  const at = SHOPS.slice(0, from + cur - 1).reduce((a, q) => a + q[0], 0) + (SHOPS[from + cur - 1] || [0])[0] / 2;
+  return `<svg id="street" viewBox="0 0 390 196" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${S.over ? 'The night is done' : `Stop ${cur} of ${n}`}"><defs><radialGradient id="t-g"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".62"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient><linearGradient id="t-n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060505"/><stop offset="1" stop-color="#4a2e0d"/></linearGradient><clipPath id="t-c"><path d="M-400-200H800V164H-400z"/></clipPath></defs><path d="M-400-60H800V164H-400z" fill="url(#t-n)"/><g clip-path="url(#t-c)"><ellipse class="halo" cx="0" cy="104" rx="104" ry="118" fill="url(#t-g)" style="transform:translateX(${at}px)${S.over ? ';opacity:0' : ''}"/></g>${b}<path d="M-400 164H800" stroke="#f6cc66" stroke-width="2"/></svg>`;
+}
+function sack() {
+  const red = SEASON === 'holiday', bow = red ? ['#d0303f', '#a51f30', '#e04a55'] : ['url(#k-g)', '#8f5d14', 'url(#k-g)'];
   const G4 = ['#f3d687', '#e6bd55', '#cf9f3a', '#fbeecb'];
   // A lilac bloom: rows of small four-petal flowers, wide at the base and narrow at the tip.
   const lilac = (x, y, a, z) => { let o = '', k = 0; for (let row = 0; row < 8; row++) { const n = [5, 6, 6, 5, 4, 3, 2, 1][row]; for (let i = 0; i < n; i++, k++) { const fx = (i - (n - 1) / 2) * 11 + (row % 2 ? 2 : -2), fy = -row * 11 - Math.abs(i - (n - 1) / 2) * -2.5, c = G4[(k * 7 + row) % 4]; o += `<g transform="translate(${fx.toFixed(1)} ${fy.toFixed(1)}) rotate(${k * 23 % 90})"><path d="M0 0C-5-3-5-8 0-8S5-3 0 0C3-5 8-5 8 0S3 5 0 0C5 3 5 8 0 8S-5 3 0 0C-3 5-8 5-8 0S-3-5 0 0z" fill="${c}"/><circle r="1.6" fill="#7a5616"/></g>`; } } return `<g transform="translate(${x} ${y}) rotate(${a}) scale(${z})"><path d="M0 50V-70" stroke="#4c6b3c" stroke-width="4"/>${o}</g>`; };
   const wheat = (x, y, a, z) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${z})"><path d="M0 40Q-4-30 0-92" stroke="#b98a2e" stroke-width="3" fill="none"/>${[0, 1, 2, 3, 4, 5].map(i => `<g transform="translate(0 ${-42 - i * 11})"><path d="M0 0C-12-2-14-12-9-19C-2-15 1-8 0 0z" fill="#e6bd55"/><path d="M0 0C12-2 14-12 9-19C2-15-1-8 0 0z" fill="#c7962f"/><path d="M-9-19l-5-13M9-19l5-13" stroke="#e6bd55" stroke-width="1.3"/></g>`).join('')}<path d="M0-100c-6-6-6-14 0-20c6 6 6 14 0 20z" fill="#f3d687"/></g>`;
   const leaf = (x, y, a, c) => `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0C-20-10-19-34 0-48C19-34 20-10 0 0z" fill="${c}"/><path transform="translate(${x} ${y}) rotate(${a})" d="M0-3V-40" stroke="#8fae7a" stroke-width="1.4"/>`;
   const berry = (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="#d0303f"/><circle cx="${x - 2}" cy="${y - 2}" r="1.8" fill="#ffb9b4"/>`;
-  return `<svg id="hero" viewBox="0 0 390 268" role="img" aria-label="Golden lilacs and wheat in a Rochester flour sack tied with a red Christmas bow"><g fill="#fbf5e6">${[[28, 40, 2], [62, 96, 3], [22, 150, 2.4], [96, 28, 2], [300, 22, 2.6], [352, 62, 3], [334, 128, 2], [368, 176, 2.6], [48, 208, 2], [318, 214, 2.4], [130, 14, 1.6], [250, 10, 2]].map(([x, y, q]) => `<circle cx="${x}" cy="${y}" r="${q}" opacity=".75"/>`).join('')}</g>
-  <ellipse cx="195" cy="254" rx="104" ry="10" fill="#000"/>${wheat(140, 146, -46, .92)}${wheat(152, 140, -27, 1)}${wheat(250, 146, 46, .92)}${wheat(238, 140, 27, 1)}${leaf(152, 142, -66, '#21492f')}${leaf(238, 142, 66, '#21492f')}${leaf(166, 134, -38, '#2f6b45')}${leaf(224, 134, 38, '#2f6b45')}${lilac(162, 112, -20, .82)}${lilac(228, 112, 20, .82)}${lilac(195, 108, 0, 1.02)}${leaf(178, 146, -50, '#2f6b45')}${leaf(212, 146, 50, '#2f6b45')}${berry(150, 134)}${berry(161, 141)}${berry(240, 134)}${berry(229, 141)}
-  <path d="M148 142q47 14 94 0l-6 24c22 20 28 66 14 84q-55 9-110 0c-14-18-8-64 14-84z" fill="#efe3c4"/><path d="M242 142l-6 24c22 20 28 66 14 84q-20 4-40 5c22-22 20-66 6-88q14-2 26-25z" fill="#cdbb8d"/><path d="M160 178q-13 30-7 62" stroke="#fffaf0" stroke-width="4" stroke-linecap="round" fill="none"/>
-  <g text-anchor="middle" font-family="Gloock,Georgia,serif" fill="#171208"><text x="195" y="224" font-size="30">ROC</text><text x="195" y="239" font-size="12">Finest flour</text></g><path d="M165 245h60" stroke="#a87a24" stroke-width="2"/>
-  <path d="M152 160q43 13 86 0v11q-43 13-86 0z" fill="#d0303f"/><path d="M192 170l-27 20 12 1 3 9 16-26zM198 170l27 20-12 1-3 9-16-26z" fill="#a51f30"/><path d="M194 168C172 142 146 150 150 168S176 186 194 170zM196 168C218 142 244 150 240 168S214 186 196 170z" fill="#e04a55"/><path d="M190 168q-16-9-30 0M200 168q16-9 30 0" stroke="#a51f30" stroke-width="2.500" fill="none"/><circle cx="195" cy="169" r="8.500" fill="#d0303f"/></svg>`;
+  return `<svg id="sack" viewBox="40 0 310 268" role="img" aria-label="Golden lilacs and wheat in a Rochester flour sack tied with a bow"><defs><linearGradient id="k-b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6de"/><stop offset=".45" stop-color="#efe0bb"/><stop offset="1" stop-color="#a88a52"/></linearGradient><linearGradient id="k-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0bf"/><stop offset=".5" stop-color="#e6b64a"/><stop offset="1" stop-color="#8f5d14"/></linearGradient><radialGradient id="k-s"><stop offset="0" stop-color="#000" stop-opacity=".8"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+  <ellipse cx="195" cy="254" rx="104" ry="11" fill="url(#k-s)"/>${wheat(140, 146, -46, .92)}${wheat(152, 140, -27, 1)}${wheat(250, 146, 46, .92)}${wheat(238, 140, 27, 1)}${leaf(152, 142, -66, '#21492f')}${leaf(238, 142, 66, '#21492f')}${leaf(166, 134, -38, '#2f6b45')}${leaf(224, 134, 38, '#2f6b45')}${lilac(162, 112, -20, .82)}${lilac(228, 112, 20, .82)}${lilac(195, 108, 0, 1.02)}${leaf(178, 146, -50, '#2f6b45')}${leaf(212, 146, 50, '#2f6b45')}${SEASON === 'holiday' ? berry(150, 134) + berry(161, 141) + berry(240, 134) + berry(229, 141) : ''}
+  <path d="M148 142q47 14 94 0l-6 24c22 20 28 66 14 84q-55 9-110 0c-14-18-8-64 14-84z" fill="url(#k-b)"/><path d="M242 142l-6 24c22 20 28 66 14 84q-20 4-40 5c22-22 20-66 6-88q14-2 26-25z" fill="#7d5f2c" opacity=".22"/><path d="M160 178q-13 30-7 62" stroke="#fffaf0" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <g text-anchor="middle" font-family="Young Serif,Georgia,serif" fill="#4a2a08"><text x="195" y="224" font-size="30">ROC</text><text x="195" y="239" font-size="11">Finest flour</text></g><path d="M165 245h60" stroke="#a87a24" stroke-width="2"/>
+  <path d="M152 160q43 13 86 0v11q-43 13-86 0z" fill="${bow[0]}"/><path d="M192 170l-27 20 12 1 3 9 16-26zM198 170l27 20-12 1-3 9-16-26z" fill="${bow[1]}"/><path d="M194 168C172 142 146 150 150 168S176 186 194 170zM196 168C218 142 244 150 240 168S214 186 196 170z" fill="${bow[2]}"/><path d="M190 168q-16-9-30 0M200 168q16-9 30 0" stroke="${bow[1]}" stroke-width="2.500" fill="none"/><circle cx="195" cy="169" r="8.500" fill="${bow[0]}"/></svg>`;
 }
 function lights() {
+  if (SEASON !== 'holiday') return '';
   const w = [], n = 11; for (let i = 0; i < n; i++) { const x = 17.500 + i * 35.500, y = 8 + 9 * Math.sin((x % 130) / 130 * Math.PI); w.push(`<g transform="translate(${x} ${y.toFixed(1)})"><rect x="-2.500" y="-1" width="5" height="5" rx="1" fill="#8a6420"/><path class="tw" style="animation-delay:${(i * .37 % 1.8).toFixed(2)}s" d="M-4 4h8c2 6-1 11-4 13c-3-2-6-7-4-13z" fill="${['#e6bd55', '#e04a55', '#3da56f'][i % 3]}"/></g>`); }
   return `<svg class="lights" viewBox="0 0 390 36" aria-hidden="true"><path d="M0 7${[0, 1, 2].map(i => `Q${65 + i * 130} 27 ${130 + i * 130} 7`).join('')}" stroke="#6e5a30" stroke-width="2" fill="none"/>${w.join('')}</svg>`;
-}
-function glasses() {
-  const n = G.max(S), cur = G.now(S), w = 390 / n;
-  return `<svg id="glasses" viewBox="0 0 390 88" role="img" aria-label="${S.over ? 'The night is done' : `Stop ${cur} of ${n}`}">${Array.from({ length: n }, (_, i) => {
-    const k = i + 1, st = G.stage(S, k), x = w * i + w / 2, rt = st === 'done' && G.rating(S, k), live = !S.over && k === cur && st !== 'done';
-    return `<g transform="translate(${x} 0)"><path d="M-23 10c0 20 9 29 23 29s23-9 23-29z" fill="${st === 'done' ? COLORS[i] : '#26211a'}"/>${live ? `<path class="live" d="M-21 20c3 13 10 19 21 19s18-6 21-19z" fill="${COLORS[i]}"/>` : ''}<path d="M-23 10c0 20 9 29 23 29s23-9 23-29zM0 39v17M-12 57h24" stroke="${live ? '#e6bd55' : '#a8956a'}" stroke-width="${live ? 3 : 2}" stroke-linecap="round" fill="none"/><text y="79" text-anchor="middle" font-family="Gloock,Georgia,serif" font-size="${rt || live ? 21 : 17}" fill="${rt || live ? '#e6bd55' : '#cdbf9f'}">${rt ? rt.score.toFixed(1) : k}</text></g>`;
-  }).join('')}</svg>`;
 }
 const HOW = `<section><details id="d-how"><summary>How does this work?</summary><p>One crew secretly picks the next place. Everyone else guesses where.</p><p>You go, have a drink of any kind, then rate the place.</p><p>The best places make the list. The rest are beneath us.</p></details></section>`;
 
 // ── Screens ──
+const PIC = {
+  glass: '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 10h44c0 18-9 27-22 27S8 28 8 10z" fill="#1d1204"/><path d="M11 19h38c-2 10-9 15-19 15s-17-5-19-15z" fill="#ffe39a"/><path d="M11 19h38c-.5 2.500-1.300 4.700-2.400 6.500-11 3-22 2-34-2.500z" fill="#fff6d8"/><path d="M30 37v14M18 53h24" stroke="#1d1204" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="27" r="2" fill="#c98a2b"/><circle cx="33" cy="30" r="2.500" fill="#c98a2b"/><circle cx="38" cy="25" r="1.600" fill="#c98a2b"/></svg>',
+  egg: '<svg viewBox="0 0 60 60" aria-hidden="true"><defs><radialGradient id="p-e" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f4eefc"/><stop offset="1" stop-color="#b9a6d8"/></radialGradient><radialGradient id="p-p" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#e8b270"/><stop offset=".55" stop-color="#c98a4a"/><stop offset="1" stop-color="#7d4a1c"/></radialGradient></defs><ellipse cx="15" cy="30" rx="11" ry="15" fill="url(#p-e)"/><ellipse cx="45" cy="30" rx="11" ry="15" fill="url(#p-e)"/><path d="M30 8c9 0 13 11 12 22S37 48 30 48 18 41 18 30 21 8 30 8z" fill="url(#p-p)"/><circle cx="26" cy="26" r="2.400" fill="#2b0f36"/><circle cx="35" cy="26" r="2.400" fill="#2b0f36"/><circle cx="26.800" cy="25.200" r=".8" fill="#fff"/><circle cx="35.800" cy="25.200" r=".8" fill="#fff"/><path d="M27 33q4 3 7 0" stroke="#2b0f36" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M2 40h56l-5 14H7z" fill="#ffc933"/><path d="M2 40h56l-1.200 3.500H3.200z" fill="#ffe08a"/></svg>',
+  lamp: '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 54V24l22-15 22 15v30z" fill="#1d1204"/><path d="M15 30h13v12H15z" fill="#fff6d8"/><path d="M34 30h12v24H34z" fill="#ffe39a"/><path d="M11 24h38l3 6H8z" fill="#c98a2b"/><circle cx="43" cy="43" r="1.500" fill="#1d1204"/></svg>'
+};
+const sign = (html, cls = '') => `<section class="sign ${cls}"><svg class="bulbs" aria-hidden="true"><rect width="100%" height="100%" rx="17"/></svg>${html}</section>`;
 let door = false; // false: choose a game. true: the night-out start page.
 function games() {
-  return `${hero()}${mem.get('last') ? `<section class="hot"><h2>Welcome back</h2>${B('resume', 'Return to your night', 'go')}</section>` : ''}<section><h2>What are we playing?</h2><div class="cells">${cell('tonight', 'A night out', 'Secret stops, guesses and ratings for friends', 'nightout')}<a class="cell" href="impostor/">${I('crews')}<span>Family time: Impostor<small>One of you doesn’t know the word</small></span></a></div></section><p class="mid soft">Start it, then put the phones away.</p>`;
+  const tile = (tag, cls, art, t, sub) => `<${tag} class="tile ${cls}">${art}<span><b>${t}</b><small>${sub}</small></span>${I('next')}</${tag.split(' ')[0]}>`, back = mem.get('last');
+  return `<h2>${back ? 'Welcome back' : 'What are we playing?'}</h2>${back ? tile('button data-a="resume"', 'gold', PIC.lamp, 'Return to your night', 'Pick up where you left off') : ''}${tile('button data-a="nightout"', back ? 'dim' : 'gold', PIC.glass, 'A night out', 'Secret stops with friends')}${tile('a href="impostor/"', 'fun', PIC.egg, 'Family time', 'Impostor: spot the faker')}`;
 }
 function start() {
   if (!door && !framed) return games();
   const db = mem.get('db') || '', on = DEFAULT_DB || framed;
-  return `${framed ? '' : `<p>${B('backdoor', I('back') + 'All games', 'plain')}</p>`}${hero()}${framed ? '' : `<section><h2>Book a night</h2><p class="soft">Answer a few questions once. The crews, guests and first stop are saved, ready to load.</p>${B('book', mem.get('draft') ? 'Finish your booking' : 'Start the interview', 'go')}<div class="mid">${B('sharebook', 'Send the interview to someone', 'plain')}</div></section>${(mem.get('bookings') || []).length ? `<section><h2>Your bookings</h2><div class="cells">${mem.get('bookings').map(b => cell('finest', esc(b.title), esc(b.sub), 'openplan', b.hash)).join('')}</div></section>` : ''}`}<section>${framed ? '' : '<details id="d-quick"><summary>Quick start without a booking</summary>'}<p class="soft">You set it up once. Everyone else just opens your link.</p>
+  return `${framed ? '' : `<section class="bare"><h2>Book a night</h2><p class="soft">Answer a few questions once. The crews, guests and first stop are saved, ready to load.</p>${B('book', mem.get('draft') ? 'Finish your booking' : 'Start the interview', 'go')}<div class="mid">${B('sharebook', 'Send the interview to someone', 'plain')}</div></section>${(mem.get('bookings') || []).length ? `<section><h2>Your bookings</h2><div class="cells">${mem.get('bookings').map(b => cell('finest', esc(b.title), esc(b.sub), 'openplan', b.hash)).join('')}</div></section>` : ''}`}<section>${framed ? '' : '<details id="d-quick"><summary>Quick start without a booking</summary>'}<p class="soft">You set it up once. Everyone else just opens your link.</p>
   ${F('n-me', 'Your name', 'Capn')}
   ${Array.from({ length: crewCount }, (_, i) => F('n-c' + i, i ? `Crew ${i + 1}` : 'Crew 1, picks the first stop', i ? 'The home team' : 'The out-of-towners')).join('')}
   ${crewCount < 6 ? B('addcrew', 'Add another crew', 'plain') : ''}
@@ -507,7 +657,7 @@ function start() {
   ${framed ? '<p class="small soft">This is the practice copy. It stays on this phone and doesn’t sync.</p>' : '</details>'}</section>`;
 }
 function join() {
-  return `${hero()}<section><h2 class="mid">${S.crews ? 'Your presence is requested' : loaded ? 'Nothing here yet' : 'Finding the party…'}</h2>
+  return `<section>${S.crews ? sack() : ''}<h2 class="mid">${S.crews ? 'Your presence is requested' : loaded ? 'Nothing here yet' : 'Finding the party…'}</h2>
   ${link === 'denied' ? '<p>The database is refusing this page. Whoever set it up needs to publish the rules.</p>' : !S.crews ? `<p class="soft">${loaded ? 'This link has no night behind it. Ask for a fresh one.' : 'One moment. This can take longer on weak signal.'}</p>` : `<p class="soft mid">${S.when ? `<b>${esc(whenText(S.when))}</b><br>` : ''}${S.line ? esc(S.line) : 'Flower City. Flour City. Only the finest.<br>Black tie optional, ugly sweater welcome.'}</p>${(() => { const inv = Object.entries(S.players || {}).filter(([, p]) => p.wait); return inv.length ? `<h3 class="mid" style="margin-top:18px">Tap your name</h3>${inv.map(([id, p]) => B('iam', esc(p.name), 'pick on', id)).join('')}<h3 class="mid" style="margin-top:28px">Not listed?</h3>` : ''; })()}${F('j-me', '1. Type your first name', 'First name')}
   <p style="font-weight:600;margin-top:18px">2. Tap who you’re with</p>${G.crews(S).filter(c => c.id !== 'away').map(c => B('join', esc(c.name), 'pick on', c.id)).join('')}${B('join', 'I’m far away, playing along', 'pick', 'away')}<p class="small soft">That’s it. No account, no app.</p>`}</section>${S.crews ? `<section><details id="d-iam"><summary>Already playing? Find your name</summary>${Object.entries(S.players || {}).filter(([, p]) => !p.wait).map(([id, p]) => B('iam', esc(p.name), 'pick', id)).join('')}</details></section>${HOW}` : ''}`;
 }
@@ -524,24 +674,24 @@ function tonight() {
   const n = G.now(S), st = G.stop(S, n), stage = G.stage(S, n), pk = G.picker(S, n), mine = me().crew === (pk || {}).id, who = esc(names(n)), first = n === 1, peeked = !!(st.peek || {})[pid], run = mine || helping === n;
   const gs = G.guesses(S, n), myG = ((S.guesses || {})['s' + n] || {})[pid]; let h = '';
   // One crew runs each stop. Everyone else sees who they are waiting on.
-  const lead = (html, wait) => away() ? '' : run ? html : `<p class="soft mid">${wait}</p>${B('helper', 'Do it for them', 'pick')}`;
-  if (stage === 'plan') h = run ? `<section class="hot"><h2>${mine ? `Stop ${n} is yours` : `Picking stop ${n} for ${who}`}</h2><p class="soft">Pick a place and keep it secret. Nobody sees it until you arrive.</p></section>${pickForm({}, B('seal', 'Lock in our secret place', 'go'))}`
-    : `<section class="hot"><h2>${who} ${/s$/i.test(names(n)) ? 'are' : 'is'} choosing stop ${n}</h2><p class="soft">Nothing for you to do. Look distinguished and merry.</p></section>${away() ? `<section><h3>Here with the group?</h3><p class="soft">Tap your crew to join in.</p>${G.crews(S).filter(c => c.id !== 'away').map(c => B('imhere', esc(c.name), 'pick', c.id)).join('')}</section>` : `<section><h3>Is it really your turn?</h3>${B('claim', 'My crew is picking this one', 'go')}${B('helper', 'Do it for them', 'pick')}</section>`}`;
-  if (stage === 'guess') h = `<section class="hot"><p class="soft">A hint from ${who}</p><h2>${st.hint ? `“${esc(st.hint)}”` : 'No hint. How mysterious.'}</h2></section>
-    ${mine && editing ? pickForm(st, B('savepick', 'Save changes', 'go')) : ''}<section>${mine ? `<h3>Your secret place</h3>${rideTo(st)}${editing ? '' : B('editpick', st.addr ? 'Change it' : 'Add the address', st.addr ? 'plain' : '')}<p class="soft">${gs.length} ${gs.length === 1 ? 'guess' : 'guesses'} in. If nobody gets it, you win ${G.PTS.stumped} points. Reveal nothing.</p>` : peeked ? `<h3>You’ve seen it. Say nothing.</h3>${rideTo(st)}<p class="soft">${myG ? `Your guess stays: ${esc(myG)}.` : 'No guess for you this round.'}</p>` : `<h3>Where are we headed?</h3>${F('g-t', 'Your best guess', 'Name of the place', myG || '')}${B('guess', myG ? 'Change my guess' : 'Send my guess', 'go')}<p class="soft">${myG ? `You said ${esc(myG)}. ` : ''}Get it right and your crew wins ${G.PTS.guess} points.</p>${away() ? '' : B('peek', 'I need the address. Ends my guessing', 'plain')}`}</section>
-    ${lead(first ? `<section><h3>Everyone here?</h3>${B('arrive', 'We’re all here, reveal it', 'go')}</section>` : `<section><h3>Time to go? How are you getting there?</h3>${B('leave', I('walk') + 'Walking', 'pick on', 'walk')}${B('leave', I('car') + 'Uber, Lyft or cab', 'pick on', 'ride')}${B('leave', I('car') + 'Someone sober is driving, short trip', 'pick on', 'near')}${B('leave', I('car') + 'Someone sober is driving, longer trip', 'pick on', 'far')}<p class="soft small">Picking somewhere within ${S.hopMin || 15} minutes wins ${G.PTS.hop} points. For a drive, go by the map’s estimate. No rushing.</p></section>`, first ? `${who} will reveal it once everyone’s there.` : `${who} will tap when it’s time to go.`)}`;
-  if (stage === 'travel') h = `<section class="hot"><h2>Your carriage awaits</h2><p class="soft">${esc(MODES[st.mode] || '')}. Guessing is closed. Get your coats and pay the tab.</p></section>${away() ? '<section><p>They’re between stops. Good time to send an idea for when they land.</p></section>' : `<section>${mine || peeked ? rideTo(st) : B('peek', 'Show me the address')}</section>`}${lead(B('arrive', 'We’ve arrived, reveal it', 'go'), `${who} will reveal it when you arrive.`)}`;
-  if (stage === 'here') h = `<section class="hot"><p class="soft">Welcome to stop ${n}</p><h2>${esc(st.pick)}</h2><p class="soft">Order something. Anything counts, zero-proof too. Then phones away and pinkies up.</p></section>${lead(`<section><h3>Finishing up?</h3>${B('stage', 'Time to rate it', 'go', 'vote')}</section>`, `${who} will start the ratings when you’re finishing up.`)}${reveal(n)}${away() ? '' : `<section><details id="d-late"><summary>Still on your way? Get the address</summary>${rideTo(st)}</details></section>`}`;
+  const lead = (html, wait) => away() ? '' : run ? html : `<p class="mid soft wait">${wait}<br>${B('helper', 'Do it for them', 'plain')}</p>`;
+  if (stage === 'plan') h = run ? `${sign(`<h2>${mine ? `Stop ${n} is yours` : `Picking stop ${n} for ${who}`}</h2><p>Pick a place and keep it secret. Nobody sees it until you arrive.</p>`)}${pickForm({}, B('seal', 'Lock in our secret place', 'go'))}`
+    : `${sign(`<h2>${who} ${/s$/i.test(names(n)) ? 'are' : 'is'} choosing stop ${n}</h2><p>Nothing for you to do. Look distinguished.</p>`)}${away() ? `<section><h3>Here with the group?</h3><p class="soft">Tap your crew to join in.</p>${G.crews(S).filter(c => c.id !== 'away').map(c => B('imhere', esc(c.name), 'pick', c.id)).join('')}</section>` : `<section><h3>Is it really your turn?</h3>${B('claim', 'My crew is picking this one', 'go')}${B('helper', 'Do it for them', 'pick')}</section>`}`;
+  if (stage === 'guess') { const go = lead(first ? `<section><h3>Everyone here?</h3>${B('arrive', 'We’re all here, reveal it', 'go')}</section>` : `<section><h3>Time to go? How are you getting there?</h3>${B('leave', I('walk') + 'Walking', 'pick on', 'walk')}${B('leave', I('car') + 'Uber, Lyft or cab', 'pick on', 'ride')}${B('leave', I('car') + 'Someone sober is driving, short trip', 'pick on', 'near')}${B('leave', I('car') + 'Someone sober is driving, longer trip', 'pick on', 'far')}<p class="soft small">Picking somewhere within ${S.hopMin || 15} minutes wins ${G.PTS.hop} points. For a drive, go by the map’s estimate. No rushing.</p></section>`, first ? `${who} will reveal it once everyone’s there.` : `${who} will tap when it’s time to go.`);
+    h = `${sign(`<p>A hint from ${who}</p><h2>${st.hint ? `“${esc(st.hint)}”` : 'No hint. How mysterious.'}</h2>`)}
+    ${mine && !editing ? go : ''}${mine && editing ? pickForm(st, B('savepick', 'Save changes', 'go')) : ''}<section class="${mine || peeked ? '' : 'bare ask'}">${mine ? `<h3>Your secret place</h3>${rideTo(st)}${editing ? '' : B('editpick', st.addr ? 'Change it' : 'Add the address', st.addr ? 'plain' : '')}<p class="soft">${gs.length} ${gs.length === 1 ? 'guess' : 'guesses'} in. If nobody gets it, you win ${G.PTS.stumped} points. Reveal nothing.</p>` : peeked ? `<h3>You’ve seen it. Say nothing.</h3>${rideTo(st)}<p class="soft">${myG ? `Your guess stays: ${esc(myG)}.` : 'No guess for you this round.'}</p>` : `${F('g-t', 'Where are we headed?', 'Name of the place', myG || '')}${B('guess', myG ? 'Change my guess' : 'Send my guess', myG ? 'wide' : 'go')}<p class="mid soft">${myG ? `<span class="ok">${I('check')}You said ${esc(myG)}.</span> ` : ''}Get it right and your crew wins ${G.PTS.guess} points</p>${away() ? '' : `<div class="mid">${B('peek', 'I need the address. Ends my guessing', 'plain')}</div>`}`}</section>${mine && !editing ? '' : go}`; }
+  if (stage === 'travel') h = `${sign(`<h2>Your carriage awaits</h2><p>${esc(MODES[st.mode] || '')}. Guessing is closed. Get your coats and pay the tab.</p>`)}${away() ? '<section><p>They’re between stops. Good time to send an idea for when they land.</p></section>' : `<section>${mine || peeked ? rideTo(st) : B('peek', 'Show me the address')}</section>`}${lead(B('arrive', 'We’ve arrived, reveal it', 'go'), `${who} will reveal it when you arrive.`)}`;
+  if (stage === 'here') h = `${sign(`<p>Welcome to stop ${n}</p><h2>${esc(st.pick)}</h2><p>Order something. Anything counts, zero-proof too. Then phones away and pinkies up.</p>`, 'reveal')}${lead(`<section><h3>Finishing up?</h3>${B('stage', 'Time to rate it', 'go', 'vote')}</section>`, `${who} will start the ratings when you’re finishing up.`)}${reveal(n)}${away() ? '' : `<section><details id="d-late"><summary>Still on your way? Get the address</summary>${rideTo(st)}</details></section>`}`;
   if (stage === 'vote') {
     const r = ((S.ratings || {})['s' + n] || {})[pid] || {}, all = out(), inn = all.filter(([p]) => G.CATS.every(c => (((S.ratings || {})['s' + n] || {})[p] || {})[c])).length, full = G.CATS.every(c => r[c]), left = G.CATS.filter(c => !r[c]).length;
-    h = `<section class="hot"><h2>${esc(st.pick)}: was it the finest?</h2><p class="soft">${inn} of ${all.length} votes in</p></section>` + (away() ? '<section><p>Only people in the room rate the room. Result coming up.</p></section>'
-      : `<section><p class="soft">Tap one number in each row.</p>${G.CATS.map(c => `<h3 style="margin-top:14px">${FUN[c]}</h3><div class="five" role="group" aria-label="${FUN[c]}">${[1, 2, 3, 4, 5].map(v => `<button data-a="rate" data-v="${c}:${v}" class="${r[c] === v ? 'on' : ''}" aria-pressed="${r[c] === v}">${v}</button>`).join('')}</div>`).join('')}<div class="ends small soft"><span>1 is ghastly</span><span>5 is the finest</span></div></section>
+    h = sign(`<h2>${esc(st.pick)}: was it the finest?</h2><p>${inn} of ${all.length} votes in</p>`) + (away() ? '<section><p>Only people in the room rate the room. Result coming up.</p></section>'
+      : `<section class="rate"><p class="soft">Tap one number in each row</p>${G.CATS.map(c => `<h3 style="margin-top:14px">${FUN[c]}</h3><div class="five" role="group" aria-label="${FUN[c]}">${[1, 2, 3, 4, 5].map(v => `<button data-a="rate" data-v="${c}:${v}" class="${r[c] === v ? 'on' : ''}" aria-pressed="${r[c] === v}">${v}</button>`).join('')}</div>`).join('')}<div class="ends small soft"><span>1 is ghastly</span><span>5 is the finest</span></div></section>
       ${full ? `<section class="dark"><h2>Thank you. Phones away.</h2><p class="soft">Your vote is saved.${inn < all.length ? ` Waiting on ${all.length - inn}.` : ''}</p></section>` : left < 4 ? `<p class="mid soft">${left} more to tap</p>` : ''}${lead(B('close', inn < all.length ? `Finish with ${inn} of ${all.length} votes` : 'Everyone’s voted. See the score', 'go', n), `${who} will show the score when everyone’s voted.`)}`);
   }
-  const last = n > 1 && ['plan', 'guess'].includes(stage) && G.rating(S, n - 1);
+  const last = n > 1 && stage === 'plan' && G.rating(S, n - 1);
   const on = G.ideas(S).filter(i => i.state === 'on');
-  return glasses() + (last ? `<p class="mid"><b>${esc(G.stop(S, n - 1).pick)}</b> scored <b class="num">${last.score.toFixed(1)}</b></p>` : '') + h
-    + (on.length ? `<section><h3>Happening now</h3><ul class="list">${on.map(i => `<li><span>${esc(i.text)} <span class="soft small">from ${esc(i.by)}</span></span>${away() ? '' : B('idea', 'Done', '', i.id + ':done')}</li>`).join('')}</ul></section>` : '') + (away() ? '' : rideHome()) + toasts();
+  return (last ? `<section class="scored"><b class="score" data-count="${last.score.toFixed(1)}" data-n="${n - 1}">${last.score.toFixed(1)}</b><span><b>${esc(G.stop(S, n - 1).pick)}</b><br><span class="soft small">out of 10, stop ${n - 1}</span></span></section>` : '') + h
+    + (on.length ? `<section><h3>Happening now</h3><ul class="list">${on.map(i => `<li><span>${esc(i.text)} <span class="soft small">from ${esc(i.by)}</span></span>${away() ? '' : B('idea', 'Done', '', i.id + ':done')}</li>`).join('')}</ul></section>` : '') + toasts();
 }
 function toasts() {
   const t = Object.values(S.toasts || {}).sort((a, b) => b.at - a.at).slice(0, 5);
@@ -554,7 +704,7 @@ function ideasTab() {
 }
 function finestList() {
   const r = G.ranking(S);
-  return r.length ? r.map(x => `<section class="${x.verdict === 'finest' ? 'hot' : ''}"><div class="row"><h3 style="flex:1">${esc(x.name)}</h3><span class="num fix" style="color:inherit">${x.score.toFixed(1)}</span></div><p class="small">Fun ${x.fun.toFixed(1)}, venue ${x.venue.toFixed(1)}, drink ${x.drink.toFixed(1)}, finest ${x.finest.toFixed(1)}</p><p class="small">${x.verdict === 'finest' ? '<b>Only the finest</b>' : x.verdict === 'out' ? '<b>Beneath us. Off the list</b>' : 'Waiting on the line'}, picked by ${esc((x.crew || {}).name)}</p>${G.stop(S, x.n).addr ? `<p class="small"><a href="${esc(maps(G.stop(S, x.n)))}" target="_blank" rel="noopener">${esc(G.stop(S, x.n).addr)}</a></p>` : ''}</section>`).join('') : '<p class="soft">Rated stops land here, best first.</p>';
+  return r.length ? r.map(x => `<section class="${x.verdict === 'finest' ? 'hot' : ''}"><div class="row"><h3 style="flex:1">${esc(x.name)}</h3><span class="num fix">${x.score.toFixed(1)}</span></div><p class="small">Fun ${x.fun.toFixed(1)}, venue ${x.venue.toFixed(1)}, drink ${x.drink.toFixed(1)}, finest ${x.finest.toFixed(1)}</p><p class="small">${x.verdict === 'finest' ? '<b>Only the finest</b>' : x.verdict === 'out' ? '<b>Beneath us. Off the list</b>' : 'Waiting on the line'}, picked by ${esc((x.crew || {}).name)}</p>${G.stop(S, x.n).addr ? `<p class="small"><a href="${esc(maps(G.stop(S, x.n)))}" target="_blank" rel="noopener">${esc(G.stop(S, x.n).addr)}</a></p>` : ''}</section>`).join('') : '<p class="soft">Rated stops land here, best first.</p>';
 }
 function lineCard() {
   const l = G.line(S), m = (S.lines || {})[pid];
@@ -567,7 +717,7 @@ function board() {
 }
 function finale() {
   const b = board(), top = b.filter(c => c.pts === b[0].pts).map(c => c.name).join(' and '), r = G.ranking(S)[0];
-  return `${hero()}${glasses()}<section class="hot"><h2>${r ? `${esc(r.name)} takes the night` : 'That’s the night'}</h2><p class="soft">${r ? `${r.score.toFixed(1)} out of 10. ` : ''}Top of the points: ${esc(top)}.</p></section>${lineCard()}${finestList()}${B('copyres', I('share') + 'Share the results', 'go')}<p class="soft">Get everyone home safe: walk, ride or sober driver.</p>${away() ? '' : rideHome()}${toasts()}`;
+  return `${sign(`${r ? `<b class="score" data-count="${r.score.toFixed(1)}" data-n="end">${r.score.toFixed(1)}</b>` : ''}<h2>${r ? `${esc(r.name)} takes the night` : 'That’s the night'}</h2><p>Top of the points: ${esc(top)}</p>`, 'reveal')}${lineCard()}${finestList()}${B('copyres', I('share') + 'Share the results', 'go')}<p class="soft">Get everyone home safe: walk, ride or sober driver.</p>${toasts()}`;
 }
 function orderCard() {
   const n = G.now(S), m = G.max(S), edit = !away() && isHost(), cs = G.crews(S).filter(c => c.id !== 'away');
@@ -576,7 +726,7 @@ function orderCard() {
 }
 function resetTools(n) {
   const b = S.backup, people = Object.entries(S.players || {}).filter(([id]) => id !== pid);
-  return `<h3 style="margin-top:14px">Something went wrong?</h3><div class="cells">${cell('undo', 'Undo one step', 'Goes back to the screen before', 'back')}${cell('x', `Redo stop ${n}`, 'Clears its place, guesses and ratings', 'ask', 'stop')}${cell('x', 'Clear the guesses', `Everyone guesses stop ${n} again`, 'ask', 'guesses')}${cell('x', 'Clear the ratings', `Everyone rates stop ${n} again`, 'ask', 'ratings')}${cell('x', 'Start the whole night over', 'Keeps crews, people and ideas', 'ask', 'night')}${b ? cell('undo', 'Bring back what was cleared', esc(`${b.label}, by ${b.by}`), 'ask', 'restore') : ''}</div>
+  return `<div class="cells">${cell('undo', 'Undo one step', 'Goes back to the screen before', 'back')}${cell('x', `Redo stop ${n}`, 'Clears its place, guesses and ratings', 'ask', 'stop')}${cell('x', 'Clear the guesses', `Everyone guesses stop ${n} again`, 'ask', 'guesses')}${cell('x', 'Clear the ratings', `Everyone rates stop ${n} again`, 'ask', 'ratings')}${cell('x', 'Start the whole night over', 'Keeps crews, people and ideas', 'ask', 'night')}${b ? cell('undo', 'Bring back what was cleared', esc(`${b.label}, by ${b.by}`), 'ask', 'restore') : ''}</div>
   ${people.length ? `<label for="h-who">Fix a person</label><select id="h-who">${people.map(([id, p]) => `<option value="${esc(id)}">${esc(p.name)}, ${esc(crewName(p.crew))}</option>`).join('')}</select><label for="h-to">Move them to</label><select id="h-to">${G.crews(S).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><div class="row" style="margin-top:8px">${B('moveperson', 'Move them')}${B('ask', 'Remove them', '', 'person')}</div>` : ''}
   <div class="cells" style="margin-top:18px">${cell('lock', S.lock && isHost() && S.lock === pid ? 'Host tools are locked to you' : 'Lock host tools to me', S.lock === pid ? 'Tap to share them again' : 'Nobody else can reset or run other crews’ stops', 'lock')}</div>`;
 }
@@ -585,21 +735,21 @@ function crewsTab() {
   return `<h2>Crews</h2><section><ul class="list">${board().map(c => `<li><span><b>${esc(c.name)}</b><br><span class="soft small">${who(c.id).map(esc).join('<br>') || 'Nobody yet'}</span></span><span class="num">${c.pts}</span></li>`).join('')}</ul>${p.log.length ? `<details><summary>Where the points came from</summary><ul class="list">${p.log.map(l => `<li><span>${esc(crewName(l.crew))}<br><span class="soft small">${esc(l.why)}</span></span><b>${l.pts > 0 ? '+' : ''}${l.pts}</b></li>`).join('')}</ul></details>` : ''}</section>
   ${orderCard()}
   ${host ? `<section><h3>Bring people in</h3>${qr(shareLink())}<p class="soft">Scan it, or send the link. Works from anywhere.</p>${B('sharelink', I('share') + 'Invite people', 'go')}<div class="mid">${B('copylink', 'Copy the link', 'plain')}</div></section><section><details id="d-hs"><summary>Keep it on your Home Screen</summary><p>${apple ? 'In Safari, tap the Share button, then <b>Add to Home Screen</b>.' : 'In your browser’s menu, tap <b>Add to Home screen</b>.'} It opens full screen, like an app.</p><p class="soft">The first time, tap <b>Already playing?</b> and choose your name.</p></details></section>` : '<section><h3>Practice night</h3><p class="soft">This copy lives on this phone only.</p>' + B('quit', 'Clear it and start over') + '</section>'}
-  ${away() || !isHost() ? '' : `<section><details id="d-run"><summary>Host tools: fix or change things</summary>
+  ${away() || !isHost() ? '' : `<section class="tools"><h3>Host tools</h3><details id="d-run"><summary>Fix something</summary>
   <p class="soft">Changes hit every phone right away.</p>
   ${resetTools(n)}
-  <h3 style="margin-top:22px">Change the night</h3><div style="margin-top:8px">${S.over ? B('reopen', 'Reopen the night') : B('end', 'End the night here')}</div>
+  </details><details id="d-set"><summary>Change the night</summary><div style="margin-top:8px">${S.over ? B('reopen', 'Reopen the night') : B('end', 'End the night here')}</div>
   <label for="h-max">Number of stops</label><select id="h-max" data-c="max">${[1, 2, 3, 4, 5, 6].filter(x => x >= n).map(x => `<option${x === G.max(S) ? ' selected' : ''}>${x}</option>`).join('')}</select>
   <label for="h-need">Votes an idea needs</label><select id="h-need" data-c="need">${[1, 2, 3, 4, 5, 6].map(x => `<option${x === (S.need || 3) ? ' selected' : ''}>${x}</option>`).join('')}</select>
   <label for="h-hop">Close-pick limit, minutes</label><select id="h-hop" data-c="hopMin">${[10, 15, 20, 30].map(x => `<option${x === (S.hopMin || 15) ? ' selected' : ''}>${x}</option>`).join('')}</select>
   ${F('h-name', `Fix the name of stop ${n}`, 'Leave blank to keep it')}${B('rename', 'Save the name')}
+  </details><details id="d-add"><summary>Points and crews</summary>
   <label for="h-ac">Give or take points</label><select id="h-ac">${G.crews(S).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>${F('h-why', 'What for?', 'Best toast of the night')}<div class="row" style="margin-top:8px">${B('adj', '+1', '', 1)}${B('adj', '+3', '', 3)}${B('adj', '−1', '', -1)}</div>
   ${F('h-new', 'Add a crew', 'Late arrivals')}${B('newcrew', 'Add them')}
-  ${host ? `<h3 style="margin-top:22px">Use this again</h3><p class="soft">Saves the crews, names and settings as a booking.</p>${B('savesetup', 'Save this setup')}` : ''}${host ? B('reload', 'Load the newest version on every phone', 'plain') : ''}</details></section>`}
+  ${host ? `</details><details id="d-again"><summary>Use this night again</summary><p class="soft">Saves the crews, names and settings as a booking.</p>${B('savesetup', 'Save this setup')}` : ''}${host ? B('reload', 'Load the newest version on every phone', 'plain') : ''}</details></section>`}
   <section><details id="d-me"><summary>You’re ${esc(me().name)}, ${titleOf(pid)}</summary>${F('m-n', 'Name', '', me().name)}<label for="m-c">Crew</label><select id="m-c">${G.crews(S).map(c => `<option value="${esc(c.id)}"${c.id === me().crew ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select><div style="margin-top:10px">${B('saveme', 'Save')}</div></details><p class="small soft">Anyone with the link can see and change this night. Version ${VERSION}.</p>${host ? B('home', 'Back to the start page', 'plain') : ''}</section>`;
 }
 function qr(t) { const m = window.makeQR(t); if (!m) return ''; const n = m.length + 8; let d = ''; m.forEach((r, y) => r.forEach((v, x) => { if (v) d += `M${x + 4} ${y + 4}h1v1h-1z`; })); return `<svg class="qr" viewBox="0 0 ${n} ${n}" role="img" aria-label="QR code for tonight's link" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n}v${n}H0z"/><path fill="#000" d="${d}"/></svg>`; }
-
 // ── Drawing. Never redraw under someone who is typing. ──
 let typedAt = 0; addEventListener('input', () => { typedAt = Date.now(); }, true);
 setInterval(() => { if (dirty && !pressing && Date.now() - typedAt > 8000 && shownKey !== stageKey()) render(true); }, 2000);
@@ -607,24 +757,37 @@ const stageKey = () => [room, S.now, G.stage(S, G.now(S)), !!S.over].join(); let
 let lastKey = '', shown = 1, pressing = false;
 addEventListener('pointerdown', () => { pressing = true; }, true);
 for (const x of ['pointerup', 'pointercancel']) addEventListener(x, () => setTimeout(() => { pressing = false; if (dirty) render(); }, 60), true);
+// Which way the next screen should glide in from.
+const TABS = ['tonight', 'ideas', 'finest', 'crews'], counted = new Set(); let wasLive = false, was = null;
+function way() {
+  const n = { room, mode, step, door, tab, at: G.now(S) * 9 + G.STAGES.indexOf(G.stage(S, G.now(S))) + (S.over ? 99 : 0) }, o = was; was = n;
+  if (!o) return ''; const go = d => d > 0 ? 'next' : 'back';
+  if (o.room !== n.room) return n.room ? 'next' : 'back'; if (o.mode !== n.mode) return n.mode ? 'next' : 'back'; if (o.step !== n.step) return go(n.step - o.step);
+  if (o.door !== n.door) return n.door ? 'next' : 'back'; if (o.tab !== n.tab) return go(TABS.indexOf(n.tab) - TABS.indexOf(o.tab)); return o.at !== n.at ? go(n.at - o.at) : 'fade';
+}
+function playHead() {
+  const on = tab === 'tonight', n = G.now(S);
+  return `<div class="top"><div><b class="where">${on && !S.over ? `Stop ${n} of ${G.max(S)}` : esc(S.title || 'Only the Finest')}</b><span class="${link === 'on' ? 'ok' : ''}" id="link">${linkText()}</span></div>${away() ? '' : rideHome()}</div>${on ? `<div class="block">${street()}</div>` : ''}`;
+}
 function render(force) {
   const a = document.activeElement;
   if (!force && (pressing || a && /INPUT|SELECT/.test(a.tagName))) { dirty = true; return; }
   dirty = false; shown = G.now(S); shownKey = stageKey();
-  const ready = !mode && room && me() && S.crews, key = [mode + step + room + door, !!ready, tab, S.now, G.stage(S, G.now(S)), !!S.over].join(), keep = {}, open = [...document.querySelectorAll('details[id][open]')].map(d => d.id);
-  if (key === lastKey) document.querySelectorAll('#app input,#app select:not([data-c])').forEach(e => { keep[e.id] = e.value; });
-  if (key !== lastKey && !lastKey.startsWith([mode + step + room + door, !!ready, tab, S.now].join() + ',' + G.stage(S, G.now(S)))) scrollTo(0, 0);
-  lastKey = key;
-  document.body.className = ready ? 'playing' : '';
-  $('head').innerHTML = `${lights()}<div class="row" style="padding:4px 0 0"><h1 style="flex:1 1 100%">${esc((!S.plan && S.title) || 'Only the Finest')}</h1>${ready ? `<span class="small soft mid ${link === 'on' ? 'ok' : ''}" id="link">${linkText()}</span>` : ''}</div>`;
-  $('app').innerHTML = mode === 'book' ? interview() : !room ? start() : S.plan ? planPage() : !ready ? join() : { tonight, ideas: ideasTab, finest: finestTab, crews: crewsTab }[tab]();
+  const ready = !mode && room && me() && S.crews, key = [mode + step + room + door + !!S.plan + !!S.crews, !!ready, tab, S.now, G.stage(S, G.now(S)), !!S.over].join(), open = [...document.querySelectorAll('details[id][open]')].map(d => d.id);
+  if (key !== lastKey && !lastKey.startsWith([mode + step + room + door + !!S.plan + !!S.crews, !!ready, tab, S.now].join() + ',' + G.stage(S, G.now(S)))) scrollTo(0, 0);
+  const fresh = key !== lastKey, how = fresh && way(); lastKey = key;
+  document.body.className = ready ? 'playing at-' + (tab === 'tonight' ? S.over ? 'over' : G.stage(S, shown) : tab) : mode === 'book' ? 'asking' : !room && !door && !framed ? 'door' : 'welcome';
+  Feel.morph($('head'), lights() + (ready ? playHead() : `${!room && door && mode !== 'book' && !framed ? B('backdoor', I('back') + 'All games', 'home') : ''}<h1>${esc((S.plan && S.plan.title) || S.title || 'Only the Finest')}</h1>${mode === 'book' ? '' : skyline()}`));
+  const html = mode === 'book' ? interview() : !room ? start() : S.plan ? planPage() : !ready ? join() : { tonight, ideas: ideasTab, finest: finestTab, crews: crewsTab }[tab]();
+  if (fresh) Feel.swap($('app'), html, how); else Feel.morph($('app'), html);
   $('nav').hidden = !ready; const wait = ready ? G.ideas(S).filter(i => i.state === 'open' && !(i.votes || {})[pid]).length : 0;
-  $('nav').innerHTML = [['tonight', 'Tonight'], ['ideas', 'Ideas' + (wait ? ` (${wait})` : '')], ['finest', 'The list'], ['crews', 'Crews']].map(([k, t]) => B('tab', I(k) + `<span>${t}</span>`, tab === k ? 'on' : '', k)).join('');
-  for (const id in keep) if ($(id) && keep[id]) $(id).value = keep[id];
+  Feel.morph($('nav'), [['tonight', 'Tonight'], ['ideas', 'Ideas' + (wait ? ` (${wait})` : '')], ['finest', 'The list'], ['crews', 'Crews']].map(([k, t]) => B('tab', I(k) + `<span>${t}</span>`, tab === k ? 'on' : '', k)).join(''));
+  document.querySelectorAll('[data-count]').forEach(e => { const k = room + e.dataset.n; if (!counted.has(k)) { counted.add(k); if (wasLive) Feel.count(e); } }); wasLive = !!ready;
   open.forEach(id => { if ($(id)) $(id).open = true; });
   if (sheet === 'go' && !G.stop(S, G.now(S)).pick) sheet = null;
   if (sheet !== 'add' && sheet !== 'ask') drawSheet();
 }
+document.addEventListener('focusout', () => setTimeout(() => { if (dirty) render(); }, 300));
 document.addEventListener('focusout', () => setTimeout(() => { if (dirty) render(); }, 300));
 
 // ── Actions ──
@@ -747,8 +910,8 @@ document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.ta
 
 document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'addform') ACT.saveride(); });
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) ACT.shut(); });
-$('sheet').addEventListener('close', () => { sheet = null; });
-
+$('sheet').addEventListener('close', () => { sheet = null; lastSheet = ''; });
+Feel.drag($('sheet'), () => ACT.shut());
 // ── Boot ──
 function boot() {
   let raw = ''; try { raw = decodeURIComponent(location.hash.slice(1)); } catch {}
