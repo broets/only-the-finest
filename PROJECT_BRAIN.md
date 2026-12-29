@@ -60,7 +60,7 @@ First live night, 2026-12-27: used at the first bar, never opened again, and the
 Capn's idea: crews follow local places, and the list updates from their social feeds. Each event already carries `via`, `source` and `checked` for this. Instagram and Facebook block automatic reading, so the honest first steps are a weekly check of public pages with a person approving changes, then venues or crews posting updates themselves. Reading feeds directly needs a server, official access and accounts, which breaks "no accounts, no cost", so it belongs to the real app. `PLACES_URL` in `src/places.js` is the one line that moves the list to a service.
 
 ## Tests
-`sh test/run.sh` runs everything on a copy: the unit tests, then `e2e`, `bar`, `impostor`, `feel`, `extras`, `places` and `admin`, each with a fresh stand-in database. All must pass before `sh preview.sh`.
+`sh test/run.sh` runs everything on a copy: the unit tests, then `e2e`, `bar`, `impostor`, `feel`, `extras`, `places` and `admin`, each with a fresh stand-in database. `sh preview.sh` runs them itself and stops if one fails.
 `test/feel.py` guards the smooth part: boxes and buttons are not replaced when news arrives, the main button clears the tab bar on a small iPhone, sheets pull down, and buttons are thumb-sized.
 
 ## Next

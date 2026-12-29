@@ -13,6 +13,11 @@ with sync_playwright() as p:
     def wide(g,w):
         o=g.evaluate('document.documentElement.scrollWidth-innerWidth')
         if o>0: errs.append(f'overflow {w} {o}')
+    def until(f,what):
+        for _ in range(50):
+            if f(): return
+            A.wait_for_timeout(100)
+        raise AssertionError('never happened: '+what)
     room=lambda: db()[A.url.split('#')[1].split('/')[0]]
     A=phone('A'); A.goto(U); tap(A,'nightout'); A.locator('#d-quick summary').click(); A.fill('#n-me','Ann'); A.fill('#n-c0','Rivers'); A.fill('#n-c1','Lakes'); A.fill('#n-db','localhost:8123'); tap(A,'create'); A.locator('.qr').wait_for(); link=A.url
     B=phone('B');C=phone('C');F=phone('F')
@@ -20,7 +25,7 @@ with sync_playwright() as p:
     see(A,'Bo,'); tap(A,'savecrews'); see(A,'Saved. Find them')
     # any game by name, and its winner scores once
     tap(B,'sheet','games'); B.fill('#x-game','Darts <b>'); tap(B,'startgame',''); tap(A,'tab','tonight'); see(A,'Darts <b> is on'); assert F.locator('.game').count()==0 and F.locator('[data-v=games]').count()==0; wide(A,'game')
-    tap(A,'sheet','won'); tap(C,'sheet','won'); tap(A,'won','c1'); C.wait_for_function("()=>!document.querySelector('#sheet').open"); see(C,'Add a game'); a=list(room()['adj'].values()); assert len(a)==1 and a[0]['pts']==3 and a[0]['crew']=='c1',a; print('named game ok')
+    tap(A,'sheet','won'); tap(C,'sheet','won'); tap(A,'won','c1'); C.wait_for_function("()=>!document.querySelector('#sheet').open"); see(C,'Add a game'); until(lambda:'adj' in room(),'winner saved'); a=list(room()['adj'].values()); assert len(a)==1 and a[0]['pts']==3 and a[0]['crew']=='c1',a; print('named game ok')
     # Impostor inside the night: right people, right cards, and a way back
     tap(A,'sheet','games'); tap(A,'startgame','impostor'); see(A,'tonight’s crews'); assert 'Ann' in A.inner_text('.chips') and 'Cy' in A.inner_text('.chips') and 'Far' not in A.inner_text('.chips')
     for g in(B,C): see(g,'Impostor is on'); tap(g,'playgame'); see(g,'Almost ready')
@@ -35,8 +40,8 @@ with sync_playwright() as p:
     for g in(A,B): g.get_by_text('Host').first.click() if g is A else None; g.get_by_text('Back to the night').last.click(); g.locator('#nav').wait_for(); see(g,'Impostor is on')
     tap(B,'sheet','won'); tap(B,'won','c2'); see(A,'Add a game'); tap(A,'tab','crews'); see(A,'Won Impostor') if A.get_by_text('Won Impostor').first.is_visible() else None; assert A.locator('.num').first.inner_text()=='3',A.locator('.num').all_inner_texts(); print('impostor in the night ok')
     # clear the night, then undo it
-    tap(A,'ask','night'); tap(A,'doit'); see(B,'choosing stop 1') if B.get_by_text('choosing stop 1').count() else see(B,'Stop 1 is yours'); assert 'adj' not in room() and len(room()['players'])==4
-    tap(A,'tab','crews'); tap(A,'ask','restore'); tap(A,'doit'); time.sleep(.5); assert len(room()['adj'])==2; print('clear and undo ok')
+    tap(A,'ask','night'); tap(A,'doit'); see(B,'choosing stop 1') if B.get_by_text('choosing stop 1').count() else see(B,'Stop 1 is yours'); until(lambda:'adj' not in room(),'cleared points'); assert len(room()['players'])==4
+    tap(A,'tab','crews'); tap(A,'ask','restore'); tap(A,'doit'); until(lambda:len(room().get('adj',{}))==2,'points brought back'); print('clear and undo ok')
     # saved crews start a new night, and also fill Impostor and the booking questions
     A.goto(U); see(A,'Welcome back'); wide(A,'door'); tap(A,'ask','forget'); tap(A,'doit'); see(A,'What are we playing'); assert A.locator('[data-a=resume]').count()==0
     tap(A,'nightout'); tap(A,'usecrews','0'); A.locator('[data-a=startas]',has_text='Ann').click(); A.locator('.qr').wait_for(); time.sleep(.5); assert A.url!=link; r=room(); assert sorted((x['name'],bool(x.get('wait'))) for x in r['players'].values())==[('Ann',False),('Bo',True),('Cy',True)],r
