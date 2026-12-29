@@ -8,12 +8,21 @@ const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private browsing: play on without saving */ } }
 };
-const HOST = 'impostor.host', GUEST = 'impostor.guest';
+// Opened from a night out: the night hands over the people, the room and the way back, and this game is kept apart from the family's own.
+const IN_NIGHT = location.hash === '#night', NIGHT = (n => n && (IN_NIGHT || n.room && location.hash === '#r' + n.room) ? n : null)(store.get('impostor.night'));
+const HOST = IN_NIGHT && NIGHT ? 'impostor.nightgame' : 'impostor.host', GUEST = 'impostor.guest';
 const fresh = () => ({ screen: 'setup', mode: 'pass', players: [], cats: ['an', 'fo', 'sw', 'go'], own: [], ownOn: [], k: 1, clue: 'none', timer: 180,
   seed: code(), cfg: null, round: 0, turn: 0, me: null, accused: [], guessed: [], gain: null, end: 0, left: 0, pin: '', room: '' });
 
-let S = { ...fresh(), ...(store.get(HOST) || {}) };   // the host's game, or the only game when passing one phone
+function starting() { // a new game; from a night it already has tonight's people
+  if (!IN_NIGHT || !NIGHT) return fresh();
+  const mine = store.get('impostor.host') || {}, keep = Object.fromEntries(['cats', 'own', 'ownOn', 'clue', 'timer'].filter(k => mine[k] !== undefined).map(k => [k, mine[k]]));
+  return { ...fresh(), ...keep, players: NIGHT.names.map(n => ({ id: id(), name: n, score: 0 })), mode: NIGHT.room ? 'link' : 'pass', room: NIGHT.room, night: NIGHT.id };
+}
+let S = (o => o && (!IN_NIGHT || !NIGHT || o.night === NIGHT.id) ? { ...fresh(), ...o } : starting())(store.get(HOST));   // the host's game, or the only game when passing one phone
 let G = null;                                          // { code, cfg, round, me, shown }: this phone joined someone's link
+let notice = '';
+const backTo = () => NIGHT ? '../' + (/^#[\w./:-]+$/.test(NIGHT.back) ? NIGHT.back : '') : '';
 let row = '', view = 'host', ai = { ready: null, busy: false, level: 'everyone' };
 let up = false, busy = false, message = '', nameError = '', confirming = '', unlocked = false, tick = 0;
 
@@ -52,23 +61,28 @@ function option(key, label, value, body) { // one settings line that opens in pl
   return `<div class="opt${open ? ' open' : ''}"><button class="opthead" data-act="row" data-v="${key}" aria-expanded="${open}"><span>${label}</span><b>${esc(value)}</b></button>${open ? `<div class="optbody">${body}</div>` : ''}</div>`;
 }
 function setup() {
+  const saved = Saved.list(), groups = saved.map((g, i) => `<div class="step"><button class="chip" data-act="use" data-v="${i}">${confirming === 'use' + i ? 'Tap again to swap players' : esc(Saved.title(g))}</button><button class="link plain" data-act="forget" data-v="${i}">${confirming === 'forget' + i ? 'Tap to confirm' : 'Remove'}</button></div>`).join('');
   const max = E.maxImpostors(S.players.length || 3); if (S.k > max) S.k = max;
   const all = PACKS.map(p => [p.id, p.name]).concat(S.own.map(p => [p.id, p.name])), on = all.filter(c => S.cats.includes(c[0]) || S.ownOn.includes(c[0])), need = 3 - S.players.length;
-  return `<header class="hero"><div class="top"><a class="pill" href="../">All games</a><button class="pill" data-act="help">How to play</button></div><h1>Impostor</h1>${scene}</header>
+  return `<header class="hero"><div class="top"><a class="pill" href="${NIGHT ? esc(backTo()) : '../'}">${NIGHT ? 'Back to the night' : 'All games'}</a><button class="pill" data-act="help">How to play</button></div><h1>Impostor</h1>${scene}</header>
   <div class="body">
   <section><h2>Who’s playing?</h2>
     ${S.players.length ? `<div class="chips">${S.players.map(p => `<span class="name">${esc(p.name)}<button data-act="drop" data-v="${p.id}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join('')}</div>` : ''}
     <form class="add" data-form="player"><input type="text" id="player" maxlength="16" placeholder="Add a name, in seat order" aria-label="Player name" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button class="btn">Add</button></form>
-    ${nameError ? `<p class="err" role="alert">${esc(nameError)}</p>` : ''}</section>
-  <div class="seg" role="radiogroup" aria-label="How to play">${[['pass', 'Pass one phone'], ['link', 'Own phones']].map(([v, t]) => `<button role="radio" aria-checked="${S.mode === v}" data-act="mode" data-v="${v}">${t}</button>`).join('')}</div>
+    ${nameError ? `<p class="err" role="alert">${esc(nameError)}</p>` : ''}
+    ${!S.players.length && saved.length ? `<p class="note">Or bring back a saved crew:</p>${groups}` : ''}
+    ${S.players.length ? `<div class="row tidy">${S.players.length > 1 ? '<button class="pill" data-act="keep">Save these players</button>' : ''}${S.round || S.players.some(p => p.score) ? `<button class="pill" data-act="clear">${confirming === 'clear' ? 'Tap again to clear' : 'Clear the game'}</button>` : ''}</div>` : ''}
+    ${notice ? `<p class="note" role="status">${esc(notice)}</p>` : ''}${NIGHT ? '<p class="note">These are tonight’s crews. Add or remove anyone, then deal.</p>' : ''}</section>
+  ${NIGHT ? '' : `<div class="seg" role="radiogroup" aria-label="How to play">${[['pass', 'Pass one phone'], ['link', 'Own phones']].map(([v, t]) => `<button role="radio" aria-checked="${S.mode === v}" data-act="mode" data-v="${v}">${t}</button>`).join('')}</div>`}
   <div class="opts">
+    ${S.players.length && saved.length && !NIGHT ? option('saved', 'Saved crews', String(saved.length), `${groups}<p class="note">Bringing one back starts a clean game.</p>`) : ''}
     ${option('cats', 'Words', on.length > 2 ? on.length + ' categories' : names(on.map(c => c[1])), chips('cat', all, S.cats.concat(S.ownOn), true) + `<p class="note">Animals, Food, Treats and Things that go have pictures for kids who can’t read yet.</p><div class="row"><button class="link" data-act="all">Pick all</button><button class="link" data-act="nocats">Clear</button></div>`)}
     ${option('k', 'Impostors', String(S.k), chips('k', [1, 2, 3].filter(n => n <= max).map(n => [n, String(n)]), S.k) + (max < 3 ? `<p class="note">${max === 1 ? 'Two impostors need 5 players.' : 'Three impostors need 7 players.'}</p>` : ''))}
     ${option('clue', 'Impostor sees', CLUES.find(c => c[0] === S.clue)[1], chips('clue', CLUES, S.clue) + `<p class="note">${CLUE_NOTE[S.clue]}</p>`)}
     ${option('timer', 'Time to talk', TIMES.find(t => t[0] === S.timer)[1], chips('timer', TIMES, S.timer))}
   </div>
   <button class="make" data-act="words"><b>Make your own category</b><span>${ai.ready ? 'Name any topic and Claude writes the secret words.' : 'Family jokes, your street, last summer’s trip.'}</span></button>
-  <details class="join"><summary>Joining someone else’s game?</summary><form class="add" data-form="join"><input type="text" id="join" placeholder="Paste a link or code" aria-label="Game link or code" autocomplete="off"><button class="btn">Join</button></form></details>
+  <details class="join" ${NIGHT ? 'hidden' : ''}><summary>Joining someone else’s game?</summary><form class="add" data-form="join"><input type="text" id="join" placeholder="Paste a link or code" aria-label="Game link or code" autocomplete="off"><button class="btn">Join</button></form></details>
   </div>
   <div class="dock">${message ? `<p class="err" role="alert">${esc(message)}</p>` : ''}<button class="btn red" data-act="start">${need > 0 ? `Add ${need} more ${need === 1 ? 'player' : 'players'}` : S.round > 0 ? 'Deal the next round' : 'Deal the cards'}</button></div>`;
 }
@@ -81,8 +95,11 @@ function start() {
   let cfg = config();
   if (S.mode === 'link' && S.cfg && JSON.stringify(cfg) !== JSON.stringify(S.cfg)) { S.seed = code(); cfg = config(); S.round = 0; }
   S.cfg = cfg; S.played = S.mode; if (S.mode === 'link' && !S.room) S.room = Live.code();
-  next(S.mode === 'link' ? 'lobby' : 'deal');
+  if (NIGHT) { const i = cfg.names.indexOf(NIGHT.name); S.me = i < 0 ? null : i; }
+  next(S.mode === 'link' ? NIGHT ? 'mine' : 'lobby' : 'deal');
 }
+// Same people, clean slate: scores to zero and a new set of cards. Phones that follow along are told to wait.
+function clearGame() { S.players.forEach(p => { p.score = 0; }); go('setup'); Object.assign(S, { round: 0, cfg: null, seed: code(), turn: 0, accused: [], guessed: [], gain: null, end: 0, left: 0 }); notice = 'Cleared. Same people, scores back to 0.'; render(); }
 function next(screen) { go(screen || (S.mode === 'link' ? 'mine' : 'deal'), { round: S.round + 1, turn: 0, accused: [], guessed: [], gain: null, end: 0, left: 0 }); }
 
 // ---- cards ----
@@ -176,13 +193,14 @@ function result() {
   }
   return `${all ? `<div class="fall" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<i style="left:${(i * 37 + 4) % 97}%;animation-delay:${(i * 7 % 10) / 9}s;${i % 4 ? '' : 'background:#c98d4e'}"></i>`).join('')}</div>` : ''}${bar('Round ' + S.round)}<h1>${head}</h1><div class="panel center">${answer(d, S.cfg)}</div>
   <div class="panel"><h2>Scores</h2>${scores(S.gain)}</div>
-  <button class="btn push" data-act="next">Next round</button>${S.mode === 'link' ? `<p class="center note">${hosted() ? 'Everyone’s phone moves with yours.' : 'Everyone taps Next round on their own phone too.'}</p>` : ''}<button class="link" data-act="setup">Change players or categories</button>`;
+  <button class="btn push" data-act="next">Next round</button>${S.mode === 'link' ? `<p class="center note">${hosted() ? 'Everyone’s phone moves with yours.' : 'Everyone taps Next round on their own phone too.'}</p>` : ''}<button class="link" data-act="setup">Change players or categories</button>${NIGHT ? `<a class="pill center" href="${esc(backTo())}">Back to the night</a>` : ''}`;
 }
 const scores = gain => `<div class="score">${S.players.slice().sort((a, b) => b.score - a.score).map(p => { const g = gain?.[S.cfg.names.indexOf(p.name)]; return `<span>${esc(p.name)}</span><span>${g ? `<span class="gain">+${g}</span>` : ''}</span><span class="big">${p.score}</span>`; }).join('')}</div>`;
 
 // ---- a phone that joined by link ----
 function guest() {
-  const exit = '<button class="link" data-act="leave">Leave game</button>';
+  const mineToo = NIGHT && NIGHT.room === G.room, exit = mineToo ? `<a class="pill" href="${esc(backTo())}">Back to the night</a>` : '<button class="link" data-act="leave">Leave game</button>';
+  if (!G.cfg && mineToo) return `<div class="top"><span>Impostor</span>${exit}</div><h1>Almost ready</h1><p>Your card shows up here by itself when the host deals.</p>${one(egg(40, 7)).replace('<svg', '<svg style="height:190px;margin:auto"')}`;
   if (!G.cfg) return `<div class="top"><span>Joining</span>${exit}</div><h1>${G.gone ? 'No game here yet' : 'Finding the game…'}</h1><p>${G.gone ? 'Ask the host to show you the link again.' : 'One moment. Weak signal can slow this down.'}</p>`;
   const names = G.cfg.names;
   if (G.me === null) return `<div class="top"><span>You’re joining a game</span>${exit}</div>${whoami(names, 'gme')}`;
@@ -206,6 +224,7 @@ function hear(note) {
   if (!note) { if (!G.cfg && !G.gone) { G.gone = true; render(); } return; }
   const cfg = E.decode(note.c); if (!cfg) return;
   const t = JSON.stringify(note); if (t === G.note) return;
+  if (G.me === null && !G.picked && NIGHT && NIGHT.room === G.room) { const i = cfg.names.indexOf(NIGHT.name); if (i >= 0) { G.cfg = cfg; G.me = i; } }
   const was = G.cfg && G.me !== null ? G.cfg.names[G.me] : null, i = cfg.names.indexOf(was);
   Object.assign(G, { cfg, code: note.c, round: Math.max(1, +note.r || 1), phase: note.p, shown: note.p === 'result', scores: note.s, gain: note.g, note: t, gone: false, me: was === null ? null : i < 0 ? null : i });
   render(); if (G.phase === 'card' || G.shown) scrollTo(0, 0);
@@ -234,12 +253,14 @@ function hostSheet() {
   if (S.pin && !unlocked) return `<div class="sheet"><div class="top"><h2>Host controls</h2><button class="link" data-act="close">Close</button></div><form class="add" data-form="unlock"><input type="text" id="unlock" inputmode="numeric" maxlength="4" placeholder="4-digit host code" aria-label="Host code" autocomplete="off"><button class="btn">Open</button></form>${message ? `<p class="err">${esc(message)}</p>` : ''}<button class="link" data-act="wipe">${confirming === 'wipe' ? 'Tap again to erase this game' : 'Forgot it? Erase this game and start over'}</button></div>`;
   return `<div class="sheet"><div class="top"><h2>Host controls</h2><button class="link" data-act="close">Close</button></div>
   ${live ? `<section><div class="row"><button class="btn" data-act="skip">Skip this word</button><button class="btn alt" data-act="setup">Players and categories</button></div>
+    <button class="btn alt" data-act="wash">${confirming === 'wash' ? 'Tap again. Names stay, scores go to 0' : 'Clear the game'}</button>
     <p class="note">${S.mode === 'link' ? hosted() ? 'Skipping deals everyone a new word. Nobody scores.' : 'Skipping moves you to the next round, so everyone taps + on their phone.' : 'Skipping deals a new word and a new impostor. Nobody scores.'}</p>
     ${confirming === 'peeked' ? `<div class="panel" style="background:#ffe9a8"><p>Word: <b>${esc(d.word.word)}</b>${S.cfg.clue === 'similar' ? `, impostor’s word: <b>${esc(d.similar.word)}</b>` : ''}</p><p>Impostor: <b>${list(d.impostors.map(i => esc(S.cfg.names[i])))}</b></p></div>` : `<button class="link" data-act="peek">${confirming === 'peek' ? 'Tap again to see the word and the impostor' : 'Peek at the answer'}</button>`}</section>` : ''}
   ${S.players.length ? `<section><h2>Fix the scores</h2>${S.players.map(p => `<div class="step"><b>${esc(p.name)}</b><div><button data-act="pt" data-v="${p.id}:-1" aria-label="Take a point from ${esc(p.name)}">−</button><span class="n">${p.score}</span><button data-act="pt" data-v="${p.id}:1" aria-label="Give ${esc(p.name)} a point">+</button></div></div>`).join('')}<button class="link" data-act="zero">${confirming === 'zero' ? 'Tap again to set every score to 0' : 'Reset all scores'}</button></section>` : ''}
   <button class="btn alt" data-act="words">Make your own category</button>
   <section><h2>Host lock</h2>${S.pin ? `<div class="step"><span>Host controls need a code.</span><button class="link" style="width:auto;border:0;font-size:16px" data-act="unpin">Turn off</button></div>` : `<form class="add" data-form="pin"><input type="text" id="pin" inputmode="numeric" maxlength="4" placeholder="Pick 4 digits" aria-label="New host code" autocomplete="off"><button class="btn">Lock</button></form><p class="note">Keeps kids out of these controls while the phone goes around.</p>`}</section>
   ${message ? `<p class="err" role="alert">${esc(message)}</p>` : ''}
+  ${NIGHT ? `<a class="btn alt center" style="text-decoration:none;display:grid;place-items:center" href="${esc(backTo())}">Back to the night</a>` : ''}
   <button class="link" data-act="wipe">${confirming === 'wipe' ? 'Tap again to erase players, scores and your words' : 'Erase everything and start over'}</button></div>`;
 }
 const LEVELS = [['kids', 'Little kids'], ['everyone', 'Everyone'], ['experts', 'Experts']];
@@ -312,6 +333,10 @@ function clock() {
 const toggle = (a, v) => a.includes(v) ? a.filter(x => x !== v) : [...a, v];
 const act = {
   row: v => { row = row === v ? '' : v; },
+  keep: () => { notice = Saved.save([{ name: '', people: S.players.map(p => p.name) }]) ? 'Saved on this phone, for both games.' : 'Couldn’t save on this phone.'; },
+  clear: () => twice('clear', clearGame),
+  use: v => { const g = Saved.list()[+v]; if (!g) return; const on = () => { S.players = Saved.names(Saved.people(g)).map(n => ({ id: id(), name: n, score: 0 })); row = ''; clearGame(); notice = ''; }; if (S.players.some(p => p.score)) twice('use' + v, on); else { confirming = ''; on(); } },
+  forget: v => twice('forget' + v, () => Saved.drop(+v)),
   drop: v => { S.players = S.players.filter(p => p.id !== v); }, mode: v => { S.mode = v; }, k: v => { S.k = +v; }, clue: v => { S.clue = v; }, timer: v => { S.timer = +v; },
   cat: v => { if (PACKS.some(p => p.id === v)) S.cats = toggle(S.cats, v); else S.ownOn = toggle(S.ownOn, v); },
   all: () => { S.cats = PACKS.map(p => p.id); S.ownOn = S.own.map(p => p.id); }, nocats: () => { S.cats = []; S.ownOn = []; },
@@ -320,7 +345,7 @@ const act = {
   guess: v => { const d = deal(), i = d.impostors.filter(i => S.accused.includes(i)).find(i => !S.guessed.some(g => g[0] === i)); if (i !== undefined) S.guessed.push([i, v === '1']); },
   pause: () => { if (S.end) { S.left = left(); S.end = 0; } else S.end = Date.now() + (S.left || 30) * 1000; },
   more: () => { if (S.end) S.end += 30000; else S.left += 30; },
-  gme: v => { G.me = +v; up = false; }, gnotme: () => { G.me = null; up = false; }, gstep: v => { G.round = Math.max(1, G.round + +v); up = false; confirming = ''; },
+  gme: v => { G.me = +v; up = false; }, gnotme: () => { G.me = null; G.picked = true; up = false; }, gstep: v => { G.round = Math.max(1, G.round + +v); up = false; confirming = ''; },
   gshow: () => twice('gshow', () => { G.shown = true; up = false; }), gnext: () => { G.round++; G.shown = false; up = false; },
   leave: () => { Live.stop(); G = null; up = false; store.set(GUEST, null); try { history.replaceState(null, '', location.pathname + location.search); } catch {} }
 };
@@ -339,14 +364,15 @@ const admin = {
   skip: () => { closeSheet(); next(); }, peek: () => { confirming = confirming === 'peek' ? 'peeked' : 'peek'; },
   pt: v => { const [i, n] = v.split(':'); S.players.find(p => p.id === i).score += +n; }, zero: () => twice('zero', () => S.players.forEach(p => { p.score = 0; })),
   delpack: v => twice('delpack' + v, () => { S.own = S.own.filter(p => p.id !== v); S.ownOn = S.ownOn.filter(x => x !== v); }), unpin: () => { S.pin = ''; },
-  wipe: () => twice('wipe', () => { S = fresh(); closeSheet(); render(); })
+  wipe: () => twice('wipe', () => { S = starting(); closeSheet(); render(); }),
+  wash: () => twice('wash', () => { closeSheet(); clearGame(); })
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const a = b.dataset.act, v = b.dataset.v; wake();
   if (free[a]) return void free[a](b);
   if (admin[a]) { message = ''; if (a !== 'peek' && confirming.startsWith('peek')) confirming = ''; admin[a](v); save(); if (sheet.open) drawSheet(); return; }
-  if (act[a]) { message = ''; const same = `[data-act="${a}"]` + (v === undefined ? '' : `[data-v="${CSS.escape(v)}"]`); act[a](v); render(); app.querySelector(same)?.focus({ preventScroll: true }); }
+  if (act[a]) { message = ''; notice = ''; const same = `[data-act="${a}"]` + (v === undefined ? '' : `[data-v="${CSS.escape(v)}"]`); act[a](v); render(); app.querySelector(same)?.focus({ preventScroll: true }); }
 });
 document.addEventListener('submit', e => {
   e.preventDefault(); message = '';

@@ -123,6 +123,8 @@ header>button.home{position:absolute;left:16px;top:calc(12px + env(safe-area-ins
 .tw{animation:tw 4s infinite}@keyframes tw{0%,100%{opacity:1}50%{opacity:.45}}.shim{opacity:.75;animation:shim 5s infinite ease-in-out}.shim.two{opacity:.4;animation-delay:-2.500s}@keyframes shim{50%{transform:translateX(5px);opacity:.35}}
 #sack{display:block;width:min(210px,56%);margin:-6px auto 10px}.lights{display:block;width:calc(100% + 40px);margin:0 -20px -10px}
 
+section.game{padding:12px;background:#1c1330;box-shadow:inset 0 0 0 1px #4b3590}section.game .tile{margin:0;box-shadow:inset 0 1px 0 #c3adff}section.game h2,section.game p{margin-inline:8px}section.game h2{margin-top:8px}section.game .wide{background:#33245c;color:#fff}
+.forget{margin:-6px 0 -14px}.forget button{min-height:44px}
 /* Tab bar, messages and sheets */
 nav{position:fixed;left:20px;right:20px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:440px;margin:auto;display:flex;padding:5px 6px;border-radius:34px;background:#17110af5;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px var(--rule),0 12px 28px #000c;z-index:5}
 nav[hidden]{display:none}nav button,nav button:has(>svg.i){flex:1;flex-direction:column;gap:3px;min-height:56px;padding:4px 2px;font-size:13px;font-weight:600;background:none;color:#bfae8c;border-radius:28px}nav button.on,nav button.on:has(>svg.i){background:#33250f;color:#ffd97f}
@@ -192,7 +194,7 @@ nav[hidden]{display:none}nav button,nav button:has(>svg.i){flex:1;flex-direction
 (function (root) {
   const STAGES = ['plan', 'guess', 'travel', 'here', 'vote', 'done'];
   const CATS = ['fun', 'venue', 'drink', 'finest'];
-  const PTS = { guess: 5, stumped: 5, hop: 3, idea: 3 };
+  const PTS = { guess: 5, stumped: 5, hop: 3, idea: 3, game: 3 };
   const bad = k => k === '__proto__' || k === 'constructor' || k === 'prototype';
   const clone = x => x == null ? x : JSON.parse(JSON.stringify(x));
 
@@ -339,11 +341,32 @@ nav[hidden]{display:none}nav button,nav button:has(>svg.i){flex:1;flex-direction
     }
   };
 })(window);</script>
+<script>// Saved crews: one list on this phone that both games read and write.
+(function (root) {
+  const KEY = 'otf:groups', clean = t => String(t ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  const read = () => { try { const l = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(l) ? l.filter(g => g && Array.isArray(g.crews)) : []; } catch { return []; } };
+  const write = l => { try { localStorage.setItem(KEY, JSON.stringify(l)); return true; } catch { return false; } };
+  const and = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  const people = g => g.crews.flatMap(c => c.people);
+  root.Saved = {
+    list: read, people,
+    title: g => g.crews.length > 1 ? and(g.crews.map(c => c.name || and(c.people))) : g.crews[0].name || (p => p.length > 3 ? `${p.slice(0, 2).join(', ')} and ${p.length - 2} more` : and(p))(people(g)),
+    // Saving the same crews again brings them up to date instead of making a second copy.
+    save(crews) {
+      crews = crews.map(c => ({ name: clean(c.name), people: [...new Set((c.people || []).map(clean).filter(Boolean))].slice(0, 20) })).filter(c => c.name || c.people.length); if (!crews.length) return false;
+      const id = g => g.crews.length > 1 ? g.crews.map(c => c.name || c.people.join()).sort().join('|').toLowerCase() : people(g).slice().sort().join('|').toLowerCase(), g = { crews };
+      return write([g, ...read().filter(x => id(x) !== id(g))].slice(0, 12));
+    },
+    drop(i) { const l = read(); l.splice(i, 1); write(l); },
+    // Names for Impostor: short, and no two alike.
+    names(list) { const out = []; for (const x of list) { const n = clean(x).slice(0, 16).trim(); if (!n) continue; let m = n; for (let i = 2; out.some(o => o.toLowerCase() === m.toLowerCase()); i++) m = `${n.slice(0, 13)} ${i}`; out.push(m); } return out.slice(0, 20); }
+  };
+})(window);</script>
 <script>
 {
 // ── Settings. Paste your Firebase address here to skip that field when starting a night. ──
 const DEFAULT_DB = "https://onlythefinest-db-default-rtdb.firebaseio.com";
-const VERSION = '5.0 dev';
+const VERSION = '5.1 dev';
 
 const G = window.OTF, $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -441,7 +464,7 @@ const out = () => Object.entries(S.players || {}).filter(([, p]) => p.crew !== '
 const names = n => { const c = G.picker(S, n); return c ? c.name : 'Nobody'; };
 function note(t) { $('note').textContent = t; $('note').hidden = false; $('note').classList.remove('in'); void $('note').offsetWidth; $('note').classList.add('in'); clearTimeout(noteT); noteT = setTimeout(() => { $('note').hidden = true; }, 3800); }
 async function copy(t) { try { await navigator.clipboard.writeText(t); note('Copied.'); } catch { note('Couldn’t copy. Press and hold the text instead.'); } }
-const IC = { next: 'M9 5l7 7-7 7', check: 'M5 12.500l4.500 4.500L19 7', up: 'M12 19V5M6 11l6-6 6 6', undo: 'M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', car: 'M4 16v-3l2-5.5A2 2 0 0 1 8 6h8a2 2 0 0 1 2 1.5L20 13v3M4 13h16M4 16h16v2.5h-3V16M7 16v2.5H4V16M7.5 10h9', map: 'M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', msg: 'M4 5h16v11H10l-4.500 4V16H4z', phone: 'M6 3h3.500l1.500 5-2 1.500a12 12 0 0 0 5.500 5.500l1.500-2 5 1.500V18a3 3 0 0 1-3 3C10 21 3 14 3 6a3 3 0 0 1 3-3z', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', plus: 'M12 5v14M5 12h14', share: 'M12 15V3M8 6.500L12 3l4 3.500M7 10H5v11h14V10h-2', x: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', walk: 'M13 4.500a1 1 0 1 0 0-.1zM12.500 8l-2 6 3.500 3 1 4.500M10.500 14l-3 6.500M12.500 8L8 10v3.500M12.500 8l3 3.500 3 .5', tonight: 'M6 4h12c0 6-2 9-6 9S6 10 6 4zM12 13v7M8 20h8', ideas: 'M9 17a6.500 6.500 0 1 1 6 0v1.500H9zM10 21.500h4', finest: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', crews: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500' };
+const IC = { dice: 'M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01', save: 'M6 4h12v16l-6-4.500L6 20z', next: 'M9 5l7 7-7 7', check: 'M5 12.500l4.500 4.500L19 7', up: 'M12 19V5M6 11l6-6 6 6', undo: 'M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', car: 'M4 16v-3l2-5.5A2 2 0 0 1 8 6h8a2 2 0 0 1 2 1.5L20 13v3M4 13h16M4 16h16v2.5h-3V16M7 16v2.5H4V16M7.5 10h9', map: 'M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', msg: 'M4 5h16v11H10l-4.500 4V16H4z', phone: 'M6 3h3.500l1.500 5-2 1.500a12 12 0 0 0 5.500 5.500l1.500-2 5 1.500V18a3 3 0 0 1-3 3C10 21 3 14 3 6a3 3 0 0 1 3-3z', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', plus: 'M12 5v14M5 12h14', share: 'M12 15V3M8 6.500L12 3l4 3.500M7 10H5v11h14V10h-2', x: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', walk: 'M13 4.500a1 1 0 1 0 0-.1zM12.500 8l-2 6 3.500 3 1 4.500M10.500 14l-3 6.500M12.500 8L8 10v3.500M12.500 8l3 3.500 3 .5', tonight: 'M6 4h12c0 6-2 9-6 9S6 10 6 4zM12 13v7M8 20h8', ideas: 'M9 17a6.500 6.500 0 1 1 6 0v1.500H9zM10 21.500h4', finest: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', crews: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500' };
 const I = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 const B = (a, t, c = '', v = '') => `<button data-a="${a}" data-v="${esc(v)}" class="${c}">${t}</button>`;
 const F = (id, l, ph = '', v = '', x = '') => `<label for="${id}">${l}</label><input id="${id}" placeholder="${esc(ph)}" value="${esc(v)}" autocomplete="off" maxlength="90" ${x}>`;
@@ -464,14 +487,16 @@ function pickupText() { const w = whereNow(); return `Can you come get us?${w &&
 const rideHome = () => B('sheet', I('car') + 'Ride home', 'home', 'home');
 let asking = null, askWho = null, askAt = 1;
 // Resets. Each one first keeps a copy of the night, so a mistaken reset can be brought back.
-const KEEP = ['now', 'over', 'stops', 'guesses', 'ratings', 'ideas', 'lines', 'adj', 'toasts', 'players'];
+const KEEP = ['now', 'over', 'stops', 'guesses', 'ratings', 'ideas', 'lines', 'adj', 'toasts', 'players', 'game'];
 const copyOf = label => ({ backup: { label, by: me().name, at: Date.now(), data: Object.fromEntries(KEEP.filter(k => S[k] !== undefined).map(k => [k, G.clone(S[k])])) } });
 const ASK = {
+  forget() { return { t: 'Clear it from this phone?', sub: 'The night stays for everyone else. You can get back in with its link.', yes: 'Yes, clear it', act() { mem.set('last', null); mem.set('last-state', null); render(true); note('Cleared.'); } }; },
+  dropcrews() { const g = Saved.list()[askWho]; return { t: 'Remove these crews?', sub: g ? esc(Saved.title(g)) : '', yes: 'Yes, remove them', act() { Saved.drop(askWho); render(true); note('Removed.'); } }; },
   stop() { const n = G.now(S); return { t: `Redo stop ${n}?`, sub: 'Its place, guesses and ratings are cleared, and the same crew picks again.', yes: `Yes, redo stop ${n}`, do: () => ({ ...copyOf(`Stop ${n}`), over: null, ['stops/s' + n]: { crew: (G.picker(S, n) || {}).id || null }, ['guesses/s' + n]: null, ['ratings/s' + n]: null }) }; },
   guesses() { const n = G.now(S); return { t: 'Clear the guesses?', sub: `Everyone guesses stop ${n} again.`, yes: 'Yes, clear them', do: () => ({ ...copyOf(`Guesses for stop ${n}`), ['guesses/s' + n]: null, [`stops/s${n}/right`]: null, [`stops/s${n}/peek`]: null }) }; },
   ratings() { const n = G.now(S); return { t: 'Clear the ratings?', sub: `Everyone rates stop ${n} again.`, yes: 'Yes, clear them', do: () => ({ ...copyOf(`Ratings for stop ${n}`), ['ratings/s' + n]: null }) }; },
-  night() { return { t: 'Start the whole night over?', sub: 'Every stop, guess, rating and point is cleared on every phone. Crews, people and ideas stay.', yes: 'Yes, start over', do: () => {
-    const s1 = G.stop(S, 1), o = { ...copyOf('The whole night'), now: 1, over: null, stops: null, guesses: null, ratings: null, lines: null, adj: null };
+  night() { return { t: 'Clear the game?', sub: 'Every stop, guess, rating and point is cleared on every phone. Crews, people and ideas stay.', yes: 'Yes, clear it', do: () => {
+    const s1 = G.stop(S, 1), o = { ...copyOf('The whole night'), now: 1, over: null, stops: null, guesses: null, ratings: null, lines: null, adj: null, game: null };
     if (s1.booked) { const { pick, addr, hint, lat, lon, crew } = s1; delete o.stops; for (let k = 2; k <= 6; k++) o['stops/s' + k] = null; o['stops/s1'] = JSON.parse(JSON.stringify({ pick, addr, hint, lat, lon, crew, booked: true, stage: 'guess' })); }
     for (const id in S.ideas || {}) for (const f of ['votes', 'on', 'off', 'done']) if (S.ideas[id][f] !== undefined) o[`ideas/${id}/${f}`] = null;
     for (const id in S.toasts || {}) if (!S.toasts[id].booked) o['toasts/' + id] = null; return o; } }; },
@@ -500,7 +525,7 @@ function interview() {
     () => `<h2>Who’s hosting?</h2>${T('v-host', 'Your first name', 'First name', D.host, 30)}`,
     () => `<h2>What’s the occasion?</h2>${OCC.map(o => B('occ', o, 'pick' + (D.occasion === o ? ' on' : ''), o)).join('')}${T('v-occ', 'Something else', 'Tell us', OCC.includes(D.occasion) ? '' : D.occasion, 60)}`,
     () => `<h2>When is it?</h2><label for="v-when">Date and time</label><input id="v-when" type="datetime-local" value="${esc(D.when)}"><p class="soft">Not sure yet? Skip it.</p>`,
-    () => `<h2>Who’s coming?</h2><p class="soft">Put people in crews, such as one per couple. They take turns picking stops in this order.</p>${cs.map((c, i) => `<div style="margin-top:20px"><div class="row"><h3>Crew ${i + 1}</h3>${i ? B('crewup', I('up') + 'Pick earlier', 'fix', c.id) : ''}</div>${T('v-c' + i, 'Crew name', i ? 'The home team' : 'The out-of-towners', c.name, 40)}${T('v-p' + i, 'First names, with commas between', 'Sam, Alex', c.people, 200)}</div>`).join('')}${cs.length < 6 ? `<div style="margin-top:12px">${B('morecrew', I('plus') + 'Add another crew')}</div>` : ''}`,
+    () => `<h2>Who’s coming?</h2><p class="soft">Put people in crews, such as one per couple. They take turns picking stops in this order.</p>${Saved.list().length ? `<details id="d-saved"><summary>Use saved crews</summary><div class="cells">${crewCells('fillcrews')}</div></details>` : ''}${cs.map((c, i) => `<div style="margin-top:20px"><div class="row"><h3>Crew ${i + 1}</h3>${i ? B('crewup', I('up') + 'Pick earlier', 'fix', c.id) : ''}</div>${T('v-c' + i, 'Crew name', i ? 'The home team' : 'The out-of-towners', c.name, 40)}${T('v-p' + i, 'First names, with commas between', 'Sam, Alex', c.people, 200)}</div>`).join('')}${cs.length < 6 ? `<div style="margin-top:12px">${B('morecrew', I('plus') + 'Add another crew')}</div>` : ''}`,
     () => `<h2>How many stops?</h2><div class="five" style="grid-template-columns:repeat(6,minmax(0,1fr))">${[1, 2, 3, 4, 5, 6].map(n => `<button data-a="stops" data-v="${n}" class="${+D.max === n ? 'on' : ''}" aria-pressed="${+D.max === n}">${n}</button>`).join('')}</div><p class="soft">You can always end early.</p>`,
     () => `<h2>Is the first stop chosen?</h2><p class="soft">If so, it starts sealed with your hint. If not, skip this and Crew 1 picks on the night.</p>${pickForm(D.first || {}, '')}`,
     () => `<h2>Make it personal</h2>${T('v-title', 'Name of the night', 'Only the Finest', D.title, 40)}${T('v-line', 'Line for the invitation', 'Together again, at last', D.line)}${T('v-toast', 'Opening toast', 'To old friends and new shoes', D.toast)}<h3 style="margin-top:22px">Things to do during the night</h3><p class="soft small">Inside jokes, dares, traditions. The group votes on them.</p>${[0, 1, 2].map(i => T('v-i' + i, `Idea ${i + 1}`, SPARKS[i], (D.ideas || {})['i' + i] || '')).join('')}`,
@@ -542,6 +567,12 @@ const cell = (ic, t, sub, a, v = '') => `<button class="cell" data-a="${a}" data
 const appCell = (ic, t, sub, href, web, copyText = '') => `<a class="cell" href="${esc(href)}" data-a="app" data-v="${esc(copyText)}" data-w="${esc(web)}" data-t="${esc(t)}">${I(ic)}<span>${t}<small>${sub}</small></span></a>`;
 const bar = (t, sub, back) => `<div class="bar">${back ? `<button data-a="sheet" data-v="home" aria-label="Back">${I('back')}</button>` : ''}<div><h2>${t}</h2>${sub ? `<p class="soft" style="margin:4px 0 0">${sub}</p>` : ''}</div><button data-a="shut" aria-label="Close">${I('x')}</button></div>`;
 let lastSheet = '';
+// Saved crews as teams. A single list of people, such as a family from Impostor, is split into two.
+function teams(g) {
+  if (g.crews.length > 1) return g.crews.map((c, i) => ({ name: c.name || c.people.join(' and ') || `Crew ${i + 1}`, people: c.people }));
+  const p = g.crews[0].people; return [0, 1].map(k => ({ name: `Team ${k + 1}`, people: p.filter((_, i) => i % 2 === k) }));
+}
+const crewCells = a => Saved.list().map((g, i) => cell('crews', esc(Saved.title(g)), esc(g.crews.length > 1 || g.crews[0].name ? Saved.people(g).join(', ') : `${Saved.people(g).length} people`), a, i)).join('');
 function drawSheet() {
   const d = $('sheet'); if (!sheet) { Feel.close(d); lastSheet = ''; return; }
   const put = html => { html = '<i class="grab"></i>' + html; if (sheet === lastSheet) Feel.morph(d, html); else Feel.swap(d, html, lastSheet ? 'fade' : ''); };
@@ -552,6 +583,12 @@ function drawSheet() {
     put(bar('Get a ride', 'Nobody drives after drinks.') + `<div class="cells">${appCell('car', 'Uber', 'Opens the Uber app', uber(), 'https://m.uber.com/')}${appCell('car', 'Lyft', 'Opens the Lyft app', lyft(), 'https://ride.lyft.com/')}${cell('msg', 'Ask someone to pick us up', 'Choose anyone in your phone', 'askride')}</div>
     <h3 style="margin:18px 4px 0">Phone a ride</h3><div class="cells">${list.map((c, i) => `<div class="cell"><span>${esc(c.name)}<small>${esc(c.tel)}</small><button class="plain small" style="min-height:44px;padding:0" data-a="unride" data-v="${i}">Remove</button></span><a class="round" href="${esc('sms:' + cleanTel(c.tel) + (apple ? '&' : '?') + 'body=' + enc(pickupText()))}" aria-label="Text ${esc(c.name)}">${I('msg')}</a><a class="round" href="tel:${esc(cleanTel(c.tel))}" aria-label="Call ${esc(c.name)}">${I('phone')}</a></div>`).join('')}${cell('plus', list.length ? 'Add another person' : 'Add your ride', 'From your contacts. Stays on this phone', 'addride')}</div>${fb}`);
   }
+  if (sheet === 'who') {
+    const g = Saved.list()[askWho]; if (!g) { sheet = null; return drawSheet(); } const cs = teams(g), any = cs.some(c => c.people.length);
+    put(bar(any ? 'Which one are you?' : 'What’s your name?', any ? 'Everyone else is invited. They tap their name to join.' : 'Type it, then tap your crew.') + (any ? '' : F('w-me', 'Your first name', 'First name')) + cs.map((c, i) => any ? c.people.length ? `<h3 style="margin:16px 4px 0">${esc(c.name)}</h3>${c.people.map((p, k) => B('startas', esc(p), 'pick', i + ':' + k)).join('')}` : '' : B('startas', esc(c.name), 'pick', i + ':new')).join('') + `<div class="mid" style="margin-top:12px">${B('dropcrews', 'Remove these crews', 'plain', askWho)}</div>`);
+  }
+  if (sheet === 'games') put(bar('Add a game', `The winning crew gets ${G.PTS.game} points.`) + `<div class="cells">${cell('crews', 'Impostor', 'Secret words. Everyone out tonight is already in it', 'startgame', 'impostor')}</div>${F('x-game', 'Or play something else', 'Darts, cards, trivia')}${B('startgame', 'Add this game', 'wide', '')}`);
+  if (sheet === 'won') put(bar(`Who won ${esc((S.game || {}).name || 'it')}?`, `Their crew gets ${G.PTS.game} points.`) + G.crews(S).filter(c => c.id !== 'away').map(c => B('won', esc(c.name), 'pick on', c.id)).join('') + `<div class="mid" style="margin-top:12px">${B('won', 'Nobody. Just finish it', 'plain', '')}</div>`);
   if (sheet === 'ask') { const q = ASK[asking](); put(bar(q.t, q.sub) + `<div style="padding:6px 4px">${B('doit', q.yes, 'go')}<div class="mid" style="margin-top:8px">${B('shut', 'Never mind', 'plain')}</div></div>`); }
   if (sheet === 'add') put(bar('Add your ride', '', true) + `${apple ? '<p class="soft">Tap a box below. Above the keyboard, tap <b>AutoFill Contact</b>, then <b>Other Contact</b>, and choose your person.</p>' : ''}
     <form id="addform" autocomplete="on"><label for="r-name">Name</label><input id="r-name" name="name" autocomplete="name" maxlength="40" placeholder="Name"><label for="r-tel">Phone</label><input id="r-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="Phone number"><button class="go" type="submit">Save</button></form><p class="mid small soft">Saved on this phone only. Nobody else in the game sees it.</p>`);
@@ -641,12 +678,12 @@ const sign = (html, cls = '') => `<section class="sign ${cls}"><svg class="bulbs
 let door = false; // false: choose a game. true: the night-out start page.
 function games() {
   const tile = (tag, cls, art, t, sub) => `<${tag} class="tile ${cls}">${art}<span><b>${t}</b><small>${sub}</small></span>${I('next')}</${tag.split(' ')[0]}>`, back = mem.get('last');
-  return `<h2>${back ? 'Welcome back' : 'What are we playing?'}</h2>${back ? tile('button data-a="resume"', 'gold', PIC.lamp, 'Return to your night', 'Pick up where you left off') : ''}${tile('button data-a="nightout"', back ? 'dim' : 'gold', PIC.glass, 'A night out', 'Secret stops with friends')}${tile('a href="impostor/"', 'fun', PIC.egg, 'Family time', 'Impostor: spot the faker')}`;
+  return `<h2>${back ? 'Welcome back' : 'What are we playing?'}</h2>${back ? tile('button data-a="resume"', 'gold', PIC.lamp, 'Return to your night', 'Pick up where you left off') : ''}${tile('button data-a="nightout"', back ? 'dim' : 'gold', PIC.glass, 'A night out', 'Secret stops with friends')}${tile('a href="impostor/"', 'fun', PIC.egg, 'Family time', 'Impostor: spot the faker')}${back ? `<div class="mid forget">${B('ask', 'Clear the last night', 'plain', 'forget')}</div>` : ''}`;
 }
 function start() {
   if (!door && !framed) return games();
   const db = mem.get('db') || '', on = DEFAULT_DB || framed;
-  return `${framed ? '' : `<section class="bare"><h2>Book a night</h2><p class="soft">Answer a few questions once. The crews, guests and first stop are saved, ready to load.</p>${B('book', mem.get('draft') ? 'Finish your booking' : 'Start the interview', 'go')}<div class="mid">${B('sharebook', 'Send the interview to someone', 'plain')}</div></section>${(mem.get('bookings') || []).length ? `<section><h2>Your bookings</h2><div class="cells">${mem.get('bookings').map(b => cell('finest', esc(b.title), esc(b.sub), 'openplan', b.hash)).join('')}</div></section>` : ''}`}<section>${framed ? '' : '<details id="d-quick"><summary>Quick start without a booking</summary>'}<p class="soft">You set it up once. Everyone else just opens your link.</p>
+  return `${framed || !Saved.list().length ? '' : `<section><h2>Your crews</h2><p class="soft">Tap one to start a night with them right now.</p><div class="cells">${crewCells('usecrews')}</div></section>`}${framed ? '' : `<section class="bare"><h2>Book a night</h2><p class="soft">Answer a few questions once. The crews, guests and first stop are saved, ready to load.</p>${B('book', mem.get('draft') ? 'Finish your booking' : 'Start the interview', 'go')}<div class="mid">${B('sharebook', 'Send the interview to someone', 'plain')}</div></section>${(mem.get('bookings') || []).length ? `<section><h2>Your bookings</h2><div class="cells">${mem.get('bookings').map(b => cell('finest', esc(b.title), esc(b.sub), 'openplan', b.hash)).join('')}</div></section>` : ''}`}<section>${framed ? '' : '<details id="d-quick"><summary>Quick start without a booking</summary>'}<p class="soft">You set it up once. Everyone else just opens your link.</p>
   ${F('n-me', 'Your name', 'Capn')}
   ${Array.from({ length: crewCount }, (_, i) => F('n-c' + i, i ? `Crew ${i + 1}` : 'Crew 1, picks the first stop', i ? 'The home team' : 'The out-of-towners')).join('')}
   ${crewCount < 6 ? B('addcrew', 'Add another crew', 'plain') : ''}
@@ -690,8 +727,13 @@ function tonight() {
   }
   const last = n > 1 && stage === 'plan' && G.rating(S, n - 1);
   const on = G.ideas(S).filter(i => i.state === 'on');
-  return (last ? `<section class="scored"><b class="score" data-count="${last.score.toFixed(1)}" data-n="${n - 1}">${last.score.toFixed(1)}</b><span><b>${esc(G.stop(S, n - 1).pick)}</b><br><span class="soft small">out of 10, stop ${n - 1}</span></span></section>` : '') + h
-    + (on.length ? `<section><h3>Happening now</h3><ul class="list">${on.map(i => `<li><span>${esc(i.text)} <span class="soft small">from ${esc(i.by)}</span></span>${away() ? '' : B('idea', 'Done', '', i.id + ':done')}</li>`).join('')}</ul></section>` : '') + toasts();
+  return gameCard() + (last ? `<section class="scored"><b class="score" data-count="${last.score.toFixed(1)}" data-n="${n - 1}">${last.score.toFixed(1)}</b><span><b>${esc(G.stop(S, n - 1).pick)}</b><br><span class="soft small">out of 10, stop ${n - 1}</span></span></section>` : '') + h
+    + (away() ? '' : S.game ? '' : `<section class="bare">${B('sheet', I('dice') + 'Add a game', 'pick', 'games')}</section>`) + (on.length ? `<section><h3>Happening now</h3><ul class="list">${on.map(i => `<li><span>${esc(i.text)} <span class="soft small">from ${esc(i.by)}</span></span>${away() ? '' : B('idea', 'Done', '', i.id + ':done')}</li>`).join('')}</ul></section>` : '') + toasts();
+}
+// A game inside the night. Impostor opens with the right people in it; anything else is just named.
+function gameCard() {
+  const g = S.game; if (!g || away()) return '';
+  return `<section class="game" data-k="game">${g.k === 'impostor' ? `<button data-a="playgame" class="tile fun">${PIC.egg}<span><b>Impostor is on</b><small>${g.host === pid ? 'You’re running it. Tap to open' : `${esc(g.by)} started it. Tap to play`}</small></span>${I('next')}</button>` : `<h2>${esc(g.name)} is on</h2><p class="soft">${esc(g.by)} added it. The winning crew gets ${G.PTS.game} points.</p>`}${B('sheet', 'We’re done. Who won?', 'wide', 'won')}</section>`;
 }
 function toasts() {
   const t = Object.values(S.toasts || {}).sort((a, b) => b.at - a.at).slice(0, 5);
@@ -717,7 +759,7 @@ function board() {
 }
 function finale() {
   const b = board(), top = b.filter(c => c.pts === b[0].pts).map(c => c.name).join(' and '), r = G.ranking(S)[0];
-  return `${sign(`${r ? `<b class="score" data-count="${r.score.toFixed(1)}" data-n="end">${r.score.toFixed(1)}</b>` : ''}<h2>${r ? `${esc(r.name)} takes the night` : 'That’s the night'}</h2><p>Top of the points: ${esc(top)}</p>`, 'reveal')}${lineCard()}${finestList()}${B('copyres', I('share') + 'Share the results', 'go')}<p class="soft">Get everyone home safe: walk, ride or sober driver.</p>${toasts()}`;
+  return `${gameCard()}${sign(`${r ? `<b class="score" data-count="${r.score.toFixed(1)}" data-n="end">${r.score.toFixed(1)}</b>` : ''}<h2>${r ? `${esc(r.name)} takes the night` : 'That’s the night'}</h2><p>Top of the points: ${esc(top)}</p>`, 'reveal')}${lineCard()}${finestList()}${B('copyres', I('share') + 'Share the results', 'go')}${!away() && isHost() ? B('ask', 'Play again with the same crews', 'wide', 'night') : ''}<p class="soft">Get everyone home safe: walk, ride or sober driver.</p>${toasts()}`;
 }
 function orderCard() {
   const n = G.now(S), m = G.max(S), edit = !away() && isHost(), cs = G.crews(S).filter(c => c.id !== 'away');
@@ -725,14 +767,15 @@ function orderCard() {
   return `<section><h3>Who picks next</h3><ul class="list">${Array.from({ length: m - n + 1 }, (_, i) => n + i).map(k => { const c = G.picker(S, k) || {}; return `<li><span>Stop ${k}${k === n ? ' <span class="tag y">Now</span>' : ''}</span>${edit ? `<select id="o-${k}" data-c="pick${k}" aria-label="Who picks stop ${k}" style="width:66%;margin:0;padding-inline:10px;font-size:16px">${cs.map(x => `<option value="${esc(x.id)}"${x.id === c.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : `<b>${esc(c.name)}</b>`}</li>`; }).join('')}</ul></section>`;
 }
 function resetTools(n) {
-  const b = S.backup, people = Object.entries(S.players || {}).filter(([id]) => id !== pid);
-  return `<div class="cells">${cell('undo', 'Undo one step', 'Goes back to the screen before', 'back')}${cell('x', `Redo stop ${n}`, 'Clears its place, guesses and ratings', 'ask', 'stop')}${cell('x', 'Clear the guesses', `Everyone guesses stop ${n} again`, 'ask', 'guesses')}${cell('x', 'Clear the ratings', `Everyone rates stop ${n} again`, 'ask', 'ratings')}${cell('x', 'Start the whole night over', 'Keeps crews, people and ideas', 'ask', 'night')}${b ? cell('undo', 'Bring back what was cleared', esc(`${b.label}, by ${b.by}`), 'ask', 'restore') : ''}</div>
+  const people = Object.entries(S.players || {}).filter(([id]) => id !== pid);
+  return `<div class="cells">${cell('undo', 'Undo one step', 'Goes back to the screen before', 'back')}${cell('x', `Redo stop ${n}`, 'Clears its place, guesses and ratings', 'ask', 'stop')}${cell('x', 'Clear the guesses', `Everyone guesses stop ${n} again`, 'ask', 'guesses')}${cell('x', 'Clear the ratings', `Everyone rates stop ${n} again`, 'ask', 'ratings')}</div>
   ${people.length ? `<label for="h-who">Fix a person</label><select id="h-who">${people.map(([id, p]) => `<option value="${esc(id)}">${esc(p.name)}, ${esc(crewName(p.crew))}</option>`).join('')}</select><label for="h-to">Move them to</label><select id="h-to">${G.crews(S).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><div class="row" style="margin-top:8px">${B('moveperson', 'Move them')}${B('ask', 'Remove them', '', 'person')}</div>` : ''}
   <div class="cells" style="margin-top:18px">${cell('lock', S.lock && isHost() && S.lock === pid ? 'Host tools are locked to you' : 'Lock host tools to me', S.lock === pid ? 'Tap to share them again' : 'Nobody else can reset or run other crews’ stops', 'lock')}</div>`;
 }
 function crewsTab() {
   const p = G.points(S), who = c => Object.entries(S.players || {}).filter(([, x]) => x.crew === c).map(([id, x]) => x.wait ? `${x.name}, invited` : `${x.name}, ${titleOf(id)}`), n = G.now(S);
   return `<h2>Crews</h2><section><ul class="list">${board().map(c => `<li><span><b>${esc(c.name)}</b><br><span class="soft small">${who(c.id).map(esc).join('<br>') || 'Nobody yet'}</span></span><span class="num">${c.pts}</span></li>`).join('')}</ul>${p.log.length ? `<details><summary>Where the points came from</summary><ul class="list">${p.log.map(l => `<li><span>${esc(crewName(l.crew))}<br><span class="soft small">${esc(l.why)}</span></span><b>${l.pts > 0 ? '+' : ''}${l.pts}</b></li>`).join('')}</ul></details>` : ''}</section>
+  ${away() ? '' : `<section><h3>This game</h3><div class="cells">${cell('save', 'Save these crews', 'For next time, in both games. Stays on this phone', 'savecrews')}${isHost() ? cell('x', 'Clear the game', 'Start fresh with the same crews, on every phone', 'ask', 'night') : ''}${isHost() && S.backup ? cell('undo', 'Bring back what was cleared', esc(`${S.backup.label}, by ${S.backup.by}`), 'ask', 'restore') : ''}</div></section>`}
   ${orderCard()}
   ${host ? `<section><h3>Bring people in</h3>${qr(shareLink())}<p class="soft">Scan it, or send the link. Works from anywhere.</p>${B('sharelink', I('share') + 'Invite people', 'go')}<div class="mid">${B('copylink', 'Copy the link', 'plain')}</div></section><section><details id="d-hs"><summary>Keep it on your Home Screen</summary><p>${apple ? 'In Safari, tap the Share button, then <b>Add to Home Screen</b>.' : 'In your browser’s menu, tap <b>Add to Home screen</b>.'} It opens full screen, like an app.</p><p class="soft">The first time, tap <b>Already playing?</b> and choose your name.</p></details></section>` : '<section><h3>Practice night</h3><p class="soft">This copy lives on this phone only.</p>' + B('quit', 'Clear it and start over') + '</section>'}
   ${away() || !isHost() ? '' : `<section class="tools"><h3>Host tools</h3><details id="d-run"><summary>Fix something</summary>
@@ -784,8 +827,8 @@ function render(force) {
   Feel.morph($('nav'), [['tonight', 'Tonight'], ['ideas', 'Ideas' + (wait ? ` (${wait})` : '')], ['finest', 'The list'], ['crews', 'Crews']].map(([k, t]) => B('tab', I(k) + `<span>${t}</span>`, tab === k ? 'on' : '', k)).join(''));
   document.querySelectorAll('[data-count]').forEach(e => { const k = room + e.dataset.n; if (!counted.has(k)) { counted.add(k); if (wasLive) Feel.count(e); } }); wasLive = !!ready;
   open.forEach(id => { if ($(id)) $(id).open = true; });
-  if (sheet === 'go' && !G.stop(S, G.now(S)).pick) sheet = null;
-  if (sheet !== 'add' && sheet !== 'ask') drawSheet();
+  if (sheet === 'go' && !G.stop(S, G.now(S)).pick || sheet === 'won' && !S.game) sheet = null;
+  if (!['add', 'ask', 'who', 'games'].includes(sheet)) drawSheet();
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (dirty) render(); }, 300));
 document.addEventListener('focusout', () => setTimeout(() => { if (dirty) render(); }, 300));
@@ -810,7 +853,40 @@ function newNight(live) {
   if (live) { room = rid(18); host = h; try { history.replaceState(null, '', shareLink()); } catch {} mem.set('last', location.hash); write(first); connect(); }
   else { room = 'practice'; host = null; loaded = true; write(first); }
 }
+// Starts a live night from saved crews. Everyone but this phone's person is invited until they tap their name.
+function nightWith(cs, mine, name) {
+  const h = homeDb(); if (!h) return note('Start one night with a database address first.');
+  const n = { title: 'Only the Finest', now: 1, max: 6, made: Date.now(), 'crews/away': { name: 'Far away', order: 99 } };
+  cs.forEach((c, i) => { n['crews/c' + (i + 1)] = { name: c.name, order: i + 1 }; c.people.forEach((p, k) => { if (i !== mine || p !== name) n['players/p' + rid(12)] = { name: p.slice(0, 30), crew: 'c' + (i + 1), wait: true }; }); });
+  n['players/' + pid] = { name: name.slice(0, 30), crew: 'c' + (mine + 1) };
+  sheet = null; drawSheet(); S = {}; q = []; seenReload = null; tab = 'crews'; loaded = false; room = rid(18); host = h;
+  try { history.replaceState(null, '', shareLink()); } catch {} mem.set('last', location.hash); write(n); render(true); connect();
+}
+const fillCrews = () => planCrews(D).forEach((c, i) => { if ($('v-c' + i)) { $('v-c' + i).value = c.name; $('v-p' + i).value = c.people; } });
 const ACT = {
+  savecrews() {
+    const of = c => Object.values(S.players || {}).filter(x => x.crew === c).map(x => x.name);
+    note(Saved.save(G.crews(S).filter(c => c.id !== 'away').map(c => ({ name: c.name, people: of(c.id) }))) ? 'Saved. Find them under A night out and in Impostor.' : 'Couldn’t save on this phone.');
+  },
+  usecrews(v) { askWho = +v; sheet = 'who'; drawSheet(); },
+  startas(v) { const [i, k] = v.split(':'), g = Saved.list()[askWho]; if (!g) return; const cs = teams(g), name = k === 'new' ? val('w-me') : cs[+i].people[+k]; if (!name) { $('w-me').focus(); return note('Type your first name, then tap again.'); } nightWith(cs, +i, name); },
+  dropcrews(v) { askWho = +v; asking = 'dropcrews'; askAt = G.now(S); sheet = 'ask'; drawSheet(); },
+  fillcrews(v) { const g = Saved.list()[+v]; if (!g) return; D.crews = {}; teams(g).forEach((c, i) => { D.crews['c' + (i + 1)] = { name: c.name, people: c.people.map(p => p.replace(/,/g, ' ')).join(', '), order: i + 1 }; }); $('d-saved').open = false; render(true); fillCrews(); },
+  startgame: once(async v => {
+    const name = v === 'impostor' ? 'Impostor' : val('x-game'); if (!name) return note('Name the game first.'); if (S.game) { sheet = null; drawSheet(); render(true); return note(`${S.game.name} is already on.`); }
+    const g = { id: 'g' + rid(10), name: name.slice(0, 40), by: me().name, host: pid, at: Date.now() };
+    if (v === 'impostor') { const who = out(), names = Saved.names(who.map(([, p]) => p.name)); g.k = v; g.room = rid(18); g.p = Object.fromEntries(who.slice(0, names.length).map(([id], i) => [id, names[i]])); }
+    sheet = null; drawSheet(); write({ game: g }); if (v !== 'impostor') { render(true); scrollTo(0, 0); return note(`${g.name} is on.`); }
+    for (let i = 0; i < 25 && host && q.length; i++) await new Promise(ok => setTimeout(ok, 100)); // let the other phones hear about it before this page closes
+    ACT.playgame();
+  }),
+  playgame() {
+    const g = S.game; if (!g || g.k !== 'impostor') return;
+    const mine = (g.p || {})[pid], run = g.host === pid;
+    try { localStorage.setItem('impostor.night', JSON.stringify({ room: host ? g.room : '', id: g.id, name: mine || '', names: Object.values(g.p || {}), back: host ? location.hash : '#practice' })); } catch {}
+    location.href = 'impostor/#' + (run || !host ? 'night' : 'r' + g.room);
+  },
+  won(v) { const g = S.game; sheet = null; drawSheet(); if (!g) return note('That game is already finished.'); write({ game: null, ...(v ? { ['adj/' + g.id]: { crew: v, pts: G.PTS.game, why: `Won ${g.name}` } } : {}) }); render(true); note(v ? `${crewName(v)} won ${g.name}. +${G.PTS.game}` : `${g.name} is finished.`); },
   tab(v) { tab = v; render(true); scrollTo(0, 0); },
   addcrew() { crewCount++; const k = {}; document.querySelectorAll('#app input').forEach(e => { k[e.id] = e.value; }); render(true); for (const i in k) if ($(i)) $(i).value = k[i]; },
   create() { newNight(true); }, practice() { newNight(false); },
@@ -832,7 +908,7 @@ const ACT = {
   sheet(v) { sheet = v; backup = null; drawSheet(); },
   shut() { sheet = null; drawSheet(); },
   ask(v) { if (v === 'person') askWho = $('h-who').value; asking = v; askAt = G.now(S); sheet = 'ask'; drawSheet(); },
-  doit() { if (askAt !== G.now(S) && asking !== 'person') { sheet = null; drawSheet(); render(true); return note('The night moved on, so nothing was cleared. Check and try again.'); } const o = ASK[asking]().do(), what = asking; sheet = null; drawSheet(); helping = 0; editing = false; clear('g-t'); move(o); if (what === 'night' || what === 'stop') { tab = 'tonight'; render(true); scrollTo(0, 0); } note(what === 'restore' ? 'It’s back.' : 'Done. You can bring it back in Host tools.'); },
+  doit() { const own = ASK[asking](); if (own.act) { sheet = null; drawSheet(); return own.act(); } if (askAt !== G.now(S) && asking !== 'person') { sheet = null; drawSheet(); render(true); return note('The night moved on, so nothing was cleared. Check and try again.'); } const o = ASK[asking]().do(), what = asking; sheet = null; drawSheet(); helping = 0; editing = false; clear('g-t'); move(o); if (what === 'night' || what === 'stop') { tab = 'tonight'; render(true); scrollTo(0, 0); } note(what === 'restore' ? 'It’s back.' : 'Done. You can bring it back in Host tools.'); },
   moveperson() { const id = $('h-who').value, crew = $('h-to').value; if ((S.players || {})[id]) { write({ [`players/${id}/crew`]: crew }); note(`Moved to ${crewName(crew)}.`); } },
   lock() { const on = S.lock === pid; write({ lock: on ? null : pid }); note(on ? 'Everyone out tonight can use host tools.' : 'Only you can use host tools now.'); },
   crewup(v) { collect(); const l = planCrews(D), i = l.findIndex(c => c.id === v); if (i < 1) return; [l[i - 1], l[i]] = [l[i], l[i - 1]]; l.forEach((c, k) => { D.crews[c.id].order = k + 1; }); const y = scrollY; render(true); planCrews(D).forEach((c, k) => { $('v-c' + k).value = c.name; $('v-p' + k).value = c.people; }); scrollTo(0, y); },
@@ -917,6 +993,7 @@ function boot() {
   let raw = ''; try { raw = decodeURIComponent(location.hash.slice(1)); } catch {}
   const m = raw.trim().match(/^([a-z0-9]{16,24})(?:\/(.+))?$/), h = m && cleanDb(m[2] || DEFAULT_DB);
   if (/^#book(\/|$)/.test(location.hash)) { if (es) es.close(); es = null; const h = cleanDb(location.hash.slice(6)); if (h) mem.set('db', 'https://' + h); room = host = null; S = {}; return ACT.book(); }
+  if (location.hash === '#practice' && mem.get('practice')) { if (es) es.close(); es = null; mode = null; return ACT.contpractice(); }
   mode = null; if (es) es.close(); es = null; S = {}; loaded = false; seenReload = null; helping = 0; editing = false; found = null;
   if (m && h) { room = m[1]; host = h; q = mem.get('q:' + room) || []; const c = mem.get('last-state'); if (c && c.room === room && c.S) { S = c.S; loaded = true; } render(true); connect(); flush(); }
   else { host = null; room = null; q = []; render(true); if (m) note('That link is missing its database. Ask for a fresh one.'); }
