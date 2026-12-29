@@ -123,6 +123,7 @@ header>button.home{position:absolute;left:16px;top:calc(12px + env(safe-area-ins
 .tw{animation:tw 4s infinite}@keyframes tw{0%,100%{opacity:1}50%{opacity:.45}}.shim{opacity:.75;animation:shim 5s infinite ease-in-out}.shim.two{opacity:.4;animation-delay:-2.500s}@keyframes shim{50%{transform:translateX(5px);opacity:.35}}
 #sack{display:block;width:min(210px,56%);margin:-6px auto 10px}.lights{display:block;width:calc(100% + 40px);margin:0 -20px -10px}
 
+#app .heads,.cell .heads{color:#ffc98f;font-size:15px}
 section.game{padding:12px;background:#1c1330;box-shadow:inset 0 0 0 1px #4b3590}section.game .tile{margin:0;box-shadow:inset 0 1px 0 #c3adff}section.game h2,section.game p{margin-inline:8px}section.game h2{margin-top:8px}section.game .wide{background:#33245c;color:#fff}
 .forget{margin:-6px 0 -14px}.forget button{min-height:44px}
 /* Tab bar, messages and sheets */
@@ -368,7 +369,7 @@ nav[hidden]{display:none}nav button,nav button:has(>svg.i){flex:1;flex-direction
 {
 // ── Settings. Paste your Firebase address here to skip that field when starting a night. ──
 const DEFAULT_DB = "https://onlythefinest-db-default-rtdb.firebaseio.com";
-const VERSION = '5.2 dev';
+const VERSION = '5.3 dev';
 
 const G = window.OTF, $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -668,11 +669,17 @@ async function loadPlaces() {
   try { const r = await fetch(PLACES_URL); if (!r.ok) return; const d = await r.json(); PLACES = (Array.isArray(d.places) ? d.places : []).filter(p => p && typeof p.id === 'string' && typeof p.name === 'string' && p.name); if (PLACES.length) render(); } catch {}
 }
 // A night runs past midnight, so the small hours still count as the day before.
-const tonightDay = (at = Date.now()) => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date(at - 4 * 36e5).getDay()];
+// In the booking questions it is the day being booked, or no day at all until a date is set.
+const nightAt = () => mode === 'book' ? D && D.when ? Date.parse(D.when) : NaN : Date.now();
+const DAY = { mon: 'Mondays', tue: 'Tuesdays', wed: 'Wednesdays', thu: 'Thursdays', fri: 'Fridays', sat: 'Saturdays', sun: 'Sundays' };
+const tonightDay = (at = nightAt()) => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date(at - 4 * 36e5).getDay()];
 const clockText = t => { const [h, m] = String(t).split(':').map(Number); return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'AM' : 'PM'}`; };
 const eventsOn = (p, day = tonightDay()) => (Array.isArray(p.events) ? p.events : []).filter(e => e && e.day === day && gameOf(e.game)).sort((a, b) => String(a.start).localeCompare(b.start));
 const isOld = e => !(Date.now() - Date.parse(e.checked) < STALE * 864e5);
-const eventText = e => `${gameOf(e.game).name} tonight, ${clockText(e.start)}${isOld(e) ? ' (call first)' : ''}`;
+// Old news, or a listing site instead of the place's own page, gets a nudge to call.
+const callFirst = e => isOld(e) || e.via === 'other' ? ' (call first)' : '';
+const eventText = e => `${gameOf(e.game).name} ${mode === 'book' ? 'that night' : 'tonight'}, ${clockText(e.start)}${callFirst(e)}`;
+const otherNights = p => { const d = tonightDay(); return (p.events || []).filter(e => e && e.day !== d && DAY[e.day] && gameOf(e.game)).map(e => `${gameOf(e.game).name} ${DAY[e.day]}, ${clockText(e.start)}`); };
 const placeAddr = p => [p.address, p.town, p.state].filter(Boolean).join(', ');
 const placeOf = id => PLACES.find(p => p.id === id);
 const flat = t => String(t || '').toLowerCase();
@@ -683,7 +690,7 @@ function findPlaces(t) {
 }
 function placesSheet() {
   const all = findPlaces(val('p-q')), show = all.slice(0, 40);
-  return bar('Our places', 'Only you can see what you choose.') + `<label for="p-q">Find one</label><input id="p-q" type="search" placeholder="Name, town or game" autocomplete="off" maxlength="60">${show.length ? `<div class="cells">${show.map(({ p, on }) => cell('map', esc(p.name), (on.length ? `<b class="ok">${on.map(e => esc(eventText(e))).join('<br>')}</b><br>` : '') + esc([p.town, ...(p.games || []).slice(0, 3).map(g => (gameOf(g) || {}).name)].filter(Boolean).join(', ')), 'useplace', p.id)).join('')}</div>` : '<p class="soft">Nothing matches. Try a town or a game, or close this and type the place yourself.</p>'}${all.length > show.length ? `<p class="mid small soft">${all.length - show.length} more. Type to narrow it down.</p>` : ''}`;
+  return bar('Our places', 'Only you can see what you choose.') + `<label for="p-q">Find one</label><input id="p-q" type="search" placeholder="Name, town or game" autocomplete="off" maxlength="60">${show.length ? `<div class="cells">${show.map(({ p, on }) => cell('map', esc(p.name), (on.length ? `<b class="ok">${on.map(e => esc(eventText(e))).join('<br>')}</b><br>` : '') + esc([p.town, ...(p.games || []).slice(0, 3).map(g => (gameOf(g) || {}).name)].filter(Boolean).join(', ')) + otherNights(p).map(x => '<br>' + esc(x)).join('') + (p.note ? `<br><span class="heads">${esc(p.note)}</span>` : ''), 'useplace', p.id)).join('')}</div>` : '<p class="soft">Nothing matches. Try a town or a game, or close this and type the place yourself.</p>'}${all.length > show.length ? `<p class="mid small soft">${all.length - show.length} more. Type to narrow it down.</p>` : ''}`;
 }
 // Games: what this place has comes first, then the ones that go anywhere.
 function gamesSheet() {
@@ -799,7 +806,7 @@ function tonight() {
     : `${sign(`<h2>${who} ${/s$/i.test(names(n)) ? 'are' : 'is'} choosing stop ${n}</h2><p>Nothing for you to do. Look distinguished.</p>`)}${away() ? `<section><h3>Here with the group?</h3><p class="soft">Tap your crew to join in.</p>${G.crews(S).filter(c => c.id !== 'away').map(c => B('imhere', esc(c.name), 'pick', c.id)).join('')}</section>` : `<section><h3>Is it really your turn?</h3>${B('claim', 'My crew is picking this one', 'go')}${B('helper', 'Do it for them', 'pick')}</section>`}`;
   if (stage === 'guess') { const go = lead(first ? `<section><h3>Everyone here?</h3>${B('arrive', 'We’re all here, reveal it', 'go')}</section>` : `<section><h3>Time to go? How are you getting there?</h3>${B('leave', I('walk') + 'Walking', 'pick on', 'walk')}${B('leave', I('car') + 'Uber, Lyft or cab', 'pick on', 'ride')}${B('leave', I('car') + 'Someone sober is driving, short trip', 'pick on', 'near')}${B('leave', I('car') + 'Someone sober is driving, longer trip', 'pick on', 'far')}<p class="soft small">Picking somewhere within ${S.hopMin || 15} minutes wins ${G.PTS.hop} points. For a drive, go by the map’s estimate. No rushing.</p></section>`, first ? `${who} will reveal it once everyone’s there.` : `${who} will tap when it’s time to go.`);
     h = `${sign(`<p>A hint from ${who}</p><h2>${st.hint ? `“${esc(st.hint)}”` : 'No hint. How mysterious.'}</h2>`)}
-    ${mine && !editing ? go : ''}${mine && editing ? pickForm(st, B('savepick', 'Save changes', 'go')) : ''}<section class="${mine || peeked ? '' : 'bare ask'}">${mine ? `<h3>Your secret place</h3>${rideTo(st)}${editing ? '' : B('editpick', st.addr ? 'Change it' : 'Add the address', st.addr ? 'plain' : '')}<p class="soft">${gs.length} ${gs.length === 1 ? 'guess' : 'guesses'} in. If nobody gets it, you win ${G.PTS.stumped} points. Reveal nothing.</p>` : peeked ? `<h3>You’ve seen it. Say nothing.</h3>${rideTo(st)}<p class="soft">${myG ? `Your guess stays: ${esc(myG)}.` : 'No guess for you this round.'}</p>` : `${F('g-t', 'Where are we headed?', 'Name of the place', myG || '')}${B('guess', myG ? 'Change my guess' : 'Send my guess', myG ? 'wide' : 'go')}<p class="mid soft">${myG ? `<span class="ok">${I('check')}You said ${esc(myG)}.</span> ` : ''}Get it right and your crew wins ${G.PTS.guess} points</p>${away() ? '' : `<div class="mid">${B('peek', 'I need the address. Ends my guessing', 'plain')}</div>`}`}</section>${mine && !editing ? '' : go}`; }
+    ${mine && !editing ? go : ''}${mine && editing ? pickForm(st, B('savepick', 'Save changes', 'go')) : ''}<section class="${mine || peeked ? '' : 'bare ask'}">${mine ? `<h3>Your secret place</h3>${rideTo(st)}${(placeOf(st.place) || {}).note ? `<p class="heads">${esc(placeOf(st.place).note)}</p>` : ''}${editing ? '' : B('editpick', st.addr ? 'Change it' : 'Add the address', st.addr ? 'plain' : '')}<p class="soft">${gs.length} ${gs.length === 1 ? 'guess' : 'guesses'} in. If nobody gets it, you win ${G.PTS.stumped} points. Reveal nothing.</p>` : peeked ? `<h3>You’ve seen it. Say nothing.</h3>${rideTo(st)}<p class="soft">${myG ? `Your guess stays: ${esc(myG)}.` : 'No guess for you this round.'}</p>` : `${F('g-t', 'Where are we headed?', 'Name of the place', myG || '')}${B('guess', myG ? 'Change my guess' : 'Send my guess', myG ? 'wide' : 'go')}<p class="mid soft">${myG ? `<span class="ok">${I('check')}You said ${esc(myG)}.</span> ` : ''}Get it right and your crew wins ${G.PTS.guess} points</p>${away() ? '' : `<div class="mid">${B('peek', 'I need the address. Ends my guessing', 'plain')}</div>`}`}</section>${mine && !editing ? '' : go}`; }
   if (stage === 'travel') h = `${sign(`<h2>Your carriage awaits</h2><p>${esc(MODES[st.mode] || '')}. Guessing is closed. Get your coats and pay the tab.</p>`)}${away() ? '<section><p>They’re between stops. Good time to send an idea for when they land.</p></section>' : `<section>${mine || peeked ? rideTo(st) : B('peek', 'Show me the address')}</section>`}${lead(B('arrive', 'We’ve arrived, reveal it', 'go'), `${who} will reveal it when you arrive.`)}`;
   if (stage === 'here') h = `${sign(`<p>Welcome to stop ${n}</p><h2>${esc(st.pick)}</h2><p>Order something. Anything counts, zero-proof too. Then phones away and pinkies up.</p>`, 'reveal')}${lead(`<section><h3>Finishing up?</h3>${B('stage', 'Time to rate it', 'go', 'vote')}</section>`, `${who} will start the ratings when you’re finishing up.`)}${tonightHere(st)}${reveal(n)}${away() ? '' : `<section><details id="d-late"><summary>Still on your way? Get the address</summary>${rideTo(st)}</details></section>`}`;
   if (stage === 'vote') {

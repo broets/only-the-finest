@@ -1,1 +1,1773 @@
-{"version":1,"area":"","updated":null,"places":[]}
+{
+  "version": 1,
+  "area": "Fairport and Rochester, NY",
+  "updated": "2026-12-29",
+  "places": [
+    {
+      "id": "blitz-bar-room-fairport",
+      "name": "Blitz Bar Room",
+      "type": "bar",
+      "address": "6720 Pittsford Palmyra Rd",
+      "town": "Fairport",
+      "state": "NY",
+      "zip": "14450",
+      "lat": 43.0710286,
+      "lon": -77.4412091,
+      "price": 2,
+      "games": [
+        "darts",
+        "cornhole",
+        "arcade"
+      ],
+      "events": [
+        {
+          "game": "trivia",
+          "day": "thu",
+          "start": "19:00",
+          "via": "website",
+          "source": "https://blitzbarroom.com/",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": true,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "The TV is bigger than your first apartment",
+      "note": "Cornhole is on the patio.",
+      "links": {
+        "website": "https://blitzbarroom.com/",
+        "instagram": "https://www.instagram.com/blitzbarroom",
+        "facebook": "https://www.facebook.com/112805535000923"
+      },
+      "source": "https://blitzbarroom.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "t-j-ryans-pub-fairport",
+      "name": "T.J. Ryan's Pub",
+      "type": "pub",
+      "address": "49 N Main St",
+      "town": "Fairport",
+      "state": "NY",
+      "zip": "14450",
+      "lat": 43.1030862,
+      "lon": -77.4422066,
+      "price": 1,
+      "games": [
+        "pool",
+        "darts",
+        "arcade",
+        "cornhole"
+      ],
+      "events": [
+        {
+          "game": "trivia",
+          "day": "tue",
+          "start": "19:45",
+          "via": "other",
+          "source": "https://trivianearme.net/rochester/venues/t-j-ryan-s-pub",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": null,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "You can win cash here just for a funny team name",
+      "note": "Cornhole is outside in warmer months.",
+      "links": {
+        "website": "https://tjryanspub.godaddysites.com/",
+        "instagram": null,
+        "facebook": null
+      },
+      "source": "https://trivianearme.net/rochester/venues/t-j-ryan-s-pub",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "mulconrys-irish-pub-and-restaurant-fairport",
+      "name": "Mulconry's Irish Pub and Restaurant",
+      "type": "pub",
+      "address": "17 Liftbridge Ln E",
+      "town": "Fairport",
+      "state": "NY",
+      "zip": "14450",
+      "lat": 43.1021166,
+      "lon": -77.4405273,
+      "price": 2,
+      "games": [],
+      "events": [
+        {
+          "game": "trivia",
+          "day": "wed",
+          "start": "19:30",
+          "via": "website",
+          "source": "https://mulconrys.com/event/trivia-night-3/2026-12-23/",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": true,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "The potatoes arrive wearing gravy. Nobody apologizes.",
+      "note": "Closed Mondays.",
+      "links": {
+        "website": "https://mulconrys.com/",
+        "instagram": "https://www.instagram.com/mulconrys",
+        "facebook": "https://www.facebook.com/profile.php?id=100049285165034"
+      },
+      "source": "https://mulconrys.com/event/trivia-night-3/2026-12-23/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "tin-cup-social-fairport",
+      "name": "Tin Cup Social",
+      "type": "bar",
+      "address": "25 Parce Ave Suite 150",
+      "town": "Fairport",
+      "state": "NY",
+      "zip": "14450",
+      "lat": 43.1049964,
+      "lon": -77.4436598,
+      "price": 2,
+      "games": [
+        "darts",
+        "arcade"
+      ],
+      "events": [
+        {
+          "game": "trivia",
+          "day": "mon",
+          "start": "19:00",
+          "via": "other",
+          "source": "https://trivianearme.net/rochester/venues/tin-cup-social",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": null,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Old factory, new excuses for missing the dartboard",
+      "note": null,
+      "links": {
+        "website": "https://tincupsocial.com/",
+        "instagram": "https://www.instagram.com/tincup_social",
+        "facebook": "https://www.facebook.com/100083646632966"
+      },
+      "source": "https://tincupsocial.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "preservation-beer-company-fairport",
+      "name": "Preservation Beer Company",
+      "type": "brewery",
+      "address": "75 N Main St",
+      "town": "Fairport",
+      "state": "NY",
+      "zip": "14450",
+      "lat": 43.1044647,
+      "lon": -77.4435775,
+      "price": null,
+      "games": [],
+      "events": [],
+      "kids": true,
+      "zero_proof": true,
+      "patio": null,
+      "hint": "Nothing in here is pickled, except maybe us",
+      "note": "Name That Tune some Wednesdays at 7 pm, not weekly. Check first.",
+      "links": {
+        "website": "https://preservationbeercompany.com/",
+        "instagram": "https://www.instagram.com/preservationbeer",
+        "facebook": null
+      },
+      "source": "https://app.craftclub.xyz/preservationbeercompany/events/05442cce-1168-42cb-b3f1-cf1f3955d481",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "b-side-fairport",
+      "name": "B-Side",
+      "type": "music",
+      "address": "5 Liftbridge Ln E",
+      "town": "Fairport",
+      "state": "NY",
+      "zip": "14450",
+      "lat": 43.1022923,
+      "lon": -77.4412408,
+      "price": 2,
+      "games": [],
+      "events": [],
+      "kids": null,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Flip the record over, then climb to the roof",
+      "note": "Closed January 1 to 7, 2027. Closed Tuesdays and Sundays in winter.",
+      "links": {
+        "website": "https://fairportbside.com/",
+        "instagram": "https://www.instagram.com/fairportbside",
+        "facebook": "https://www.facebook.com/p/FairportBside-100063760791814/"
+      },
+      "source": "https://fairportbside.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "iron-smoke-distillery-fairport",
+      "name": "Iron Smoke Distillery",
+      "type": "distillery",
+      "address": "111 Parce Ave Suite 5B",
+      "town": "Fairport",
+      "state": "NY",
+      "zip": "14450",
+      "lat": 43.1051005,
+      "lon": -77.4443548,
+      "price": null,
+      "games": [],
+      "events": [],
+      "kids": null,
+      "zero_proof": null,
+      "patio": null,
+      "hint": "Smells like a campfire that went to business school",
+      "note": "Live music most nights it is open. Music trivia is monthly, next on January 5, 2027.",
+      "links": {
+        "website": "https://ironsmokedistillery.com/",
+        "instagram": "https://www.instagram.com/ironsmoke/",
+        "facebook": "https://www.facebook.com/IronSmokeDistillery/"
+      },
+      "source": "https://ironsmokedistillery.com/calendar/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "amf-fairview-lanes-fairport",
+      "name": "AMF Fairview Lanes",
+      "type": "bowling",
+      "address": "1407 Fairport Rd",
+      "town": "Fairport",
+      "state": "NY",
+      "zip": "14450",
+      "lat": 43.0996025,
+      "lon": -77.4574596,
+      "price": null,
+      "games": [
+        "bowling",
+        "arcade",
+        "pool"
+      ],
+      "events": [],
+      "kids": true,
+      "zero_proof": null,
+      "patio": null,
+      "hint": "Rented shoes, real rivalry",
+      "note": null,
+      "links": {
+        "website": "https://www.amf.com/location/amf-fairview-lanes/",
+        "instagram": null,
+        "facebook": "https://www.facebook.com/AMFFairviewLanes"
+      },
+      "source": "https://www.amf.com/location/amf-fairview-lanes/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "dougies-tavern-fairport",
+      "name": "Dougie's Tavern",
+      "type": "bar",
+      "address": "80 N Main St",
+      "town": "Fairport",
+      "state": "NY",
+      "zip": "14450",
+      "lat": 43.1039929,
+      "lon": -77.441467,
+      "price": 2,
+      "games": [
+        "darts"
+      ],
+      "events": [],
+      "kids": true,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Sounds like a dance move, pours like a neighbor",
+      "note": "Closed Mondays.",
+      "links": {
+        "website": "https://dougiestavern.com/",
+        "instagram": null,
+        "facebook": "https://www.facebook.com/61582201095118"
+      },
+      "source": "https://dougiestavern.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "faircraft-brauhaus-fairport",
+      "name": "Faircraft Brauhaus",
+      "type": "brewery",
+      "address": "25 Parce Ave Suites 100-105",
+      "town": "Fairport",
+      "state": "NY",
+      "zip": "14450",
+      "lat": 43.1048735,
+      "lon": -77.4428228,
+      "price": null,
+      "games": [],
+      "events": [],
+      "kids": true,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Practice your German, starting with pretzel",
+      "note": "Live music several nights a week.",
+      "links": {
+        "website": "https://www.faircraftbrauhaus.com/",
+        "instagram": null,
+        "facebook": null
+      },
+      "source": "https://untappd.com/v/faircraft-brauhaus/10002362",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "shorts-bar-and-grill-fairport",
+      "name": "Shorts Bar & Grill",
+      "type": "bar",
+      "address": "35 N Main St",
+      "town": "Fairport",
+      "state": "NY",
+      "zip": "14450",
+      "lat": 43.1027682,
+      "lon": -77.4421952,
+      "price": 1,
+      "games": [
+        "pool",
+        "darts"
+      ],
+      "events": [],
+      "kids": null,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Wear long pants anyway, this is upstate",
+      "note": "Karaoke Fridays and Saturdays. Call for the start time.",
+      "links": {
+        "website": "https://shortsbargrill.com/",
+        "instagram": "https://www.instagram.com/shortsbar/",
+        "facebook": "https://www.facebook.com/p/Shorts-Bar-Grill-100057659049383/"
+      },
+      "source": "https://www.facebook.com/p/Shorts-Bar-Grill-100057659049383/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "underpass-bar-and-grill-fairport",
+      "name": "Underpass Bar & Grill",
+      "type": "bar",
+      "address": "1226 Fairport Rd",
+      "town": "Fairport",
+      "state": "NY",
+      "zip": "14450",
+      "lat": 43.1024507,
+      "lon": -77.4652226,
+      "price": 2,
+      "games": [
+        "darts"
+      ],
+      "events": [],
+      "kids": null,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Trains get the top floor, you get the wings",
+      "note": "Trivia on Thursdays. Call for the start time.",
+      "links": {
+        "website": "https://www.underpassgrill.com/",
+        "instagram": "https://www.instagram.com/underpassfpt",
+        "facebook": "https://www.facebook.com/UnderpassFPT"
+      },
+      "source": "https://www.underpassgrill.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "barrys-old-school-irish-fairport",
+      "name": "Barry's Old School Irish",
+      "type": "pub",
+      "address": "4400 Fairport Nine Mile Point Rd Ste 4",
+      "town": "Fairport",
+      "state": "NY",
+      "zip": "14450",
+      "lat": 43.1181817,
+      "lon": -77.4402718,
+      "price": 2,
+      "games": [],
+      "events": [
+        {
+          "game": "trivia",
+          "day": "wed",
+          "start": "18:30",
+          "via": "website",
+          "source": "https://www.barrysoldschoolirish.com/new-page-4",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": true,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "No detention here, but there is homework: finish your Guinness",
+      "note": "Closed Mondays and Tuesdays. Live Irish music some nights.",
+      "links": {
+        "website": "https://www.barrysoldschoolirish.com/",
+        "instagram": null,
+        "facebook": "https://www.facebook.com/BarrysOldSchoolIrish/"
+      },
+      "source": "https://www.facebook.com/BarrysOldSchoolIrish/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "fairport-brewing-company-fairport",
+      "name": "Fairport Brewing Company",
+      "type": "brewery",
+      "address": "99 S Main St",
+      "town": "Fairport",
+      "state": "NY",
+      "zip": "14450",
+      "lat": 43.0988102,
+      "lon": -77.4416687,
+      "price": null,
+      "games": [],
+      "events": [],
+      "kids": null,
+      "zero_proof": true,
+      "patio": true,
+      "hint": "They stopped pumping gas and started pouring pints",
+      "note": "In a 1934 gas station. Kombucha and root beer for zero-proof.",
+      "links": {
+        "website": "https://www.fairportbrewing.com/",
+        "instagram": null,
+        "facebook": null
+      },
+      "source": "https://maps.google.com/maps?cid=741625328275759287",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "fore-putts-sake-fairport",
+      "name": "Fore Putts Sake",
+      "type": "activity",
+      "address": "25 Parce Ave Suite 155",
+      "town": "Fairport",
+      "state": "NY",
+      "zip": "14450",
+      "lat": 43.105014,
+      "lon": -77.443236,
+      "price": null,
+      "games": [
+        "arcade"
+      ],
+      "events": [],
+      "kids": true,
+      "zero_proof": null,
+      "patio": null,
+      "hint": "Eighteen holes, no walking, no lost balls, no excuses",
+      "note": "Five golf simulator bays, up to six people each.",
+      "links": {
+        "website": "https://www.foreputtssake.com/fairport",
+        "instagram": null,
+        "facebook": null
+      },
+      "source": "https://www.foreputtssake.com/fairport",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "aurora-brewing-company-pittsford",
+      "name": "Aurora Brewing Company",
+      "type": "brewery",
+      "address": "604 Pittsford Victor Rd",
+      "town": "Pittsford",
+      "state": "NY",
+      "zip": "14534",
+      "lat": 43.0622442,
+      "lon": -77.4795856,
+      "price": null,
+      "games": [],
+      "events": [
+        {
+          "game": "trivia",
+          "day": "mon",
+          "start": "19:00",
+          "via": "website",
+          "source": "https://www.brewaurora.com/rochester-events",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": null,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Northern lights not included, but the fire pit is",
+      "note": "On the canal. Outside food is welcome.",
+      "links": {
+        "website": "https://www.brewaurora.com/",
+        "instagram": "https://www.instagram.com/aurorabrewco/",
+        "facebook": "https://www.facebook.com/aurorabrewco/"
+      },
+      "source": "https://www.brewaurora.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "lock-32-brewing-company-pittsford",
+      "name": "Lock 32 Brewing Company",
+      "type": "brewery",
+      "address": "10 Schoen Pl",
+      "town": "Pittsford",
+      "state": "NY",
+      "zip": "14534",
+      "lat": 43.091872,
+      "lon": -77.5128743,
+      "price": null,
+      "games": [],
+      "events": [],
+      "kids": null,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Boats go up, pints go down",
+      "note": "Live music most Fridays and Saturdays. Trivia is monthly.",
+      "links": {
+        "website": "https://lock32brew.com/",
+        "instagram": "https://www.instagram.com/lock32brewco",
+        "facebook": "https://www.facebook.com/lock32brewingcompany/"
+      },
+      "source": "https://lock32brew.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "thirstys-pittsford",
+      "name": "Thirsty's",
+      "type": "bar",
+      "address": "8 State St",
+      "town": "Pittsford",
+      "state": "NY",
+      "zip": "14534",
+      "lat": 43.0908456,
+      "lon": -77.5146935,
+      "price": null,
+      "games": [
+        "darts",
+        "arcade"
+      ],
+      "events": [],
+      "kids": null,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "The name is also the only entry requirement",
+      "note": null,
+      "links": {
+        "website": "https://thirstys1971.com/",
+        "instagram": null,
+        "facebook": "https://www.facebook.com/thirstys1971"
+      },
+      "source": "https://maps.google.com/maps?cid=14578431806042628431",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "the-penfield-pour-house-penfield",
+      "name": "The Penfield Pour House",
+      "type": "bar",
+      "address": "1665 Penfield Rd",
+      "town": "Penfield",
+      "state": "NY",
+      "zip": "14625",
+      "lat": 43.1317601,
+      "lon": -77.4906279,
+      "price": 1,
+      "games": [
+        "arcade"
+      ],
+      "events": [
+        {
+          "game": "trivia",
+          "day": "thu",
+          "start": "19:00",
+          "via": "other",
+          "source": "https://fosh.live/events/pour-house-trivia-night/on/2026-12-10",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": true,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Tots come in baskets, brains come in teams",
+      "note": "Closed December 31, 2026. Mailing address is Rochester.",
+      "links": {
+        "website": "https://thepenfieldpourhouse.com/",
+        "instagram": null,
+        "facebook": "https://www.facebook.com/ThePenfieldPourHouse"
+      },
+      "source": "https://thepenfieldpourhouse.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "timothy-patricks-irish-restaurant-and-sports-pub-penfield",
+      "name": "Timothy Patrick's Irish Restaurant and Sports Pub",
+      "type": "pub",
+      "address": "916 Panorama Trail S",
+      "town": "Penfield",
+      "state": "NY",
+      "zip": "14625",
+      "lat": 43.1260261,
+      "lon": -77.4908447,
+      "price": 2,
+      "games": [],
+      "events": [],
+      "kids": null,
+      "zero_proof": true,
+      "patio": true,
+      "hint": "Two first names, zero last names, one onion soup",
+      "note": "Known as TP's. Heineken NA on the beer list. No food hours listed for Sundays and Mondays. Mailing address is Rochester.",
+      "links": {
+        "website": "https://tpsirishpub.com/",
+        "instagram": "https://www.instagram.com/tpsirishpub/",
+        "facebook": "https://www.facebook.com/tpsirishpub"
+      },
+      "source": "https://tpsirishpub.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "rochester-pinball-collective-east-rochester",
+      "name": "Rochester Pinball Collective",
+      "type": "arcade",
+      "address": "349 W Commercial St Suite 2965",
+      "town": "East Rochester",
+      "state": "NY",
+      "zip": "14445",
+      "lat": 43.115962,
+      "lon": -77.4935228,
+      "price": null,
+      "games": [
+        "pinball"
+      ],
+      "events": [],
+      "kids": true,
+      "zero_proof": true,
+      "patio": null,
+      "hint": "Eighty machines, two flippers each, one sore wrist",
+      "note": "About $20 for unlimited play. Open Thursday to Saturday only. Second floor of Piano Works Plaza.",
+      "links": {
+        "website": "https://www.rochesterpinball.com/",
+        "instagram": null,
+        "facebook": null
+      },
+      "source": "https://www.rochesterpinball.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "good-smoke-bbq-and-pub-east-rochester",
+      "name": "Good Smoke BBQ & Pub",
+      "type": "restaurant",
+      "address": "135 W Commercial St",
+      "town": "East Rochester",
+      "state": "NY",
+      "zip": "14445",
+      "lat": 43.1134883,
+      "lon": -77.4864999,
+      "price": 2,
+      "games": [],
+      "events": [
+        {
+          "game": "trivia",
+          "day": "thu",
+          "start": "18:00",
+          "via": "other",
+          "source": "https://trivianearme.net/rochester/venues/good-smoke-bbq-pub",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": true,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Wear stretchy pants, bring extra napkins",
+      "note": null,
+      "links": {
+        "website": "https://www.goodsmokebbq.com/",
+        "instagram": "https://www.instagram.com/goodsmokebbq",
+        "facebook": "https://www.facebook.com/goodsmokebbq"
+      },
+      "source": "https://www.goodsmokebbq.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "village-rock-cafe-east-rochester",
+      "name": "Village Rock Cafe",
+      "type": "bar",
+      "address": "213 Main St",
+      "town": "East Rochester",
+      "state": "NY",
+      "zip": "14445",
+      "lat": 43.1132593,
+      "lon": -77.4851052,
+      "price": 2,
+      "games": [
+        "pool",
+        "darts",
+        "ping-pong",
+        "cornhole"
+      ],
+      "events": [],
+      "kids": null,
+      "zero_proof": null,
+      "patio": null,
+      "hint": "Table tennis, empanadas, live bands: pick two",
+      "note": "Live music most Saturdays. Bingo is monthly, on the first Tuesday.",
+      "links": {
+        "website": null,
+        "instagram": null,
+        "facebook": "https://www.facebook.com/p/Village-Rock-Cafe-100054262761336/"
+      },
+      "source": "https://maps.google.com/maps?cid=13308570534316782002",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "steves-bar-and-grill-east-rochester",
+      "name": "Steve's Bar and Grill",
+      "type": "bar",
+      "address": "112 Main St",
+      "town": "East Rochester",
+      "state": "NY",
+      "zip": "14445",
+      "lat": 43.1139533,
+      "lon": -77.4841379,
+      "price": 1,
+      "games": [],
+      "events": [],
+      "kids": null,
+      "zero_proof": null,
+      "patio": null,
+      "hint": "Come for the Cuban food, stay to sing badly",
+      "note": "Karaoke and trivia are listed, but with no days or times. Closes early most weeknights.",
+      "links": {
+        "website": "https://stevebarandgrill.com/",
+        "instagram": null,
+        "facebook": null
+      },
+      "source": "https://maps.google.com/maps?cid=807616451725453344",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "spritz-146-east-rochester",
+      "name": "Spritz 146",
+      "type": "bar",
+      "address": "146 W Commercial St",
+      "town": "East Rochester",
+      "state": "NY",
+      "zip": "14445",
+      "lat": 43.1132821,
+      "lon": -77.4870241,
+      "price": 2,
+      "games": [],
+      "events": [],
+      "kids": null,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Dress up a little, someone is playing piano",
+      "note": "Open Wednesday to Saturday from 5 pm. Live piano weekly.",
+      "links": {
+        "website": "https://spritz146.com/",
+        "instagram": "https://www.instagram.com/spritz146",
+        "facebook": "https://www.facebook.com/648779008605061"
+      },
+      "source": "https://spritz146.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "arcade-80s-penfield",
+      "name": "Arcade 80's",
+      "type": "arcade",
+      "address": "1694 Penfield Rd",
+      "town": "Penfield",
+      "state": "NY",
+      "zip": "14625",
+      "lat": 43.1309132,
+      "lon": -77.4877103,
+      "price": null,
+      "games": [
+        "arcade",
+        "pinball",
+        "skee-ball"
+      ],
+      "events": [],
+      "kids": true,
+      "zero_proof": true,
+      "patio": null,
+      "hint": "Your quarters are no good here, but your mom jeans are",
+      "note": "About $15 for unlimited play. No alcohol. Closed Mondays, Tuesdays and Thursdays. Mailing address is Rochester.",
+      "links": {
+        "website": "https://www.flowercityamusement.com/",
+        "instagram": null,
+        "facebook": null
+      },
+      "source": "https://maps.google.com/maps?cid=6012229571347111079",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "dewolf-brewing-company-victor",
+      "name": "DeWolf Brewing Company",
+      "type": "brewery",
+      "address": "60 Maple Ave",
+      "town": "Victor",
+      "state": "NY",
+      "zip": "14564",
+      "lat": 42.9809558,
+      "lon": -77.4106192,
+      "price": 2,
+      "games": [],
+      "events": [
+        {
+          "game": "trivia",
+          "day": "mon",
+          "start": "18:30",
+          "via": "website",
+          "source": "https://dewolfbrewing.com/events/pub-trivia/",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": true,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "All aboard: this old train depot serves tapas",
+      "note": "Music bingo is monthly, on the first Wednesday.",
+      "links": {
+        "website": "https://dewolfbrewing.com/",
+        "instagram": "https://www.instagram.com/dewolfbrewing/",
+        "facebook": "https://www.facebook.com/dewolfbrewing"
+      },
+      "source": "https://dewolfbrewing.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "thirsty-turtle-sports-bar-and-grill-victor",
+      "name": "Thirsty Turtle Sports Bar & Grill",
+      "type": "bar",
+      "address": "7422 Pittsford Victor Rd",
+      "town": "Victor",
+      "state": "NY",
+      "zip": "14564",
+      "lat": 43.0024528,
+      "lon": -77.4384492,
+      "price": 2,
+      "games": [
+        "pool",
+        "darts"
+      ],
+      "events": [],
+      "kids": true,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Slow and parched wins the race",
+      "note": null,
+      "links": {
+        "website": "https://thirstyturtlevictor.com/",
+        "instagram": "https://www.instagram.com/thirstyturtlebar",
+        "facebook": "https://www.facebook.com/340081811484"
+      },
+      "source": "https://thirstyturtlevictor.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "stumblin-monkey-brewing-company-victor",
+      "name": "Stumblin Monkey Brewing Company",
+      "type": "brewery",
+      "address": "61 School St",
+      "town": "Victor",
+      "state": "NY",
+      "zip": "14564",
+      "lat": 42.9824326,
+      "lon": -77.4131069,
+      "price": null,
+      "games": [
+        "darts",
+        "shuffleboard"
+      ],
+      "events": [],
+      "kids": null,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Clumsy primates welcome, popcorn is free",
+      "note": "Euchre tournaments now and then. Closed Mondays.",
+      "links": {
+        "website": "https://www.stumblinmonkeybeer.com/",
+        "instagram": "https://www.instagram.com/stumblinmonkeybrewing/",
+        "facebook": "https://www.facebook.com/stumblinmonkey"
+      },
+      "source": "https://www.stumblinmonkeybeer.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "no-bs-brew-company-victor",
+      "name": "No BS Brew Company",
+      "type": "brewery",
+      "address": "49 W Main St",
+      "town": "Victor",
+      "state": "NY",
+      "zip": "14564",
+      "lat": 42.9830326,
+      "lon": -77.4112182,
+      "price": null,
+      "games": [],
+      "events": [
+        {
+          "game": "trivia",
+          "day": "thu",
+          "start": "18:00",
+          "via": "other",
+          "source": "https://trivianearme.net/rochester/venues/no-bs-brew-company-victor",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": null,
+      "zero_proof": null,
+      "patio": null,
+      "hint": "The most honest beer in the village",
+      "note": "Closed Tuesdays and Wednesdays.",
+      "links": {
+        "website": "https://bsbrewcompany.com/",
+        "instagram": null,
+        "facebook": null
+      },
+      "source": "https://trivianearme.net/rochester/venues/no-bs-brew-company-victor",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "penfield-pub-penfield",
+      "name": "Penfield Pub",
+      "type": "pub",
+      "address": "2055 Fairport Nine Mile Point Rd",
+      "town": "Penfield",
+      "state": "NY",
+      "zip": "14526",
+      "lat": 43.134025,
+      "lon": -77.4429111,
+      "price": 2,
+      "games": [],
+      "events": [],
+      "kids": true,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Diner up front, sports bar around the corner",
+      "note": "Trivia nights are listed, but with no day or time.",
+      "links": {
+        "website": "https://penfieldpub.com/",
+        "instagram": "https://www.instagram.com/the_penfield_pub",
+        "facebook": "https://www.facebook.com/ThePenfieldPub"
+      },
+      "source": "https://penfieldpub.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "joegatts-food-and-cocktails-penfield",
+      "name": "JoeGatt's Food & Cocktails",
+      "type": "restaurant",
+      "address": "2126 Five Mile Line Rd",
+      "town": "Penfield",
+      "state": "NY",
+      "zip": "14526",
+      "lat": 43.1296409,
+      "lon": -77.475518,
+      "price": 2,
+      "games": [],
+      "events": [],
+      "kids": null,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Nonna-approved pasta with a Saturday soundtrack",
+      "note": "Live music on Saturdays. Closed Sundays. Reservations recommended.",
+      "links": {
+        "website": "https://www.joegattsfoodandcocktail.com/",
+        "instagram": null,
+        "facebook": null
+      },
+      "source": "https://maps.google.com/maps?cid=1864864462927710860",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "fairfields-bar-and-grill-penfield",
+      "name": "Fairfield's Bar & Grill",
+      "type": "restaurant",
+      "address": "2600 Baird Rd",
+      "town": "Penfield",
+      "state": "NY",
+      "zip": "14526",
+      "lat": 43.1097952,
+      "lon": -77.4628024,
+      "price": 2,
+      "games": [],
+      "events": [],
+      "kids": true,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Chicken French, which is not French. Discuss.",
+      "note": "Closed Sundays.",
+      "links": {
+        "website": "https://www.fairfieldsbargrill.com/",
+        "instagram": "https://www.instagram.com/fairfieldsbarandgrill",
+        "facebook": "https://www.facebook.com/337617769654853"
+      },
+      "source": "https://www.fairfieldsbargrill.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "new-york-beer-project-victor",
+      "name": "New York Beer Project",
+      "type": "brewery",
+      "address": "300 High St",
+      "town": "Victor",
+      "state": "NY",
+      "zip": "14564",
+      "lat": 43.0254918,
+      "lon": -77.4370916,
+      "price": 2,
+      "games": [
+        "cornhole"
+      ],
+      "events": [
+        {
+          "game": "trivia",
+          "day": "tue",
+          "start": "20:00",
+          "via": "other",
+          "source": "https://trivianearme.net/rochester/venues/new-york-beer-project",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": true,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Big Apple attitude, upstate parking",
+      "note": "Regional group with other locations. Rooftop seating.",
+      "links": {
+        "website": "https://www.nybeerproject.com/visit/victor",
+        "instagram": null,
+        "facebook": null
+      },
+      "source": "https://www.yelp.com/biz/new-york-beer-project-victor-2",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "radio-social-rochester",
+      "name": "Radio Social",
+      "type": "bowling",
+      "address": "20 Carlson Rd",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14610",
+      "lat": 43.1504168,
+      "lon": -77.5610609,
+      "price": null,
+      "games": [
+        "bowling",
+        "shuffleboard",
+        "ping-pong",
+        "pool",
+        "darts",
+        "foosball",
+        "skee-ball",
+        "cornhole",
+        "giant-jenga",
+        "arcade"
+      ],
+      "events": [],
+      "kids": true,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Tune in, lace up, knock them down",
+      "note": "Under 21 needs a parent or guardian, and no one under 21 gets in after 9 pm. Closed Mondays and Tuesdays.",
+      "links": {
+        "website": "https://www.radio-social.com/",
+        "instagram": "https://www.instagram.com/radiosocial/",
+        "facebook": "https://www.facebook.com/radiosocialrochester/"
+      },
+      "source": "https://www.radio-social.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "the-playhouse-swillburger-rochester",
+      "name": "The Playhouse // Swillburger",
+      "type": "arcade",
+      "address": "820 S Clinton Ave",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14620",
+      "lat": 43.1418779,
+      "lon": -77.597674,
+      "price": 1,
+      "games": [
+        "arcade",
+        "pinball",
+        "skee-ball",
+        "shuffleboard"
+      ],
+      "events": [],
+      "kids": true,
+      "zero_proof": null,
+      "patio": null,
+      "hint": "Confess your high score, this used to be a church",
+      "note": "Bar and games closed Mondays and Tuesdays.",
+      "links": {
+        "website": "https://www.theplayhouseroc.com/",
+        "instagram": "https://www.instagram.com/theplayhouseroc",
+        "facebook": "https://www.facebook.com/theplayhouseroc"
+      },
+      "source": "https://www.theplayhouseroc.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "genesee-brew-house-rochester",
+      "name": "Genesee Brew House",
+      "type": "brewery",
+      "address": "25 Cataract St",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14605",
+      "lat": 43.163626,
+      "lon": -77.6146588,
+      "price": 2,
+      "games": [],
+      "events": [
+        {
+          "game": "trivia",
+          "day": "tue",
+          "start": "18:30",
+          "via": "other",
+          "source": "https://oazis.app/en/event/trivia-night-rochester",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": true,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Waterfall view, no barrel required",
+      "note": null,
+      "links": {
+        "website": "https://www.geneseebeer.com/brewhouse/",
+        "instagram": null,
+        "facebook": null
+      },
+      "source": "https://www.visitrochester.com/events/this-weekend/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "the-old-toad-rochester",
+      "name": "The Old Toad",
+      "type": "pub",
+      "address": "277 Alexander St",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14607",
+      "lat": 43.1535917,
+      "lon": -77.5953383,
+      "price": 2,
+      "games": [],
+      "events": [
+        {
+          "game": "trivia",
+          "day": "tue",
+          "start": "20:00",
+          "via": "website",
+          "source": "https://www.theoldtoad.com/",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": true,
+      "zero_proof": null,
+      "patio": null,
+      "hint": "Warty, British and pouring pints",
+      "note": "Open Tuesday, Thursday, Friday and Saturday only.",
+      "links": {
+        "website": "https://www.theoldtoad.com/",
+        "instagram": null,
+        "facebook": null
+      },
+      "source": "https://www.theoldtoad.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "swiftwater-brewing-company-rochester",
+      "name": "Swiftwater Brewing Company",
+      "type": "brewery",
+      "address": "378 Mt Hope Ave",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14620",
+      "lat": 43.1424151,
+      "lon": -77.6119478,
+      "price": 2,
+      "games": [],
+      "events": [
+        {
+          "game": "trivia",
+          "day": "tue",
+          "start": "19:00",
+          "via": "website",
+          "source": "https://swiftwaterbrewing.com/",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": null,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Fast river, slow sips",
+      "note": "Closed Sundays and Mondays.",
+      "links": {
+        "website": "https://swiftwaterbrewing.com/",
+        "instagram": "https://www.instagram.com/swiftwaterbeer/",
+        "facebook": "https://www.facebook.com/swiftwaterbrewingcompany"
+      },
+      "source": "https://swiftwaterbrewing.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "three-heads-brewing-rochester",
+      "name": "Three Heads Brewing",
+      "type": "brewery",
+      "address": "186 Atlantic Ave",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14607",
+      "lat": 43.1561885,
+      "lon": -77.5795823,
+      "price": null,
+      "games": [
+        "pinball"
+      ],
+      "events": [],
+      "kids": null,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "One more noggin than a duo, plus a band",
+      "note": "Live music weekly.",
+      "links": {
+        "website": "https://threeheadsbrewing.com/",
+        "instagram": null,
+        "facebook": "https://www.facebook.com/threeheadsbrewing/"
+      },
+      "source": "https://threeheadsbrewing.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "lux-lounge-rochester",
+      "name": "Lux Lounge",
+      "type": "bar",
+      "address": "666 South Ave",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14620",
+      "lat": 43.1425018,
+      "lon": -77.6042279,
+      "price": 1,
+      "games": [
+        "pool",
+        "pinball"
+      ],
+      "events": [],
+      "kids": false,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Free lollipops, backyard fire, zero pretension",
+      "note": "21 and over. Trivia Tuesdays and karaoke Wednesdays. Check their page for the start times.",
+      "links": {
+        "website": "https://lux666.com/",
+        "instagram": "https://www.instagram.com/luxlounge666/",
+        "facebook": "https://www.facebook.com/luxlounge666"
+      },
+      "source": "https://lux666.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "the-old-stone-tavern-rochester",
+      "name": "The Old Stone Tavern",
+      "type": "bar",
+      "address": "758 South Ave",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14620",
+      "lat": 43.1403427,
+      "lon": -77.6049423,
+      "price": 1,
+      "games": [],
+      "events": [],
+      "kids": true,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Smash burgers in a place that sounds prehistoric",
+      "note": "Trivia is listed, but pages disagree on the night. Call first.",
+      "links": {
+        "website": "https://theoldstonetavern.com/",
+        "instagram": "https://www.instagram.com/theoldstonetavern",
+        "facebook": "https://www.facebook.com/The-Old-Stone-Tavern-184680628853976/"
+      },
+      "source": "https://www.yelp.com/biz/the-old-stone-tavern-rochester",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "the-angry-goat-pub-rochester",
+      "name": "The Angry Goat Pub",
+      "type": "pub",
+      "address": "938 S Clinton Ave",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14620",
+      "lat": 43.139999,
+      "lon": -77.5960361,
+      "price": 2,
+      "games": [],
+      "events": [],
+      "kids": null,
+      "zero_proof": null,
+      "patio": null,
+      "hint": "Grumpy livestock, cheerful bartenders",
+      "note": "Trivia, Sunday karaoke and live music are listed, but with no start times. Private party December 31, 2026.",
+      "links": {
+        "website": "https://www.theangrygoatpub.com/",
+        "instagram": "https://www.instagram.com/theangrygoatpub",
+        "facebook": "https://www.facebook.com/theangrygoatpub"
+      },
+      "source": "https://www.theangrygoatpub.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "toasted-bear-tavern-rochester",
+      "name": "Toasted Bear Tavern",
+      "type": "bar",
+      "address": "989 S Clinton Ave",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14620",
+      "lat": 43.1388297,
+      "lon": -77.5956964,
+      "price": 2,
+      "games": [
+        "darts",
+        "arcade"
+      ],
+      "events": [
+        {
+          "game": "karaoke",
+          "day": "fri",
+          "start": "20:00",
+          "via": "other",
+          "source": "https://karaokeandtrivia.com/ny/rochester/karaoke",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": null,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Grizzly, lightly browned, served with waffle fries",
+      "note": null,
+      "links": {
+        "website": "https://toastedbear.com/",
+        "instagram": null,
+        "facebook": null
+      },
+      "source": "https://toastedbear.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "iron-tug-brewing-rochester",
+      "name": "Iron Tug Brewing",
+      "type": "brewery",
+      "address": "371 Park Ave",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14607",
+      "lat": 43.1496669,
+      "lon": -77.5860022,
+      "price": null,
+      "games": [
+        "darts"
+      ],
+      "events": [
+        {
+          "game": "trivia",
+          "day": "wed",
+          "start": "19:00",
+          "via": "website",
+          "source": "https://www.irontugbrewing.com/",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": null,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Small boat energy, heavy metal name",
+      "note": "Closed Mondays.",
+      "links": {
+        "website": "https://www.irontugbrewing.com/",
+        "instagram": "https://www.instagram.com/irontugbrewing/",
+        "facebook": "https://www.facebook.com/IronTugBrewing/"
+      },
+      "source": "https://www.irontugbrewing.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "spotted-octopus-brewing-co-rochester",
+      "name": "Spotted Octopus Brewing Co.",
+      "type": "brewery",
+      "address": "56 S Union St",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14607",
+      "lat": 43.1533912,
+      "lon": -77.5977307,
+      "price": 1,
+      "games": [],
+      "events": [
+        {
+          "game": "trivia",
+          "day": "thu",
+          "start": "19:00",
+          "via": "other",
+          "source": "https://trivianearme.net/rochester/venues/spotted-octopus-brewing-co-rochester",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": true,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Eight arms, all of them holding pints",
+      "note": "Closed Mondays.",
+      "links": {
+        "website": "https://octopusbrew.com/rochester",
+        "instagram": null,
+        "facebook": null
+      },
+      "source": "https://maps.google.com/maps?cid=1473979367969299152",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "mullers-cider-house-rochester",
+      "name": "Mullers Cider House",
+      "type": "cidery",
+      "address": "1344 University Ave Suite 180",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14607",
+      "lat": 43.1503517,
+      "lon": -77.5662306,
+      "price": 2,
+      "games": [],
+      "events": [],
+      "kids": null,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "An apple a day, served by the flight",
+      "note": "Themed trivia at 7 pm, but the night changes. Check their events page.",
+      "links": {
+        "website": "https://www.mullersciderhouse.com/",
+        "instagram": "https://www.instagram.com/mullersciderhouse/",
+        "facebook": "https://www.facebook.com/MullersCiderHouse"
+      },
+      "source": "https://www.mullersciderhouse.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "sager-stoneyard-pub-rochester",
+      "name": "Sager-Stoneyard Pub",
+      "type": "pub",
+      "address": "46 Sager Dr Suite E",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14607",
+      "lat": 43.150548,
+      "lon": -77.569832,
+      "price": null,
+      "games": [],
+      "events": [
+        {
+          "game": "bingo",
+          "day": "wed",
+          "start": "18:00",
+          "via": "website",
+          "source": "https://sagerbeerworks.com/event/sager-stoneyard-bingo-night-43/",
+          "checked": "2026-12-29"
+        },
+        {
+          "game": "trivia",
+          "day": "thu",
+          "start": "18:00",
+          "via": "website",
+          "source": "https://sagerbeerworks.com/event/sager-stoneyard-trivia-night-35/",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": null,
+      "zero_proof": true,
+      "patio": true,
+      "hint": "Kombucha, kolsch, crepes on Sundays",
+      "note": "Closed January 1, 2027.",
+      "links": {
+        "website": "https://sagerbeerworks.com/",
+        "instagram": "https://www.instagram.com/sagerbeerworks/",
+        "facebook": "https://www.facebook.com/sagerbeerworks/"
+      },
+      "source": "https://sagerbeerworks.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "living-roots-rochester",
+      "name": "Living Roots",
+      "type": "winery",
+      "address": "1255 University Ave",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14607",
+      "lat": 43.1508455,
+      "lon": -77.569017,
+      "price": null,
+      "games": [],
+      "events": [],
+      "kids": null,
+      "zero_proof": null,
+      "patio": null,
+      "hint": "A tasting room with no vines in sight",
+      "note": "Closed Mondays. Trivia now and then, next on January 14, 2027.",
+      "links": {
+        "website": "https://www.livingrootswine.com/rochester/",
+        "instagram": "https://www.instagram.com/livingrootswine",
+        "facebook": "https://www.facebook.com/livingrootswine/"
+      },
+      "source": "https://maps.google.com/maps?cid=16993616937204407159",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "jacks-extra-fancy-rochester",
+      "name": "Jack's Extra Fancy",
+      "type": "bar",
+      "address": "825 Atlantic Ave",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14609",
+      "lat": 43.1564407,
+      "lon": -77.5612449,
+      "price": 2,
+      "games": [],
+      "events": [],
+      "kids": null,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Your uncle's 1970s basement, with better cocktails",
+      "note": "Closed Tuesdays, and closed January 4 to 7, 2027.",
+      "links": {
+        "website": "https://www.jacksextrafancy.com/",
+        "instagram": "https://www.instagram.com/jacksextrafancy",
+        "facebook": "https://www.facebook.com/jacksextrafancy"
+      },
+      "source": "https://www.jacksextrafancy.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "carrolls-bar-and-restaurant-rochester",
+      "name": "Carroll's Bar & Restaurant",
+      "type": "pub",
+      "address": "1768 E Main St",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14609",
+      "lat": 43.1600698,
+      "lon": -77.5638819,
+      "price": 1,
+      "games": [
+        "darts"
+      ],
+      "events": [],
+      "kids": true,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Fiddles in the corner, cash in your pocket",
+      "note": "Cash only. Live Irish music on Mondays.",
+      "links": {
+        "website": null,
+        "instagram": null,
+        "facebook": null
+      },
+      "source": "https://maps.google.com/maps?cid=4073677324172853777",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "altbar-rochester",
+      "name": "AltBar",
+      "type": "bar",
+      "address": "1947 E Main St",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14609",
+      "lat": 43.1597799,
+      "lon": -77.5588972,
+      "price": 1,
+      "games": [],
+      "events": [
+        {
+          "game": "trivia",
+          "day": "wed",
+          "start": "18:00",
+          "via": "other",
+          "source": "https://trivianearme.net/rochester/venues/altbar",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": null,
+      "zero_proof": true,
+      "patio": null,
+      "hint": "Nobody here needs a designated driver",
+      "note": "Alcohol-free. Closed Mondays and Tuesdays.",
+      "links": {
+        "website": "https://www.altbarroc.com/",
+        "instagram": null,
+        "facebook": null
+      },
+      "source": "https://trivianearme.net/rochester/venues/altbar",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "johnnys-irish-pub-rochester",
+      "name": "Johnny's Irish Pub",
+      "type": "music",
+      "address": "1382 Culver Rd",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14609",
+      "lat": 43.1706848,
+      "lon": -77.5601959,
+      "price": 1,
+      "games": [],
+      "events": [
+        {
+          "game": "trivia",
+          "day": "thu",
+          "start": "19:00",
+          "via": "website",
+          "source": "https://johnnyslivemusic.com/",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": true,
+      "zero_proof": null,
+      "patio": null,
+      "hint": "Two stages, no cover, complimentary popcorn",
+      "note": "Live music most nights. Open mic on Mondays.",
+      "links": {
+        "website": "https://johnnyslivemusic.com/",
+        "instagram": "https://www.instagram.com/pubjohnnys/",
+        "facebook": "https://www.facebook.com/Johnnyspubrochester/"
+      },
+      "source": "https://johnnyslivemusic.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "jjs-pub-rochester",
+      "name": "JJ's Pub",
+      "type": "pub",
+      "address": "669 Winton Rd N",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14609",
+      "lat": 43.1584852,
+      "lon": -77.5484484,
+      "price": 1,
+      "games": [
+        "darts"
+      ],
+      "events": [
+        {
+          "game": "karaoke",
+          "day": "wed",
+          "start": "21:00",
+          "via": "other",
+          "source": "https://freetimewny.com/events/cmwckedsk004hnotc4p04lqo5",
+          "checked": "2026-12-29"
+        }
+      ],
+      "kids": null,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "A double consonant with a hundred bourbons",
+      "note": "Karaoke is also listed for Saturdays at 9 pm. Call to confirm.",
+      "links": {
+        "website": null,
+        "instagram": null,
+        "facebook": "https://www.facebook.com/JJsPub669/"
+      },
+      "source": "https://www.yelp.com/biz/jjs-pub-rochester",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "colters-rochester",
+      "name": "Colter's",
+      "type": "bar",
+      "address": "262 Winton Rd N",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14610",
+      "lat": 43.150525,
+      "lon": -77.5523364,
+      "price": 1,
+      "games": [
+        "pool",
+        "darts"
+      ],
+      "events": [],
+      "kids": null,
+      "zero_proof": null,
+      "patio": null,
+      "hint": "Chalk your cue, skip the cologne",
+      "note": null,
+      "links": {
+        "website": null,
+        "instagram": null,
+        "facebook": null
+      },
+      "source": "https://maps.google.com/maps?cid=1257882144635973092",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "merchants-lanes-and-lounge-rochester",
+      "name": "Merchants Lanes & Lounge",
+      "type": "bowling",
+      "address": "873 Merchants Rd",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14609",
+      "lat": 43.170063,
+      "lon": -77.5596313,
+      "price": null,
+      "games": [
+        "bowling"
+      ],
+      "events": [],
+      "kids": true,
+      "zero_proof": null,
+      "patio": null,
+      "hint": "Bowl upstairs, then bowl downstairs",
+      "note": "Twelve lanes on two floors.",
+      "links": {
+        "website": "https://merchantslanes.com/",
+        "instagram": "https://www.instagram.com/merchantslanesbowl/",
+        "facebook": "https://www.facebook.com/merchantslanesbowl"
+      },
+      "source": "https://merchantslanes.com/",
+      "checked": "2026-12-29"
+    },
+    {
+      "id": "caverlys-irish-pub-rochester",
+      "name": "Caverly's Irish Pub",
+      "type": "pub",
+      "address": "741 South Ave",
+      "town": "Rochester",
+      "state": "NY",
+      "zip": "14620",
+      "lat": 43.1409296,
+      "lon": -77.6049803,
+      "price": 2,
+      "games": [
+        "pool",
+        "darts"
+      ],
+      "events": [],
+      "kids": null,
+      "zero_proof": null,
+      "patio": true,
+      "hint": "Perfect Guinness, imperfect dart throwing",
+      "note": null,
+      "links": {
+        "website": null,
+        "instagram": null,
+        "facebook": null
+      },
+      "source": "https://maps.google.com/maps?cid=11103780953911054401",
+      "checked": "2026-12-29"
+    }
+  ]
+}
