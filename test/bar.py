@@ -11,7 +11,7 @@ with sync_playwright() as p:
         g=c.new_page(); g.on('pageerror',lambda e:errs.append(n+': '+str(e))); g.set_default_timeout(9000); return g
     tap=lambda g,a,v=None: g.locator(f'[data-a="{a}"]'+(f'[data-v="{v}"]' if v is not None else '')).first.click()
     see=lambda g,t: g.get_by_text(t).first.wait_for()
-    A=phone('Host'); A.goto(U); A.locator('#d-quick summary').click(); A.fill('#n-me','Host'); A.fill('#n-db','localhost:8123'); tap(A,'create'); A.locator('.qr').wait_for(); link=A.url
+    A=phone('Host'); A.goto(U); (A.locator('[data-a=nightout]').click() if A.locator('[data-a=nightout]').count() else None); A.locator('#d-quick summary').click(); A.fill('#n-me','Host'); A.fill('#n-db','localhost:8123'); tap(A,'create'); A.locator('.qr').wait_for(); link=A.url
     P={'Host':A}
     for n,c in(('Ann','c1'),('Bob','c1'),('Cat','c2'),('Dov','c3'),('Small','c1'),('Far1','away'),('Far2','away')):
         if n=='Dov': c='c2'

@@ -74,7 +74,7 @@ summary{list-style:none;display:flex;justify-content:space-between;align-items:c
 {
 // ── Settings. Paste your Firebase address here to skip that field when starting a night. ──
 const DEFAULT_DB = '';
-const VERSION = '3.3';
+const VERSION = '4.0 dev';
 
 const G = window.OTF, $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -337,9 +337,14 @@ function glasses() {
 const HOW = `<section><details id="d-how"><summary>How does this work?</summary><p>One crew secretly picks the next place. Everyone else guesses where.</p><p>You go, have a drink of any kind, then rate the place.</p><p>The best places make the list. The rest are beneath us.</p></details></section>`;
 
 // ── Screens ──
+let door = false; // false: choose a game. true: the night-out start page.
+function games() {
+  return `${hero()}${mem.get('last') ? `<section class="hot"><h2>Welcome back</h2>${B('resume', 'Return to your night', 'go')}</section>` : ''}<section><h2>What are we playing?</h2><div class="cells">${cell('tonight', 'A night out', 'Secret stops, guesses and ratings for friends', 'nightout')}<a class="cell" href="impostor/">${I('crews')}<span>Family time: Impostor<small>One of you doesn’t know the word</small></span></a></div></section><p class="mid soft">Start it, then put the phones away.</p>`;
+}
 function start() {
+  if (!door && !framed) return games();
   const db = mem.get('db') || '', on = DEFAULT_DB || framed;
-  return `${hero()}${mem.get('last') && !framed ? `<section class="hot"><h2>Welcome back</h2>${B('resume', 'Return to your night', 'go')}</section>` : ''}${framed ? '' : `<section><h2>Book a night</h2><p class="soft">Answer a few questions once. The crews, guests and first stop are saved, ready to load.</p>${B('book', mem.get('draft') ? 'Finish your booking' : 'Start the interview', 'go')}<div class="mid">${B('sharebook', 'Send the interview to someone', 'plain')}</div></section>${(mem.get('bookings') || []).length ? `<section><h2>Your bookings</h2><div class="cells">${mem.get('bookings').map(b => cell('finest', esc(b.title), esc(b.sub), 'openplan', b.hash)).join('')}</div></section>` : ''}`}<section>${framed ? '' : '<details id="d-quick"><summary>Quick start without a booking</summary>'}<p class="soft">You set it up once. Everyone else just opens your link.</p>
+  return `${framed ? '' : `<p>${B('backdoor', I('back') + 'All games', 'plain')}</p>`}${hero()}${framed ? '' : `<section><h2>Book a night</h2><p class="soft">Answer a few questions once. The crews, guests and first stop are saved, ready to load.</p>${B('book', mem.get('draft') ? 'Finish your booking' : 'Start the interview', 'go')}<div class="mid">${B('sharebook', 'Send the interview to someone', 'plain')}</div></section>${(mem.get('bookings') || []).length ? `<section><h2>Your bookings</h2><div class="cells">${mem.get('bookings').map(b => cell('finest', esc(b.title), esc(b.sub), 'openplan', b.hash)).join('')}</div></section>` : ''}`}<section>${framed ? '' : '<details id="d-quick"><summary>Quick start without a booking</summary>'}<p class="soft">You set it up once. Everyone else just opens your link.</p>
   ${F('n-me', 'Your name', 'Capn')}
   ${Array.from({ length: crewCount }, (_, i) => F('n-c' + i, i ? `Crew ${i + 1}` : 'Crew 1, picks the first stop', i ? 'The home team' : 'The out-of-towners')).join('')}
   ${crewCount < 6 ? B('addcrew', 'Add another crew', 'plain') : ''}
@@ -454,9 +459,9 @@ function render(force) {
   const a = document.activeElement;
   if (!force && (pressing || a && /INPUT|SELECT/.test(a.tagName))) { dirty = true; return; }
   dirty = false; shown = G.now(S); shownKey = stageKey();
-  const ready = !mode && room && me() && S.crews, key = [mode + step + room, !!ready, tab, S.now, G.stage(S, G.now(S)), !!S.over].join(), keep = {}, open = [...document.querySelectorAll('details[id][open]')].map(d => d.id);
+  const ready = !mode && room && me() && S.crews, key = [mode + step + room + door, !!ready, tab, S.now, G.stage(S, G.now(S)), !!S.over].join(), keep = {}, open = [...document.querySelectorAll('details[id][open]')].map(d => d.id);
   if (key === lastKey) document.querySelectorAll('#app input,#app select:not([data-c])').forEach(e => { keep[e.id] = e.value; });
-  if (key !== lastKey && !lastKey.startsWith([mode + step + room, !!ready, tab, S.now].join() + ',' + G.stage(S, G.now(S)))) scrollTo(0, 0);
+  if (key !== lastKey && !lastKey.startsWith([mode + step + room + door, !!ready, tab, S.now].join() + ',' + G.stage(S, G.now(S)))) scrollTo(0, 0);
   lastKey = key;
   document.body.className = ready ? 'playing' : '';
   $('head').innerHTML = `${lights()}<div class="row" style="padding:4px 0 0"><h1 style="flex:1 1 100%">${esc((!S.plan && S.title) || 'Only the Finest')}</h1>${ready ? `<span class="small soft mid ${link === 'on' ? 'ok' : ''}" id="link">${linkText()}</span>` : ''}</div>`;
@@ -545,14 +550,14 @@ const ACT = {
   }),
   editplan() { D = { ...blank(), ...JSON.parse(JSON.stringify(S.plan)) }; editingPlan = true; mode = 'book'; goStep(0); },
   startplan: once(async () => { const code = rid(18); if (!await send(code, nightFrom(S.plan))) return; write({ ['nights/' + code]: Date.now() }); await send(room, { ['nights/' + code]: Date.now() }); tab = 'crews'; location.hash = hashFor(code); }),
-  opennight(v) { location.hash = hashFor(v); }, openplan(v) { location.hash = v; }, home() { location.hash = ''; },
+  opennight(v) { location.hash = hashFor(v); }, openplan(v) { location.hash = v; }, home() { door = false; location.hash = ''; }, nightout() { door = true; render(true); scrollTo(0, 0); }, backdoor() { door = false; render(true); scrollTo(0, 0); },
   async shareplan() { const url = linkFor(room); if (navigator.share) { try { await navigator.share({ title: S.plan.title, text: 'Here’s the booking for our night. Open it to start.', url }); } catch {} } else copy(url); },
   async sharebook() { const url = linkFor('book'); if (navigator.share) { try { await navigator.share({ title: 'Only the Finest', text: 'Answer a few questions to book your night. When you’re done, send me the booking.', url }); } catch {} } else copy(url); },
   savesetup: once(async () => {
     const p = blank(); p.host = me().name; p.title = S.title || p.title; p.line = S.line || ''; p.max = G.max(S); p.hopMin = S.hopMin || 15; p.need = S.need || 3; p.crews = {}; p.made = Date.now();
     const of = c => Object.values(S.players || {}).filter(x => x.crew === c).map(x => x.name.replace(/,/g, ' ')).join(', ');
     G.crews(S).filter(c => c.id !== 'away').forEach((c, i) => { p.crews[c.id] = { name: c.name, people: of(c.id), order: i + 1 }; }); p.away = of('away');
-    const code = rid(18); if (await send(code, { plan: p })) { remember(code, p); note('Saved. It’s under Your bookings on the start page.'); }
+    const code = rid(18); if (await send(code, { plan: p })) { remember(code, p); note('Saved. It’s under A night out, in Your bookings.'); }
   }),
   contpractice() { const p = mem.get('practice'); if (!p) return; room = 'practice'; host = null; S = p; loaded = true; tab = 'tonight'; render(true); },
   resume() { location.hash = mem.get('last'); },

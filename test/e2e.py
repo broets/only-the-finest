@@ -18,7 +18,7 @@ with sync_playwright() as p:
         x=g.evaluate('document.documentElement.scrollWidth-innerWidth'); 
         if x>0: errs.append(f'overflow {w} {x}')
     A=phone('A'); A.goto(U); A.screenshot(path='/tmp/0.png',full_page=True); ov(A,'start')
-    A.locator('#d-quick summary').click(); A.fill('#n-me','Capn'); A.fill('#n-db','http://localhost:8123'); tap(A,'create'); see(A,'Bring people in'); A.wait_for_function("document.getElementById('link').textContent=='Live'")
+    (A.locator('[data-a=nightout]').click() if A.locator('[data-a=nightout]').count() else None); A.locator('#d-quick summary').click(); A.fill('#n-me','Capn'); A.fill('#n-db','http://localhost:8123'); tap(A,'create'); see(A,'Bring people in'); A.wait_for_function("document.getElementById('link').textContent=='Live'")
     A.screenshot(path='/tmp/1.png',full_page=True); link=A.url; print(link)
     B=phone('B');C=phone('C');Z=phone('Z')
     for g,n,c in((B,'Bro','c1'),(C,'Sis','c1'),(Z,'Remote <b>','away')):
@@ -91,13 +91,13 @@ with sync_playwright() as p:
     tap(W,'saveplan'); tap(W,'startplan'); see(W,'Tap your name'); see(W,'Together again <i>'); see(W,'Saturday, January 16'); assert 'Secret Spot' not in W.inner_text('body'); W.screenshot(path='/tmp/k10.png',full_page=True); night=W.url; W.locator('[data-a=iam]',has_text='Jo').click(); see(W,'invited'); assert W.locator('[data-a=sharelink]').is_visible()
     tap(W,'tab','tonight'); see(W,'It is shiny'); see(W,'To us'); assert '4' in W.locator('#glasses').text_content() and '5' not in W.locator('#glasses').text_content()
     K.goto(night); see(K,'Tap your name'); assert K.locator('[data-a=iam]',has_text='Jo').is_visible()==False; K.locator('[data-a=iam]',has_text='Dana').click(); see(K,'Secret Spot')
-    W.goto(plan); see(W,'Open tonight'); tap(W,'opennight'); W.locator('#nav').wait_for(); tap(W,'tab','crews'); W.locator('#d-run summary').click(); tap(W,'savesetup'); see(W,'Saved. It'); tap(W,'home'); W.locator('[data-a=openplan]').nth(1).wait_for(); W.screenshot(path='/tmp/k11.png',full_page=True); W.locator('[data-a=openplan]').first.click(); see(W,'Dana, Lee'); print('booking ok')
+    W.goto(plan); see(W,'Open tonight'); tap(W,'opennight'); W.locator('#nav').wait_for(); tap(W,'tab','crews'); W.locator('#d-run summary').click(); tap(W,'savesetup'); see(W,'Saved. It'); tap(W,'home'); tap(W,'nightout'); W.locator('[data-a=openplan]').nth(1).wait_for(); W.screenshot(path='/tmp/k11.png',full_page=True); W.locator('[data-a=openplan]').first.click(); see(W,'Dana, Lee'); print('booking ok')
     # locked host tools never block a pick
     A.goto(link); tap(A,'tab','crews')
     if not A.locator('[data-a=lock]').is_visible(): A.locator('#d-run summary').click()
     if 'lock' not in str([v.get('lock') and 'lock' for v in json.loads(get('_db')).values()]): tap(A,'lock')
     tap(C,'tab','tonight'); see(C,'choosing stop 2'); tap(C,'claim'); see(C,'Stop 2 is yours'); see(C,'Where are we going'); tap(A,'tab','tonight'); see(A,'choosing stop 2')
     tap(Z,'tab','tonight'); tap(Z,'imhere','c2'); tap(Z,'claim'); see(Z,'Stop 2 is yours'); Z.fill('#k-pick','Rescue'); tap(Z,'seal'); see(C,'Where are we headed'); C.focus('#g-t'); tap(A,'leave','walk'); C.get_by_text('Your carriage').first.wait_for(timeout=15000); print('rescue ok')
-    X=phone('X'); X.goto(U); X.locator('#d-quick summary').click(); X.fill('#n-me','Solo'); tap(X,'practice'); see(X,'choosing stop 1'); tap(X,'helper'); X.fill('#k-pick','Q'); tap(X,'seal'); X.reload(); X.locator('#d-quick summary').click(); tap(X,'contpractice'); see(X,'Where are we headed'); print('practice ok')
+    X=phone('X'); X.goto(U); (X.locator('[data-a=nightout]').click() if X.locator('[data-a=nightout]').count() else None); X.locator('#d-quick summary').click(); X.fill('#n-me','Solo'); tap(X,'practice'); see(X,'choosing stop 1'); tap(X,'helper'); X.fill('#k-pick','Q'); tap(X,'seal'); X.reload(); (X.locator('[data-a=nightout]').click() if X.locator('[data-a=nightout]').count() else None); X.locator('#d-quick summary').click(); tap(X,'contpractice'); see(X,'Where are we headed'); print('practice ok')
     b.close()
 print('ERRORS',errs)
