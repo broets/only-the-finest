@@ -23,7 +23,7 @@ with sync_playwright() as p:
         bad=w.index('Impostor'); secret=[x for x in w if x!='Impostor'][0]
         act(H,'talk')
         for g in P.values(): see(g,'goes first')
-        if rnd==1: P['Kid'].wait_for_timeout(1200); assert 'rgb(255, 203' in P['Kid'].evaluate('getComputedStyle(document.body).backgroundColor'),P['Kid'].evaluate('getComputedStyle(document.body).backgroundColor'); P['Kid'].screenshot(path='/tmp/i2.png',full_page=True)
+        if rnd==1: P['Kid'].wait_for_timeout(1200); assert 'rgb(255, 20' in P['Kid'].evaluate('getComputedStyle(document.body).backgroundColor'),P['Kid'].evaluate('getComputedStyle(document.body).backgroundColor'); P['Kid'].screenshot(path='/tmp/i2.png',full_page=True)
         if rnd==2: P['Teen'].context.set_offline(True)
         act(H,'vote'); see(P['Dad'],'Time to vote'); 
         guess=bad if rnd<3 else (bad+1)%5

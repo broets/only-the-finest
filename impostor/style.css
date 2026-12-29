@@ -108,3 +108,5 @@ dialog::backdrop{background:#2b0f36a6}
 .how li:not(:last-child) svg{background:var(--yolk);border-radius:20px}.how li:last-child svg{background:var(--tomato);border-radius:20px}
 @media(min-width:620px){dialog{margin:auto;border-radius:32px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fall{display:none}}
+
+a.pill{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
