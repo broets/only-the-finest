@@ -1,5 +1,6 @@
 // Checks a places file before it goes in the app. Usage: node data/check.js [file]
 // Errors must be fixed. Warnings are worth a look.
+(function (root) {
 const TYPES = ['bar', 'brewery', 'cidery', 'winery', 'distillery', 'pub', 'restaurant', 'cafe', 'arcade', 'bowling', 'activity', 'music', 'park', 'other'];
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], VIA = ['website', 'instagram', 'facebook', 'phone', 'visit', 'other'];
 const KEYS = ['id', 'name', 'type', 'address', 'town', 'state', 'zip', 'lat', 'lon', 'price', 'games', 'events', 'kids', 'zero_proof', 'patio', 'hint', 'note', 'links', 'source', 'checked'];
@@ -32,10 +33,12 @@ function check(d, games) {
   });
   return { errors, warnings };
 }
-module.exports = { check, TYPES, DAYS, VIA };
-if (require.main === module) {
+if (typeof module !== 'undefined') module.exports = { check, TYPES, DAYS, VIA };
+if (typeof module !== 'undefined' && require.main === module) {
   const fs = require('fs'), f = process.argv[2] || __dirname + '/places.json'; let d; try { d = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (x) { console.log('Not valid JSON: ' + x.message); process.exit(1); }
   const r = check(d, JSON.parse(fs.readFileSync(__dirname + '/games.json', 'utf8')));
   r.warnings.forEach(x => console.log('look  ' + x)); r.errors.forEach(x => console.log('FIX   ' + x));
   console.log(`${(d.places || []).length} places, ${r.errors.length} to fix, ${r.warnings.length} to look at`); process.exit(r.errors.length ? 1 : 0);
 }
+root.PlacesCheck = check;
+})(typeof window !== 'undefined' ? window : globalThis);

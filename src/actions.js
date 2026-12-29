@@ -113,7 +113,7 @@ const ACT = {
   }),
   editplan() { D = { ...blank(), ...JSON.parse(JSON.stringify(S.plan)) }; editingPlan = true; mode = 'book'; goStep(0); },
   startplan: once(async () => { const code = rid(18); if (!await send(code, nightFrom(S.plan))) return; write({ ['nights/' + code]: Date.now() }); await send(room, { ['nights/' + code]: Date.now() }); tab = 'crews'; location.hash = hashFor(code); }),
-  opennight(v) { location.hash = hashFor(v); }, openplan(v) { location.hash = v; }, home() { door = false; location.hash = ''; }, nightout() { door = true; render(true); scrollTo(0, 0); }, backdoor() { door = false; render(true); scrollTo(0, 0); },
+  opennight(v) { location.hash = hashFor(v); }, openplan(v) { location.hash = v; }, home() { door = false; if (mode === 'admin' && !location.hash) boot(); location.hash = ''; }, nightout() { door = true; render(true); scrollTo(0, 0); }, backdoor() { door = false; render(true); scrollTo(0, 0); },
   async shareplan() { const url = linkFor(room); if (navigator.share) { try { await navigator.share({ title: S.plan.title, text: 'Here’s the booking for our night. Open it to start.', url }); } catch {} } else copy(url); },
   async sharebook() { const url = linkFor('book'); if (navigator.share) { try { await navigator.share({ title: 'Only the Finest', text: 'Answer a few questions to book your night. When you’re done, send me the booking.', url }); } catch {} } else copy(url); },
   savesetup: once(async () => {
@@ -127,7 +127,7 @@ const ACT = {
   async sharelink() { if (navigator.share) { try { await navigator.share({ title: 'Only the Finest', text: 'Your presence is requested.', url: shareLink() }); } catch {} } else copy(shareLink()); },
   guess() { const t = val('g-t'), n = G.now(S); if (late('guess', 'Too late. Guessing is closed.')) return; if ((G.stop(S, n).peek || {})[pid]) return render(true); if (!t) return note('Type a guess first.'); write({ [`guesses/s${n}/${pid}`]: t }); note('Locked in.'); },
   leave(v) { const n = G.now(S), d = v === 'near' || v === 'far'; if (late('guess', 'You’re already on the way.')) return; move(stp(n, { stage: 'travel', mode: d ? 'drive' : v, near: v === 'near' || null, leftAt: Date.now() })); },
-  arrive() { if (!['guess', 'travel'].includes(G.stage(S, G.now(S)))) return render(true); move(stp(G.now(S), { stage: 'here', arrivedAt: Date.now() })); },
+  arrive() { if (!['guess', 'travel'].includes(G.stage(S, G.now(S)))) return render(true); mine.add(G.now(S)); move(stp(G.now(S), { stage: 'here', arrivedAt: Date.now() })); },
   stage(v) { if (late('here', 'The ratings are already open.')) return; move(stp(G.now(S), { stage: v })); },
   right(p) { const n = G.now(S), g = G.guesses(S, n).find(x => x.pid === p); if (g) write({ [`stops/s${n}/right/${p}`]: !g.right }); },
   rate(v) { if (late('vote', 'The ratings just closed.')) return; const [c, k] = v.split(':'); write({ [`ratings/s${G.now(S)}/${pid}/${c}`]: +k }); },
@@ -152,8 +152,9 @@ const ACT = {
   copylink() { copy(shareLink()); },
   async copyres() { const l = G.line(S), r = G.ranking(S), b = board(); const text = ['ONLY THE FINEST', ...r.map((x, i) => `${i + 1}. ${x.name} ${x.score.toFixed(1)}${x.verdict === 'finest' ? ' (only the finest)' : x.verdict === 'out' ? ' (off the list)' : ''}`), l ? `The line: ${l.at.toFixed(1)}` : 'The line: not drawn yet', '', ...b.map(c => `${c.name}: ${c.pts} points`)].join('\n'); if (navigator.share) { try { await navigator.share({ text }); } catch {} } else copy(text); }
 };
+Object.assign(ACT, ADMIN);
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a !== 'spark' && document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName)) document.activeElement.blur(); ACT[b.dataset.a](b.dataset.v, b); });
-document.addEventListener('change', e => { const c = e.target.dataset.c; if (!c) return; const v = e.target.value; e.target.blur(); write(c.startsWith('pick') ? stp(+c.slice(4), { crew: v }) : { [c]: +v }); note('Changed for everyone.'); });
+document.addEventListener('change', e => { if (e.target.dataset.open) return tweak(e.target.dataset.open, { open: e.target.checked }); const c = e.target.dataset.c; if (!c) return; const v = e.target.value; e.target.blur(); write(c.startsWith('pick') ? stp(+c.slice(4), { crew: v }) : { [c]: +v }); note('Changed for everyone.'); });
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return; const go = { 't-t': 'toast', 'i-t': 'addidea', 'g-t': 'guess' }[e.target.id]; if (go) { e.target.blur(); ACT[go](); } });
 
 document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'addform') ACT.saveride(); });

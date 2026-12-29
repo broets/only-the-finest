@@ -1,10 +1,10 @@
 // ── Places to go and games to play ──
 // The places list is one file, checked by data/check.js. Point this at another address when the list becomes its own service.
 const PLACES_URL = 'data/places.json', STALE = 60;
-let PLACES = [];
+let PLACES = [], placesArea = '', loadedPlaces = false;
 const gameOf = id => GAMES.find(g => g.id === id);
 async function loadPlaces() {
-  try { const r = await fetch(PLACES_URL); if (!r.ok) return; const d = await r.json(); PLACES = (Array.isArray(d.places) ? d.places : []).filter(p => p && typeof p.id === 'string' && typeof p.name === 'string' && p.name); if (PLACES.length) render(); } catch {}
+  try { const r = await fetch(PLACES_URL); if (!r.ok) return; const d = await r.json(); placesArea = typeof d.area === 'string' ? d.area : ''; loadedPlaces = true; PLACES = (Array.isArray(d.places) ? d.places : []).filter(p => p && typeof p.id === 'string' && typeof p.name === 'string' && p.name); if (PLACES.length) render(); runScout(); } catch {}
 }
 // A night runs past midnight, so the small hours still count as the day before.
 // In the booking questions it is the day being booked, or no day at all until a date is set.

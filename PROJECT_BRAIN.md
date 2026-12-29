@@ -1,7 +1,7 @@
 # PROJECT BRAIN: only-the-finest
 
 **What it is:** one front door to two games people play in the same room. *A night out* (Only the Finest) for friends, and *Family time* (Impostor).
-**Status:** v3.3 is live on `main`. v5.3 (City lights, saved crews, clear the game, games in the night, games list, 57 real places) is on `dev`, waiting for a real-phone test and Capn's word to release.
+**Status:** v3.3 is live on `main`. v5.4 (City lights, saved crews, clear the game, games in the night, games list, 57 real places, places admin) is on `dev`, waiting for a real-phone test and Capn's word to release.
 
 ## Lesson that leads every decision
 First live night, 2026-12-27: used at the first bar, never opened again, and the night was a success. Get people together, then get out of the way. Fewer screens beat more features.
@@ -48,11 +48,19 @@ First live night, 2026-12-27: used at the first bar, never opened again, and the
 - An event not checked in 60 days, or found on a listing site instead of the place's own page (`via: other`), says "call first". In a booking, events follow the date being booked. A night runs until 4 AM.
 - The repo is public, so the places file is too: venues only, never anything about people.
 
+## Added in v5.4 (Capn asked, 2026-12-29): the places admin
+- Capn's rule: **do not make up information or invent facts.** A new place joins only if it matches a real business; anything unknown stays null or empty; nothing joins without his say-so.
+- `match.js`: fuzzy matching, pure and tested against the whole list. `sure` needs a like name plus the same door (number, street, town) or the same spot. `close` is shown as a close match. Homes and streets are refused by map category.
+- `src/scout.js`: when a typed stop is revealed, the phone that revealed it (and any admin phone in the night) first checks our list, then looks it up on Nominatim and, for misspellings, Photon. One lookup per place, spaced over a second apart, never while typing, never before arrival. `LOOKUPS = false` switches it off. Overpass is not used: its main server is for the OSM community only.
+- Suggestions go to one shared room (`INBOX`). It holds only map facts, never what was typed or who typed it. It is public and writable by anyone who reads the code, so `sound()` rechecks every entry and nothing is automatic.
+- `src/admin.js`, opened with `#admin`: Add or Skip, say what can be played and that it is open, then Make the new list, which writes a checked `places.json`. Decisions live on that phone. The page has no password because it can't change the app: only a commit can.
+- New places carry the note "nobody has confirmed it's open" until the admin ticks it. Map data is OpenStreetMap's (ODbL), credited on the page.
+
 ## Later: trivia nights that keep themselves current
 Capn's idea: crews follow local places, and the list updates from their social feeds. Each event already carries `via`, `source` and `checked` for this. Instagram and Facebook block automatic reading, so the honest first steps are a weekly check of public pages with a person approving changes, then venues or crews posting updates themselves. Reading feeds directly needs a server, official access and accounts, which breaks "no accounts, no cost", so it belongs to the real app. `PLACES_URL` in `src/places.js` is the one line that moves the list to a service.
 
 ## Tests
-`sh test/run.sh` runs everything on a copy: the unit tests, then `e2e`, `bar`, `impostor`, `feel`, `extras` and `places`, each with a fresh stand-in database. All must pass before `sh preview.sh`.
+`sh test/run.sh` runs everything on a copy: the unit tests, then `e2e`, `bar`, `impostor`, `feel`, `extras`, `places` and `admin`, each with a fresh stand-in database. All must pass before `sh preview.sh`.
 `test/feel.py` guards the smooth part: boxes and buttons are not replaced when news arrives, the main button clears the tab bar on a small iPhone, sheets pull down, and buttons are thumb-sized.
 
 ## Next

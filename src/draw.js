@@ -2,6 +2,7 @@
 let typedAt = 0; addEventListener('input', () => { typedAt = Date.now(); }, true);
 setInterval(() => { if (dirty && !pressing && Date.now() - typedAt > 8000 && shownKey !== stageKey()) render(true); }, 2000);
 const stageKey = () => [room, S.now, G.stage(S, G.now(S)), !!S.over].join(); let shownKey = '';
+const mine = new Set(); // stops this phone revealed
 let lastKey = '', shown = 1, pressing = false;
 addEventListener('pointerdown', () => { pressing = true; }, true);
 for (const x of ['pointerup', 'pointercancel']) addEventListener(x, () => setTimeout(() => { pressing = false; if (dirty) render(); }, 60), true);
@@ -24,14 +25,15 @@ function render(force) {
   const ready = !mode && room && me() && S.crews, key = [mode + step + room + door + !!S.plan + !!S.crews, !!ready, tab, S.now, G.stage(S, G.now(S)), !!S.over].join(), open = [...document.querySelectorAll('details[id][open]')].map(d => d.id);
   if (key !== lastKey && !lastKey.startsWith([mode + step + room + door + !!S.plan + !!S.crews, !!ready, tab, S.now].join() + ',' + G.stage(S, G.now(S)))) scrollTo(0, 0);
   const fresh = key !== lastKey, how = fresh && way(); lastKey = key;
-  document.body.className = ready ? 'playing at-' + (tab === 'tonight' ? S.over ? 'over' : G.stage(S, shown) : tab) : mode === 'book' ? 'asking' : !room && !door && !framed ? 'door' : 'welcome';
-  Feel.morph($('head'), lights() + (ready ? playHead() : `${!room && door && mode !== 'book' && !framed ? B('backdoor', I('back') + 'All games', 'home') : ''}<h1>${esc((S.plan && S.plan.title) || S.title || 'Only the Finest')}</h1>${mode === 'book' ? '' : skyline()}`));
-  const html = mode === 'book' ? interview() : !room ? start() : S.plan ? planPage() : !ready ? join() : { tonight, ideas: ideasTab, finest: finestTab, crews: crewsTab }[tab]();
+  document.body.className = ready ? 'playing at-' + (tab === 'tonight' ? S.over ? 'over' : G.stage(S, shown) : tab) : mode ? 'asking' : !room && !door && !framed ? 'door' : 'welcome';
+  Feel.morph($('head'), lights() + (ready ? playHead() : `${!room && door && !mode && !framed ? B('backdoor', I('back') + 'All games', 'home') : ''}<h1>${esc((S.plan && S.plan.title) || S.title || 'Only the Finest')}</h1>${mode ? '' : skyline()}`));
+  const html = mode === 'admin' ? adminPage() : mode === 'book' ? interview() : !room ? start() : S.plan ? planPage() : !ready ? join() : { tonight, ideas: ideasTab, finest: finestTab, crews: crewsTab }[tab]();
   if (fresh) Feel.swap($('app'), html, how); else Feel.morph($('app'), html);
   $('nav').hidden = !ready; const wait = ready ? G.ideas(S).filter(i => i.state === 'open' && !(i.votes || {})[pid]).length : 0;
   Feel.morph($('nav'), [['tonight', 'Tonight'], ['ideas', 'Ideas' + (wait ? ` (${wait})` : '')], ['finest', 'The list'], ['crews', 'Crews']].map(([k, t]) => B('tab', I(k) + `<span>${t}</span>`, tab === k ? 'on' : '', k)).join(''));
   document.querySelectorAll('[data-count]').forEach(e => { const k = room + e.dataset.n; if (!counted.has(k)) { counted.add(k); if (wasLive) Feel.count(e); } }); wasLive = !!ready;
   open.forEach(id => { if ($(id)) $(id).open = true; });
+  if (ready) for (let n = 1; n <= G.now(S); n++) if (mine.has(n) || mem.get('admin')) scout(n);
   if (sheet === 'go' && !G.stop(S, G.now(S)).pick || sheet === 'won' && !S.game) sheet = null;
   if (!['add', 'ask', 'who', 'games', 'places'].includes(sheet)) drawSheet();
 }

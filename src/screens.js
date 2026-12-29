@@ -23,7 +23,7 @@ function start() {
   ${on ? '' : F('n-db', 'Firebase database address', 'https://your-project-default-rtdb.firebaseio.com', db, 'inputmode="url" maxlength="200"')}
   ${framed ? '' : B('create', 'Start and get the link', 'go')}
   ${(mem.get('practice') || {}).crews ? B('contpractice', 'Continue the practice game', 'plain') : ''}${B('practice', framed ? 'Try it on this phone' : 'Practice first, on this phone only', framed ? 'go' : 'plain')}
-  ${framed ? '<p class="small soft">This is the practice copy. It stays on this phone and doesn’t sync.</p>' : '</details>'}</section>`;
+  ${framed ? '<p class="small soft">This is the practice copy. It stays on this phone and doesn’t sync.</p>' : '</details>'}</section>${mem.get('admin') && !framed ? `<p class="mid"><a class="soft" href="#admin">Places admin</a></p>` : ''}`;
 }
 function join() {
   return `<section>${S.crews ? sack() : ''}<h2 class="mid">${S.crews ? 'Your presence is requested' : loaded ? 'Nothing here yet' : 'Finding the party…'}</h2>

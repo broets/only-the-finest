@@ -32,6 +32,7 @@ function drawSheet() {
 function pickForm(st, save) {
   return `<section>${PLACES.length ? B('sheet', I('map') + 'Choose from our places', 'pick', 'places') + '<div style="height:18px"></div>' : ''}${F('k-pick', 'Where are we going?', 'Name of the place', st.pick)}${F('k-addr', 'Address', 'Street and town, or paste it', st.addr).replace('maxlength="90"', 'maxlength="160"')}
   <div style="margin-top:8px">${B('findaddr', found === 'busy' ? 'Looking…' : 'Find the address')}</div>${Array.isArray(found) ? found.length ? found.map((f, i) => `<button class="hit" data-a="useaddr" data-v="${i}">${esc(f.name)}<br><span class="soft small">${esc(f.addr)}</span></button>`).join('') + '<p class="small soft">Search by <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>' : '<p class="soft">Couldn’t find it. Add the town and try again, or paste the address from your maps app.</p>' : ''}
+  ${mode !== 'book' && host && LOOKUPS ? '<p class="small soft">Somewhere new? Once you arrive, its public listing is suggested for our places. Homes never are.</p>' : ''}
   ${F('k-hint', 'One hint for the guessers', 'Fine dining, if you squint', st.hint)}${save}</section>`;
 }
 async function search(t) {

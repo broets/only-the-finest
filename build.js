@@ -1,6 +1,6 @@
 // Usage: node build.js [database address]. Joins the parts in src/ into one index.html.
 const fs=require('fs'),vm=require('vm'),r=f=>fs.readFileSync(__dirname+'/'+f,'utf8'),db=process.argv[2]||'';
-for(const f of [...fs.readdirSync(__dirname+'/src').filter(f=>f.endsWith('.js')).map(f=>'src/'+f),'shared/feel.js','shared/saved.js'])new vm.Script(r(f),{filename:f}); // each part has to stand on its own
+for(const f of [...fs.readdirSync(__dirname+'/src').filter(f=>f.endsWith('.js')).map(f=>'src/'+f),'shared/feel.js','shared/saved.js','match.js','data/check.js'])new vm.Script(r(f),{filename:f}); // each part has to stand on its own
 fs.writeFileSync(__dirname+'/index.html',r('src/page.html').replace(/\/\*PART ([\w./-]+)\*\//g,(_,f)=>r(f).trimEnd()).replace("const DEFAULT_DB = '';",()=>`const DEFAULT_DB = ${JSON.stringify(db)};`));
 // Impostor gets the same motion parts, and its files are stamped with their content, so phones never mix an old file with a new page.
 {
