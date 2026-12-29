@@ -333,6 +333,7 @@ nav[hidden]{display:none}nav button,nav button:has(>svg.i){flex:1;flex-direction
     else if (n >= .93 && sameTown && !num) verdict = 'sure';
     else if (n >= .6 && (door || spot)) verdict = 'close';
     else if (n >= .85 && here) verdict = 'close';
+    if (real.paired && verdict === 'sure') verdict = 'close';
     return { verdict, score: Math.round((n * .7 + (door || spot ? .3 : sameTown ? .15 : 0)) * 1000) / 1000, name: n, door, spot, sameTown, dist };
   }
   function best(typed, list) {
@@ -352,13 +353,20 @@ nav[hidden]{display:none}nav button,nav button:has(>svg.i){flex:1;flex-direction
   const fromNominatim = r => { const a = r.address || {}, e = r.extratags || {}; return made({ name: r.name || '', key: r.category, value: r.type, no: a.house_number, street: a.road, town: a.village || a.town || a.city || a.hamlet, state: a.state, zip: a.postcode, lat: r.lat, lon: r.lon, ot: r.osm_type, id: r.osm_id, site: e.website || e['contact:website'], brews: e.craft === 'brewery' || e.microbrewery === 'yes' }); };
   const fromPhoton = f => { const p = f.properties || {}, c = (f.geometry || {}).coordinates || []; return made({ name: p.name, key: p.osm_key, value: p.osm_value, no: p.housenumber, street: p.street, town: p.city || p.town || p.village, state: p.state, zip: p.postcode, lat: c[1], lon: c[0], ot: p.osm_type, id: p.osm_id }); };
   const whole = p => !!(p && p.name && p.type && p.address && p.town && p.state && p.osm && p.lat !== null && p.lon !== null);
+  // The map often knows a business by name and spot but not its street number. If the map also has a real numbered address within
+  // 60 metres on the same street, the two go together, and it can only ever be a close match for a person to confirm.
+  function pair(p, door) {
+    if (!p || p.address || !p.name || !p.type || !p.osm || !door || !door.address || !door.town || !door.state) return null;
+    const d = metres(p, door), s = l => road(l).filter(w => !/^\d/.test(w)).join(' '); if (d === null || d > 60 || p.street && s(p.street) !== s(door.street)) return null;
+    return { ...p, address: door.address, town: door.town, state: door.state, zip: p.zip || door.zip, paired: true };
+  }
   const id = p => words(`${p.name} ${p.town}`).join('-');
   // A row for the places file. What nobody has checked is null, empty, or says so.
   function row(p, extra = {}, day) {
     return { id: id(p), name: p.name, type: p.type, address: p.address, town: p.town, state: p.state, zip: p.zip || null, lat: p.lat, lon: p.lon, price: null, games: extra.games || [], events: [], kids: null, zero_proof: null, patio: null, hint: extra.hint || null,
       note: extra.open ? null : 'Found on the map, but nobody has confirmed it’s open. Call first.', links: { website: p.website || null, instagram: null, facebook: null }, source: `https://www.openstreetmap.org/${p.osm}`, checked: day };
   }
-  root.Match = { name, near, place, best, fromNominatim, fromPhoton, whole, row, id };
+  root.Match = { pair, name, near, place, best, fromNominatim, fromPhoton, whole, row, id };
   if (typeof module !== 'undefined') module.exports = root.Match;
 })(typeof window !== 'undefined' ? window : globalThis);</script>
 <script>// Checks a places file before it goes in the app. Usage: node data/check.js [file]
@@ -834,20 +842,23 @@ async function askMap(url, slow) { // the map asks for no more than one question
 }
 // Finds the real business behind a typed name and address. Returns the best matches, or nothing. It never fills a gap itself.
 async function identify(name, address, at = {}) {
-  const typed = { name, address, lat: at.lat, lon: at.lon }, seen = {}, add = l => l.forEach(p => { if (Match.whole(p)) seen[p.osm] = seen[p.osm] || p; }), top = () => Match.best(typed, Object.values(seen));
-  const nom = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&limit=5&q=', full = [name, address].filter(Boolean).join(', ');
-  let answered = false; const ask = async f => { try { await f(); answered = true; } catch {} };
-  await ask(async () => add((await askMap(nom + enc(full), true)).map(Match.fromNominatim)));
-  if (!(top()[0] || {}).real || top()[0].verdict !== 'sure') {
+  const typed = { name, address, lat: at.lat, lon: at.lon }, seen = {}, half = []; let door = null, failed = [];
+  const add = l => l.forEach(p => { if (Match.whole(p)) seen[p.osm] = seen[p.osm] || p; else half.push(p); });
+  const top = () => { half.forEach(p => { const w = Match.pair(p, door); if (w && Match.whole(w) && !seen[w.osm]) seen[w.osm] = w; }); return Match.best(typed, Object.values(seen)); };
+  const nom = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&limit=5&q=', full = [name, address].filter(Boolean).join(', '), sure = () => (top()[0] || {}).verdict === 'sure';
+  const ask = async (who, f) => { try { await f(); } catch (e) { failed.push(who); } };
+  await ask('OpenStreetMap search', async () => add((await askMap(nom + enc(full), true)).map(Match.fromNominatim)));
+  if (!sure()) {
     // Not spelled the way the map has it: find the address first, then look for a similar name right there.
-    if (address && typeof typed.lat !== 'number') await ask(async () => { const [a] = await askMap(nom + enc(address), true); if (a && a.address && a.address.house_number) { typed.lat = +a.lat; typed.lon = +a.lon; } });
-    await ask(async () => add(((await askMap(`https://photon.komoot.io/api/?limit=10${typeof typed.lat === 'number' ? `&lat=${typed.lat}&lon=${typed.lon}` : ''}&q=${enc(typeof typed.lat === 'number' ? name : full)}`)).features || []).map(Match.fromPhoton)));
+    if (address) await ask('OpenStreetMap search', async () => { const l = (await askMap(nom + enc(address), true)).map(Match.fromNominatim); add(l); door = l.find(a => a.address) || null; if (door && typeof typed.lat !== 'number') { typed.lat = door.lat; typed.lon = door.lon; } });
+    const near = typeof typed.lat === 'number'; await ask('Photon', async () => add(((await askMap(`https://photon.komoot.io/api/?limit=10${near ? `&lat=${typed.lat}&lon=${typed.lon}` : ''}&q=${enc(near ? name : full)}`)).features || []).map(Match.fromPhoton)));
   }
-  if (!answered) throw 0; return top().slice(0, 3);
+  // "No match" is only true if everyone was asked. Otherwise the honest answer is that it couldn't be checked.
+  const out = top().slice(0, 3); if (!out.length && failed.length) throw new Error([...new Set(failed)].join(' and ')); return out;
 }
 const onList = (name, address, at = {}) => Match.best({ name, address, lat: at.lat, lon: at.lon }, PLACES.map(asList))[0] || null;
 async function suggest(p, verdict) {
-  const url = inboxUrl(); if (!url) return false; const { osm, ...rest } = p;
+  const url = inboxUrl(); if (!url) return false; const { osm, paired, street, ...rest } = p;
   const r = await call(url, { method: 'PATCH', body: JSON.stringify({ ['s/' + osm.replace('/', '-')]: { ...rest, osm, match: verdict, at: Date.now() } }) }); if (!r.ok) throw 0; return true;
 }
 // Called when a stop has been revealed, so a secret pick is never sent early.
@@ -865,7 +876,7 @@ async function runScout() {
       if (known && known.verdict === 'sure') {
         x.state = 'known'; const [r, n] = k.split(':'); if (r === room && host && G.stop(S, +n).pick === x.name && !G.stop(S, +n).place) write(stp(+n, { place: known.real.id })); // its games show up for the group
       } else { const [m] = await identify(x.name, x.address, x); if (m) { await suggest(m.real, m.verdict); x.state = 'sent'; } else x.state = 'none'; }
-    } catch { x.tries = (x.tries || 0) + 1; if (x.tries > 5) x.state = 'none'; keepScouted(); break; } // no signal: try again later
+    } catch { x.tries = (x.tries || 0) + 1; if (x.tries > 5) x.state = 'off'; keepScouted(); break; } // no signal: try again later
     keepScouted();
   }
   scouting = false; if (mode === 'admin') render();
@@ -1073,16 +1084,16 @@ function placeCard(p, how) {
   return `<section data-k="in-${esc(p.osm)}"><h3>${esc(p.name)}</h3><p>${esc([p.address, p.town, p.state].join(', '))}<br><span class="soft">${esc(p.type)}</span></p><p class="small">${how === 'sure' ? `<span class="ok">${I('check')}Name and address match a real place.</span>` : '<span class="heads">A close match, not an exact one. Check it’s the right place.</span>'} ${mapLink(p)}</p>${t ? `<p class="small heads">${t.verdict === 'sure' ? 'Already on your list as' : 'Looks like one on your list:'} ${esc(t.real.name)}, ${esc(t.real.address)}.</p>` : ''}<div class="duo">${B('nay', 'Skip', '', p.osm)}${B('yea', 'Add to the list', t && t.verdict === 'sure' ? '' : 'go', p.osm)}</div></section>`;
 }
 function adminPage() {
-  const did = picks(), wait = Array.isArray(inbox) ? inbox.filter(p => !did[p.osm] && !((twin(p) || {}).verdict === 'sure')) : [], mine = chosen(), lost = Object.entries(scouted).filter(([, x]) => x.state === 'none');
+  const did = picks(), wait = Array.isArray(inbox) ? inbox.filter(p => !did[p.osm] && !((twin(p) || {}).verdict === 'sure')) : [], mine = chosen(), lost = Object.entries(scouted).filter(([, x]) => x.state === 'none' || x.state === 'off');
   return `<h2>Places admin</h2><p class="soft">When someone plays at a place that isn’t on your list, it’s matched to a real business and waits here. Nothing joins the list until you say so.</p>
   ${inbox === null ? '<p class="soft">Looking for new places…</p>' : inbox === 'off' ? `<section><p>Couldn’t reach the list of new places.</p>${B('inboxagain', 'Try again', 'wide')}</section>` : wait.length ? `<h2>${wait.length} to look at</h2>${wait.map(p => placeCard(p, p.match)).join('')}` : '<section><h3>Nothing new right now</h3><p class="soft">New places show up here after someone plays at one.</p></section>'}
-  <section><details id="d-find"><summary>Add a place yourself</summary>${F('a-n', 'Name', 'As best you know it')}${F('a-a', 'Address', 'Street and town').replace('maxlength="90"', 'maxlength="160"')}${B('identify', trying ? 'Checking the map…' : 'Find the real one', 'wide')}</details>${tried === 'off' ? '<p class="heads">The map didn’t answer. Try again in a minute.</p>' : tried && !tried.length ? '<p class="heads">No real business matched that name and address, so there’s nothing to add. Check the spelling, or it may not be on the map yet.</p>' : ''}</section>${Array.isArray(tried) ? tried.map(m => placeCard(m.real, m.verdict)).join('') : ''}
+  <section><details id="d-find"><summary>Add a place yourself</summary>${F('a-n', 'Name', 'As best you know it')}${F('a-a', 'Address', 'Street and town').replace('maxlength="90"', 'maxlength="160"')}${B('identify', trying ? 'Checking the map…' : 'Find the real one', 'wide')}</details>${typeof tried === 'string' ? `<p class="heads">Couldn’t check it. ${esc(tried)} didn’t answer, so this doesn’t mean the place isn’t real. Try again in a minute.</p>` : tried && !tried.length ? '<p class="heads">No real business matched that name and address, so there’s nothing to add. Check the spelling, or it may not be on the map yet.</p>' : ''}</section>${Array.isArray(tried) ? tried.map(m => placeCard(m.real, m.verdict)).join('') : ''}
   ${mine.length ? `<h2>Ready to add: ${mine.length}</h2>${mine.map(x => { const o = esc(x.p.osm); return `<section data-k="ok-${o}"><h3>${esc(x.p.name)}</h3><p class="soft">${esc([x.p.address, x.p.town, x.p.state].join(', '))}</p><label class="tick"><input type="checkbox" data-open="${o}" ${x.open ? 'checked' : ''}><span>I know it’s open</span></label><details id="d-${o.replace('/', '-')}"><summary>What can you play there?${(x.games || []).length ? ` (${x.games.length})` : ''}</summary><p class="small soft">Only tap what you’ve seen there.</p><div class="chips">${GAMES.filter(g => g.kind === 'venue').map(g => `<button data-a="hasgame" data-v="${o}|${g.id}" class="${(x.games || []).includes(g.id) ? 'on' : ''}" aria-pressed="${(x.games || []).includes(g.id)}">${esc(g.name)}</button>`).join('')}</div></details>${B('unpick', 'Take it off', 'plain', x.p.osm)}</section>`; }).join('')}${B('makelist', 'Make the new list', 'go')}<p class="mid small soft">Makes places.json with your ${PLACES.length} places plus ${mine.length} new. Bring it to Claude to put it in the app.</p>` : ''}
-  ${lost.length ? `<section><details id="d-lost"><summary>Couldn’t match (${lost.length})</summary><p class="small soft">Played on this phone, but no real business fit. They were looked up on the map, but never suggested.</p><ul class="list">${lost.map(([k, x]) => `<li><span>${esc(x.name)}<br><span class="soft small">${esc(x.address || 'No address was given')}</span></span>${B('refind', 'Fix it', 'fix', k)}</li>`).join('')}</ul></details></section>` : ''}
+  ${lost.length ? `<section><details id="d-lost"><summary>Not matched (${lost.length})</summary><p class="small soft">Played on this phone, but not matched to a real business. They were looked up on the map, but never suggested.</p><ul class="list">${lost.map(([k, x]) => `<li><span>${esc(x.name)}<br><span class="soft small">${esc(x.address || 'No address was given')}${x.state === 'off' ? '. The map didn’t answer, so it was never checked' : ''}</span></span>${B('refind', 'Fix it', 'fix', k)}</li>`).join('')}</ul></details></section>` : ''}
   <p class="mid small soft">Names, addresses and positions come from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p><p class="mid">${B('home', 'Back to the start page', 'plain')}</p>`;
 }
 const findIn = osm => (Array.isArray(inbox) ? inbox : []).find(p => p.osm === osm) || (Array.isArray(tried) ? (tried.find(m => m.real.osm === osm) || {}).real : null);
-function decide(osm, yes) { const p = findIn(osm); if (!p) return; const { match, at, ...clean } = p; setPicks({ ...picks(), [osm]: { p: clean, yes } }); if (Array.isArray(tried)) tried = tried.filter(m => m.real.osm !== osm); if (tried && !tried.length) tried = null; render(true); note(yes ? 'Added. Say what you know about it below.' : 'Skipped.'); }
+function decide(osm, yes) { const p = findIn(osm); if (!p) return; const { match, at, paired, street, ...clean } = p; setPicks({ ...picks(), [osm]: { p: clean, yes } }); if (Array.isArray(tried)) tried = tried.filter(m => m.real.osm !== osm); if (tried && !tried.length) tried = null; render(true); note(yes ? 'Added. Say what you know about it below.' : 'Skipped.'); }
 const tweak = (osm, o) => { const l = picks(); if (l[osm]) { l[osm] = { ...l[osm], ...o }; setPicks(l); render(true); } };
 const ADMIN = {
   yea(v) { decide(v, true); }, nay(v) { decide(v, false); }, unpick(v) { const l = picks(); delete l[v]; setPicks(l); render(true); }, inboxagain() { inbox = null; render(true); loadInbox(); },
@@ -1090,7 +1101,7 @@ const ADMIN = {
   refind(k) { const x = scouted[k]; if (!x) return; $('d-find').open = true; $('a-n').value = x.name; $('a-a').value = x.address; $('d-find').scrollIntoView({ block: 'center' }); },
   async identify() {
     if (trying) return; const n = val('a-n'), a = val('a-a'); if (!n || !a) return note('Add both a name and an address, so it can be matched.');
-    trying = true; tried = null; render(true); try { tried = await identify(n, a); } catch { tried = 'off'; } trying = false; if (mode === 'admin') render(true);
+    trying = true; tried = null; render(true); try { tried = await identify(n, a); } catch (e) { tried = (e && e.message) || 'The map'; } trying = false; if (mode === 'admin') render(true);
   },
   async makelist() {
     const day = today(), used = new Set(PLACES.map(p => p.id)), add = chosen().map(x => { const r = Match.row(x.p, x, day); let id = r.id; for (let i = 2; used.has(id); i++) id = `${r.id}-${i}`; used.add(id); return { ...r, id }; });
