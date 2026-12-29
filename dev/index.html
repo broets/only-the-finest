@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Only the Finest</title>
+<meta name="claude:search" content="A live party game for a night out with friends. Crews take turns choosing a secret stop, everyone guesses where they are headed, then rates each place for fun, venue, drink and an overall finest score. Friends far away can guess, suggest activities and vote. A short booking interview saves the crews, guests and first stop so a night can be loaded and started again. Black and gold holiday look: Christmas lights, golden lilacs and wheat in a Rochester flour sack, and six glasses that fill as the night goes on. Similar to a pub crawl scorecard.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0b09"><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finest"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icon.png?v=2"><link rel="icon" href="icon.png?v=2">
+<meta property="og:title" content="Only the Finest"><meta property="og:description" content="Your presence is requested. Black tie optional, ugly sweater welcome."><meta property="og:image" content="https://broets.github.io/only-the-finest/card.png?v=2"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Gloock&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0c0b09;--card:#1b1814;--deep:#050504;--ink:#fbf5e6;--soft:#cdbf9f;--sun:#e6bd55;--sky:#fff6e0;--rule:#3d3426}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:18px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
+main,header{max-width:620px;margin:auto;padding:0 18px}
+h1,h2,h3,.big{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.08;margin:0;overflow-wrap:anywhere}
+h1{font-family:'Pinyon Script',Gloock,cursive;font-size:clamp(46px,14vw,66px);line-height:1;color:var(--sun);text-align:center}h2{font-size:30px}h3{font-size:21px}
+p{margin:8px 0}.soft{color:var(--soft)}.small{font-size:15px}
+section{background:var(--card);border-radius:22px;padding:20px;margin:14px 0}
+section.hot{border:0;box-shadow:inset 0 0 0 5px var(--sun),inset 0 0 0 6.5px #8a6420;background:var(--sun);color:#171208}section.hot .soft{color:#574010}
+section.dark{background:var(--deep)}
+button,input,select{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;padding:10px 16px;font-weight:800;background:var(--rule);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button.go{width:100%;background:var(--sun);color:#171208;font-size:19px;min-height:56px;margin-top:10px}
+.hot button.go{background:#171208;color:var(--sun)}
+a.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;padding:10px 14px;font-weight:800;background:var(--rule);color:var(--ink);text-decoration:none;text-align:center}
+.hit{display:block;width:100%;text-align:left;margin-top:8px;font-weight:600}a{color:inherit}
+button.plain{background:none;text-decoration:underline;font-weight:600;padding-inline:4px}
+button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+label{display:block;font-weight:600;margin-top:12px}
+input,select{width:100%;min-height:50px;margin-top:5px;border:2px solid var(--rule);border-radius:14px;padding:10px 13px;background:var(--deep);color:var(--ink);font-size:17px}
+input::placeholder{color:#9c8f74}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 auto}.row .fix{flex:none}
+.list{list-style:none;margin:8px 0 0;padding:0}.list li{display:flex;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--rule)}.list li>:first-child{flex:1;overflow-wrap:anywhere}
+.num{font-family:Gloock,Georgia,serif;font-size:26px;line-height:1;color:var(--sun)}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:6px}
+.five button{padding:0;font-size:20px}.on,.five button.on{background:var(--sun);color:#171208}
+nav{position:fixed;inset:auto 0 0;background:var(--deep);padding:8px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:6px;z-index:5}
+nav[hidden]{display:none}main>h2{margin-top:16px}
+nav button{background:none;flex:1;max-width:150px;font-size:15px;padding:6px 2px}nav button.on{background:var(--rule);color:var(--ink)}
+#hero,#glasses{display:block;width:100%;height:auto;margin:6px 0 2px}
+.pick{display:block;width:100%;text-align:left;margin-top:10px;min-height:58px;font-size:19px}.ends{display:flex;justify-content:space-between}.mid{text-align:center}
+section>details:only-child>summary{padding:4px 0;min-height:32px}section:has(>details:only-child:not([open])){padding-block:12px}
+#note{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));margin:auto;max-width:580px;background:var(--sky);color:#171208;padding:13px 16px;border-radius:14px;font-weight:600;z-index:6}
+#note[hidden]{display:none}
+.tag{display:inline-block;border-radius:99px;padding:3px 11px;font-size:14px;font-weight:800;background:var(--rule)}.tag.y{background:var(--sun);color:#171208}
+.qr{width:min(240px,70%);display:block;margin:14px auto;border-radius:12px}
+.live{animation:p 1.6s infinite alternate}@keyframes p{to{opacity:.55}}
+details summary{cursor:pointer;font-weight:800;min-height:44px;padding:9px 0}
+code{overflow-wrap:anywhere;font-size:15px}
+.lights{display:block;width:calc(100% + 36px);margin:0 -18px -4px}.tw{animation:tw 1.8s infinite alternate}@keyframes tw{from{opacity:1}to{opacity:.45}}
+.steps{display:flex;gap:6px;margin:20px 0 4px}.steps i{flex:1;height:5px;border-radius:9px;background:var(--rule)}.steps i.on{background:var(--sun)}section section{padding:0;margin:0;background:none}
+/* app feel */
+button,a.btn,a.cell{transition:transform .12s,filter .12s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}button:active,a.btn:active,.cell:active{transform:scale(.975);filter:brightness(1.12)}
+svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-6px}
+button:has(>svg.i){display:flex;align-items:center;gap:12px}button.go:has(>svg.i){justify-content:center}
+nav button:has(>svg.i){flex-direction:column;gap:2px;justify-content:center;font-size:13px;color:var(--soft)}nav button.on:has(>svg.i){background:none;color:var(--sun)}
+nav{border-top:1px solid #332b1d}
+.playing h1{font-size:40px}#link::before{content:"";display:inline-block;width:8px;height:8px;border-radius:9px;background:#e04a55;margin-right:7px;vertical-align:1px}#link.ok::before{background:#8fd6a1}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}summary::-webkit-details-marker{display:none}summary::after{content:"";width:9px;height:9px;flex:none;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:4px;transition:transform .2s}details[open]>summary::after{transform:rotate(-135deg)}
+#sheet{border:0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:620px;max-height:88vh;max-height:88dvh;overflow:auto;border-radius:26px 26px 0 0;background:#161310;color:var(--ink)}
+#sheet::backdrop{background:#000000b0}#sheet[open]{animation:up .26s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(60%)}}
+.bar{display:flex;align-items:flex-start;gap:10px;padding:10px 4px 6px}.bar>div{flex:1}.bar button{border-radius:99px;min-height:44px;width:44px;padding:0;justify-content:center}
+.cells{background:#231f19;border-radius:18px;overflow:hidden;margin:12px 0}.cell{display:flex!important;align-items:center;gap:14px;width:100%;min-height:62px;padding:10px 16px;background:none;border-radius:0;color:var(--ink);text-decoration:none;text-align:left;font-weight:600;border-top:1px solid #4a3f2c88}.cells>:first-child{border-top:0}.cell>svg.i:first-child{color:var(--sun)}.cell>span{flex:1;line-height:1.25}.cell small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.round{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--sun);color:#171208}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header id="head"></header><main id="app"><p>Setting the table…</p></main><nav id="nav" hidden></nav><dialog id="sheet" aria-label="Get a ride"></dialog><div id="note" role="status" hidden></div>
+<script>// Small QR maker: text -> square array of booleans (byte mode, low error correction).
+// Returns null when the text is too long to scan comfortably from a phone screen.
+(function (root) {
+  const ECC = [0,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26];
+  const BLK = [0,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12];
+  const raw = v => { let r = (16 * v + 128) * v + 64; if (v > 1) { const a = Math.floor(v / 7) + 2; r -= (25 * a - 10) * a - 55; if (v > 6) r -= 36; } return r >> 3; };
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = z << 1 ^ (z >>> 7) * 0x11D; z ^= (y >>> i & 1) * x; } return z; };
+  function divisor(n) { const d = Array(n).fill(0); d[n - 1] = 1; let r = 1; for (let i = 0; i < n; i++) { for (let j = 0; j < n; j++) { d[j] = mul(d[j], r); if (j + 1 < n) d[j] ^= d[j + 1]; } r = mul(r, 2); } return d; }
+  function remainder(data, d) { const r = d.map(() => 0); for (const b of data) { const f = b ^ r.shift(); r.push(0); d.forEach((c, i) => r[i] ^= mul(c, f)); } return r; }
+  const MASK = [(x, y) => (x + y) % 2, (x, y) => y % 2, (x) => x % 3, (x, y) => (x + y) % 3, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2,
+    (x, y) => x * y % 2 + x * y % 3, (x, y) => (x * y % 2 + x * y % 3) % 2, (x, y) => ((x + y) % 2 + x * y % 3) % 2];
+
+  root.makeQR = function (text) {
+    const bytes = [...new TextEncoder().encode(text)];
+    let v = 1; const cap = v => raw(v) - ECC[v] * BLK[v];
+    while (v < 26 && 4 + (v < 10 ? 8 : 16) + bytes.length * 8 > cap(v) * 8) v++;
+    if (v > 20) return null;
+    const bits = [], put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push(val >>> i & 1); };
+    put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+    const capBits = cap(v) * 8; put(0, Math.min(4, capBits - bits.length)); put(0, (8 - bits.length % 8) % 8);
+    for (let p = 0xEC; bits.length < capBits; p ^= 0xEC ^ 0x11) put(p, 8);
+    const data = []; for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+    // split into blocks, add error correction, interleave
+    const nb = BLK[v], ne = ECC[v], total = raw(v), short = nb - total % nb, len = Math.floor(total / nb), div = divisor(ne), blocks = [];
+    for (let i = 0, k = 0; i < nb; i++) { const d = data.slice(k, k + len - ne + (i < short ? 0 : 1)); k += d.length; const e = remainder(d, div); if (i < short) d.push(0); blocks.push(d.concat(e)); }
+    const code = []; for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== len - ne || j >= short) code.push(b[i]); });
+    // draw
+    const S = v * 4 + 17, m = Array.from({ length: S }, () => Array(S).fill(false)), fn = m.map(r => r.slice());
+    const set = (x, y, d) => { m[y][x] = !!d; fn[y][x] = true; };
+    for (let i = 0; i < S; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    for (const [cx, cy] of [[3, 3], [S - 4, 3], [3, S - 4]]) for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy)); if (x >= 0 && x < S && y >= 0 && y < S) set(x, y, d !== 2 && d !== 4); }
+    if (v > 1) {
+      const n = Math.floor(v / 7) + 2, step = Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2, pos = [6]; for (let p = S - 7; pos.length < n; p -= step) pos.splice(1, 0, p);
+      pos.forEach((x, i) => pos.forEach((y, j) => { if (i === 0 && j === 0 || i === 0 && j === n - 1 || i === n - 1 && j === 0) return; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(x + dx, y + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }));
+    }
+    const format = k => {
+      const d = 1 << 3 | k; let r = d; for (let i = 0; i < 10; i++) r = r << 1 ^ (r >>> 9) * 0x537; const b = (d << 10 | r) ^ 0x5412, g = i => b >>> i & 1;
+      for (let i = 0; i <= 5; i++) set(8, i, g(i)); set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8)); for (let i = 9; i < 15; i++) set(14 - i, 8, g(i));
+      for (let i = 0; i < 8; i++) set(S - 1 - i, 8, g(i)); for (let i = 8; i < 15; i++) set(8, S - 15 + i, g(i)); set(8, S - 8, 1);
+    };
+    format(0);
+    if (v > 6) { let r = v; for (let i = 0; i < 12; i++) r = r << 1 ^ (r >>> 11) * 0x1F25; const b = v << 12 | r; for (let i = 0; i < 18; i++) { const a = S - 11 + i % 3, c = Math.floor(i / 3); set(a, c, b >>> i & 1); set(c, a, b >>> i & 1); } }
+    let i = 0;
+    for (let right = S - 1; right >= 1; right -= 2) { if (right === 6) right = 5; for (let t = 0; t < S; t++) for (let j = 0; j < 2; j++) { const x = right - j, y = (right + 1 & 2) === 0 ? S - 1 - t : t; if (!fn[y][x] && i < code.length * 8) { m[y][x] = !!(code[i >>> 3] >>> 7 - (i & 7) & 1); i++; } } }
+    const flip = k => { for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (!fn[y][x] && !MASK[k](x, y)) m[y][x] = !m[y][x]; };
+    const cost = () => { let c = 0; for (let a = 0; a < S; a++) for (const get of [b => m[a][b], b => m[b][a]]) { let run = 1; for (let b = 1; b < S; b++) { if (get(b) === get(b - 1)) { run++; if (run === 5) c += 3; else if (run > 5) c++; } else run = 1; } }
+      for (let y = 1; y < S; y++) for (let x = 1; x < S; x++) if (m[y][x] === m[y - 1][x] && m[y][x] === m[y][x - 1] && m[y][x] === m[y - 1][x - 1]) c += 3; return c; };
+    let best = 0, low = Infinity; for (let k = 0; k < 8; k++) { flip(k); format(k); const c = cost(); if (c < low) { low = c; best = k; } flip(k); }
+    flip(best); format(best);
+    return m;
+  };
+  if (typeof module !== 'undefined') module.exports = { makeQR: root.makeQR };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>// Game rules: pure functions, no page access, so they can be tested alone.
+(function (root) {
+  const STAGES = ['plan', 'guess', 'travel', 'here', 'vote', 'done'];
+  const CATS = ['fun', 'venue', 'drink', 'finest'];
+  const PTS = { guess: 5, stumped: 5, hop: 3, idea: 3 };
+  const bad = k => k === '__proto__' || k === 'constructor' || k === 'prototype';
+  const clone = x => x == null ? x : JSON.parse(JSON.stringify(x));
+
+  // Write one value at a slash path; null removes it, and empty parents go too.
+  function put(state, path, val) {
+    const ks = String(path).split('/').filter(Boolean);
+    if (ks.some(bad)) return state;
+    if (!ks.length) return clone(val) || {};
+    const trail = []; let o = state;
+    for (const k of ks.slice(0, -1)) { if (typeof o[k] !== 'object' || !o[k]) { if (val === null) return state; o[k] = {}; } trail.push([o, k]); o = o[k]; }
+    const last = ks[ks.length - 1];
+    if (val === null || val === undefined) {
+      delete o[last];
+      while (trail.length) { const [p, k] = trail.pop(); if (Object.keys(p[k]).length) break; delete p[k]; }
+    } else o[last] = clone(val);
+    return state;
+  }
+  function patch(state, base, data) { for (const k in data || {}) state = put(state, base + '/' + k, data[k]); return state; }
+
+  const crews = s => Object.entries(s.crews || {}).map(([id, c]) => ({ id, ...c })).sort((a, b) => a.order - b.order);
+  const max = s => s.max || 6;
+  const stop = (s, n) => (s.stops || {})['s' + n] || {};
+  const stage = (s, n) => stop(s, n).stage || 'plan';
+  const now = s => Math.min(s.now || 1, max(s));
+  const after = (s, n, st) => STAGES.indexOf(stage(s, n)) >= STAGES.indexOf(st);
+  function picker(s, n) { const st = stop(s, n), cs = crews(s).filter(c => c.id !== 'away'); return cs.find(c => c.id === st.crew) || cs[(n - 1) % (cs.length || 1)]; }
+
+  const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, 'and').replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '');
+  function same(a, b) { a = norm(a); b = norm(b); if (!a || !b) return false; return a === b || (Math.min(a.length, b.length) >= 4 && (a.includes(b) || b.includes(a))); }
+
+  function guesses(s, n) {
+    const st = stop(s, n), g = (s.guesses || {})['s' + n] || {}, pk = picker(s, n);
+    return Object.entries(g).map(([pid, t]) => {
+      const p = (s.players || {})[pid]; if (!p || !pk || p.crew === pk.id) return null;
+      const forced = (st.right || {})[pid];
+      return { pid, name: p.name, crew: p.crew, text: t, right: forced === undefined ? same(t, st.pick) : !!forced };
+    }).filter(Boolean);
+  }
+
+  // Bonus for a close pick. A drive earns it from the map estimate, never from the clock.
+  function hop(s, n) {
+    const st = stop(s, n); if (n === 1 || !after(s, n, 'here')) return null;
+    if (st.mode === 'drive') return { ok: !!st.near, drive: true };
+    if (!st.leftAt || !st.arrivedAt) return { ok: false };
+    const m = (st.arrivedAt - st.leftAt) / 6e4; return { ok: m <= (s.hopMin || 15), min: Math.max(1, Math.round(m)) };
+  }
+
+  function rating(s, n) {
+    const rs = Object.entries((s.ratings || {})['s' + n] || {}).filter(([pid]) => (s.players || {})[pid]).map(([, r]) => r).filter(r => CATS.every(c => r[c] >= 1));
+    if (!rs.length) return null;
+    const out = { votes: rs.length }; CATS.forEach(c => out[c] = rs.reduce((a, r) => a + r[c], 0) / rs.length * 2);
+    out.score = Math.round((out.fun + out.venue + out.drink + out.finest * 2) / 5 * 10) / 10; return out;
+  }
+
+  function line(s) {
+    const v = Object.entries(s.lines || {}).filter(([pid]) => (s.players || {})[pid]).map(([, n]) => +n).filter(n => n > 0).sort((a, b) => a - b);
+    if (!v.length) return null; const m = v.length >> 1;
+    return { at: v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2, votes: v.length };
+  }
+
+  function ideas(s) {
+    const need = s.need || 3;
+    return Object.entries(s.ideas || {}).map(([id, i]) => {
+      const vs = Object.values(i.votes || {}), up = vs.filter(v => v > 0).length, down = vs.filter(v => v < 0).length;
+      return { id, ...i, up, down, need, state: i.done ? 'done' : i.off ? 'off' : i.on || up - down >= need ? 'on' : 'open' };
+    }).sort((a, b) => (b.up - b.down) - (a.up - a.down) || a.at - b.at);
+  }
+
+  function points(s) {
+    const t = {}, log = []; crews(s).forEach(c => t[c.id] = 0);
+    const add = (id, p, why) => { if (id in t) { t[id] += p; log.push({ crew: id, pts: p, why }); } };
+    for (let n = 1; n <= max(s); n++) {
+      if (!after(s, n, 'here')) continue;
+      const pk = picker(s, n); if (!pk) continue;
+      const gs = guesses(s, n), hit = new Set(gs.filter(g => g.right).map(g => g.crew));
+      hit.forEach(c => add(c, PTS.guess, `Guessed stop ${n}`));
+      if (gs.length && !hit.size) add(pk.id, PTS.stumped, `Stumped everyone on stop ${n}`);
+      if ((hop(s, n) || {}).ok) add(pk.id, PTS.hop, `Close pick for stop ${n}`);
+      const r = stage(s, n) === 'done' && rating(s, n); if (r) add(pk.id, Math.round(r.score), `Stop ${n} rated ${r.score.toFixed(1)}`);
+    }
+    ideas(s).filter(i => i.state === 'done').forEach(i => add(i.crew, PTS.idea, `Idea done: ${i.text}`));
+    Object.values(s.adj || {}).forEach(a => add(a.crew, a.pts, a.why || 'Host call'));
+    return { totals: t, log };
+  }
+
+  function ranking(s) {
+    const l = line(s), out = [];
+    for (let n = 1; n <= max(s); n++) { const r = stage(s, n) === 'done' && rating(s, n); if (r) out.push({ n, name: stop(s, n).pick, crew: picker(s, n), ...r, verdict: l ? (r.score >= l.at ? 'finest' : 'out') : null }); }
+    return out.sort((a, b) => b.score - a.score);
+  }
+
+  root.OTF = { STAGES, CATS, PTS, put, patch, crews, max, stop, stage, now, after, picker, same, guesses, hop, rating, line, ideas, points, ranking, clone };
+  if (typeof module !== 'undefined') module.exports = root.OTF;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+{
+// ── Settings. Paste your Firebase address here to skip that field when starting a night. ──
+const DEFAULT_DB = "https://onlythefinest-db-default-rtdb.firebaseio.com";
+const VERSION = '4.0 dev';
+
+const G = window.OTF, $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
+const mem = { get(k) { try { return JSON.parse(localStorage.getItem('otf:' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('otf:' + k, JSON.stringify(v)); } catch {} } };
+const framed = (() => { try { return self !== top; } catch { return true; } })();
+const FUN = { fun: 'Fun', venue: 'Venue', drink: 'Drink', finest: 'Only the finest' };
+const MODES = { walk: 'Walking', ride: 'Rideshare or cab', drive: 'Sober driver or a friend' };
+const COLORS = ['#e6bd55', '#d0303f', '#2f9460', '#e6bd55', '#d0303f', '#2f9460'];
+const TITLES = ['Keeper of the Lilacs', 'Heir to the Corner Booth', 'Baron or Baroness of White Hots', 'Curator of Free Peanuts', 'Patron of the Happy Hour', 'Sommelier of Whatever’s on Tap', 'Duke or Duchess of Extra Hot Sauce', 'Minister of the Coat Pile', 'Guardian of the Good Parking Spot', 'Survivor of Lake Effect Snow', 'First in Line at the Buffet', 'Chairperson of the Jukebox'];
+const titleOf = id => TITLES[[...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % TITLES.length];
+const SPARKS = ['Pinkies up for this whole drink. First to forget gives a toast', 'Everyone gives a ten-second toast. It has to end with “only the finest”', 'Introduce the person on your left as if they were royalty', 'Loudest wins: everybody sings one line of a Christmas carol', 'Best and worst Christmas gift you ever got. Go around the table', 'Swap seats so nobody sits next to their partner', 'Tell the story of how you met, told by the other person', 'Describe your drink like a very serious wine critic', 'Order for someone else without telling them what it is', 'Ask the bartender for their finest story', 'Recreate an old photo of the group', 'Pick one song that sums up the group and get it played', 'Two truths and a lie, wedding edition', 'Best posh accent orders the next snack', 'Call the friend who should be here', 'Give the cheapest thing on the menu a five-star review out loud'];
+
+let S = {}, room = null, host = null, tab = 'tonight', link = 'off', pid = mem.get('pid'), q = [], es = null, beat = 0, flushing = false, dirty = false, helping = 0, editing = false, found = null, geo = null, seenReload = null, crewCount = 2, noteT, retryT;
+if (!pid) { pid = 'p' + rid(12); mem.set('pid', pid); }
+
+// ── Database connection ──
+function cleanDb(t) {
+  let h = String(t || '').trim(); if (!h) return null;
+  try { const u = new URL(/^https?:/.test(h) ? h : 'https://' + h); h = u.host; } catch { return null; }
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)?\.(firebaseio\.com|firebasedatabase\.app)$/.test(h)) return h;
+  return /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(h) ? h : null;
+}
+const api = () => `${/^(localhost|127)/.test(host) ? 'http' : 'https'}://${host}/rooms/${room}.json`;
+const shareLink = () => location.origin + location.pathname + '#' + room + (host && host !== cleanDb(DEFAULT_DB) ? '/' + host : '');
+const saveQ = () => mem.set('q:' + room, q);
+
+// Every change is applied here at once, then queued until the database has it.
+// A change that moves the night along also carries where the night was (at), so a tap
+// that arrives late, or twice from two phones, is dropped instead of dragging everyone back.
+function write(p, at) {
+  S = G.patch(S, '', p);
+  if (!host) mem.set('practice', S); else { q.push(at ? { p, at } : { p }); saveQ(); flush(); }
+  render();
+}
+const move = p => { const n = G.now(S), at = { n, st: G.stage(S, n) }; write(p, at); };
+const patchOf = x => x.p || x;
+async function call(url, opt) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+  try { return await fetch(url, { ...opt, signal: c.signal }); } finally { clearTimeout(t); }
+}
+async function flush() {
+  if (flushing || !host || !q.length) return; flushing = true; clearTimeout(retryT);
+  const mine = q, key = 'q:' + room, url = api(), done = () => { mine.shift(); mem.set(key, mine); };
+  while (mine.length && q === mine) {
+    try {
+      const x = mine[0];
+      if (x.at) {
+        const get = async path => { const r = await call(url.replace(/\.json$/, path + '.json')); if (!r.ok) throw 0; return r.json(); };
+        const [n, st] = await Promise.all([get('/now'), get(`/stops/s${x.at.n}/stage`)]);
+        if ((n || 1) !== x.at.n || (st || 'plan') !== x.at.st) { done(); if (q === mine) { note('Someone beat you to it. You’re all caught up.'); connect(); } continue; }
+      }
+      const r = await call(url, { method: 'PATCH', body: JSON.stringify(patchOf(x)) });
+      if (r.ok) { done(); continue; }
+      if (r.status >= 400 && r.status < 500 && r.status !== 429 && r.status !== 408) { done(); if (q === mine) { note('That didn’t save. The database said no: check its rules.'); connect(); } continue; }
+      throw 0;
+    } catch { if (q === mine) { setLink('off'); retryT = setTimeout(flush, 3000); } break; }
+  }
+  flushing = false; showLink(); if (q !== mine && q.length) flush();
+}
+function showLink() { const e = $('link'); if (e) { e.textContent = linkText(); e.classList.toggle('ok', link === 'on'); } }
+function setLink(v) { link = v; showLink(); }
+const linkText = () => !host ? 'Practice, this phone only' : link === 'on' ? 'Live' : link === 'denied' ? 'Database is refusing' : q.length ? 'Weak signal. Your taps are saved and will send' : 'Weak signal. Reconnecting…';
+
+function connect() {
+  if (es) es.close(); es = null; if (!host) return;
+  const mine = es = new EventSource(api()); beat = Date.now();
+  const take = kind => e => {
+    if (es !== mine) return; beat = Date.now(); let m; try { m = JSON.parse(e.data); } catch { return; } if (!m) return;
+    if (kind === 'put') S = G.put(S, m.path, m.data); else S = G.patch(S, m.path, m.data);
+    q.forEach(x => { S = G.patch(S, '', patchOf(x)); });
+    setLink('on'); loaded = true; mem.set('last-state', { room, S });
+    if (seenReload === null) seenReload = S.reload || 0; else if ((S.reload || 0) > seenReload) return location.replace(location.origin + location.pathname + '?v=' + Date.now() + location.hash);
+    if (S.plan) remember(room, S.plan);
+    render(); flush();
+  };
+  mine.addEventListener('put', take('put')); mine.addEventListener('patch', take('patch'));
+  mine.addEventListener('keep-alive', () => { beat = Date.now(); setLink('on'); });
+  mine.addEventListener('cancel', () => { setLink('denied'); });
+  mine.onerror = async () => {
+    if (es !== mine) return; setLink('off');
+    if (mine.readyState === 2) { es = null; let d = false; try { d = (await fetch(api() + '?shallow=true')).status === 401; } catch {} if (d) { setLink('denied'); loaded = true; render(); } setTimeout(() => { if (!es) connect(); }, 2000); }
+  };
+}
+let loaded = false;
+setInterval(() => { if (host && !document.hidden && Date.now() - beat > (link === 'on' ? 80000 : 20000)) connect(); }, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && host) { connect(); flush(); } });
+addEventListener('online', () => { if (host) { connect(); flush(); } });
+addEventListener('pageshow', e => { if (e.persisted && host) { connect(); flush(); } });
+
+// ── Small helpers ──
+const me = () => (S.players || {})[pid];
+const crewName = id => ((S.crews || {})[id] || {}).name || 'Someone';
+const away = () => (me() || {}).crew === 'away';
+const isHost = () => !S.lock || S.lock === pid || !(S.players || {})[S.lock];
+const out = () => Object.entries(S.players || {}).filter(([, p]) => p.crew !== 'away' && !p.wait);
+const names = n => { const c = G.picker(S, n); return c ? c.name : 'Nobody'; };
+function note(t) { $('note').textContent = t; $('note').hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { $('note').hidden = true; }, 3800); }
+async function copy(t) { try { await navigator.clipboard.writeText(t); note('Copied.'); } catch { note('Couldn’t copy. Press and hold the text instead.'); } }
+const IC = { up: 'M12 19V5M6 11l6-6 6 6', undo: 'M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', car: 'M4 16v-3l2-5.5A2 2 0 0 1 8 6h8a2 2 0 0 1 2 1.5L20 13v3M4 13h16M4 16h16v2.5h-3V16M7 16v2.5H4V16M7.5 10h9', map: 'M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', msg: 'M4 5h16v11H10l-4.500 4V16H4z', phone: 'M6 3h3.500l1.500 5-2 1.500a12 12 0 0 0 5.500 5.500l1.500-2 5 1.500V18a3 3 0 0 1-3 3C10 21 3 14 3 6a3 3 0 0 1 3-3z', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', plus: 'M12 5v14M5 12h14', share: 'M12 15V3M8 6.500L12 3l4 3.500M7 10H5v11h14V10h-2', x: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', walk: 'M13 4.500a1 1 0 1 0 0-.1zM12.500 8l-2 6 3.500 3 1 4.500M10.500 14l-3 6.500M12.500 8L8 10v3.500M12.500 8l3 3.500 3 .5', tonight: 'M6 4h12c0 6-2 9-6 9S6 10 6 4zM12 13v7M8 20h8', ideas: 'M9 17a6.500 6.500 0 1 1 6 0v1.500H9zM10 21.500h4', finest: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', crews: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500' };
+const I = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+const B = (a, t, c = '', v = '') => `<button data-a="${a}" data-v="${esc(v)}" class="${c}">${t}</button>`;
+const F = (id, l, ph = '', v = '', x = '') => `<label for="${id}">${l}</label><input id="${id}" placeholder="${esc(ph)}" value="${esc(v)}" autocomplete="off" maxlength="90" ${x}>`;
+const val = id => ($(id) ? $(id).value.trim() : '');
+
+// ── Getting there and getting home ──
+const enc = encodeURIComponent, apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
+const coords = st => typeof st.lat === 'number' && typeof st.lon === 'number';
+// Each ride opens the phone's own app. The web address is only the backup.
+function uber(st) {
+  return 'uber://?action=setPickup&pickup=my_location' + (st ? (coords(st) ? `&dropoff[latitude]=${st.lat}&dropoff[longitude]=${st.lon}` : '') + `&dropoff[nickname]=${enc(st.pick || '')}&dropoff[formatted_address]=${enc(st.addr || st.pick || '')}` : '');
+}
+const lyft = st => 'lyft://ridetype?id=lyft' + (st && coords(st) ? `&destination[latitude]=${st.lat}&destination[longitude]=${st.lon}` : '');
+const maps = st => { const d = enc([st.pick, st.addr].filter(Boolean).join(', ')); return apple ? 'maps://?daddr=' + d : 'https://www.google.com/maps/dir/?api=1&destination=' + d; };
+const pin = st => 'https://maps.apple.com/?q=' + enc([st.pick, st.addr].filter(Boolean).join(', '));
+const rideTo = st => `<p><b>${esc(st.pick)}</b><br>${st.addr ? esc(st.addr) : '<span class="soft">No address yet.</span>'}</p>${B('sheet', I('car') + 'Get there', 'pick', 'go')}`;
+const cleanTel = t => { const d = String(t || '').replace(/[^\d+]/g, ''); return d.replace(/\D/g, '').length >= 7 ? d : ''; };
+function whereNow() { const n = G.now(S), k = G.after(S, n, 'here') ? n : n - 1; return k > 0 ? G.stop(S, k) : null; }
+function pickupText() { const w = whereNow(); return `Can you come get us?${w && w.pick ? ` We’re at ${[w.pick, w.addr].filter(Boolean).join(', ')}. ${pin(w)}` : ''}`; }
+const rideHome = () => B('sheet', I('car') + 'Get a ride home', 'pick', 'home');
+let asking = null, askWho = null, askAt = 1;
+// Resets. Each one first keeps a copy of the night, so a mistaken reset can be brought back.
+const KEEP = ['now', 'over', 'stops', 'guesses', 'ratings', 'ideas', 'lines', 'adj', 'toasts', 'players'];
+const copyOf = label => ({ backup: { label, by: me().name, at: Date.now(), data: Object.fromEntries(KEEP.filter(k => S[k] !== undefined).map(k => [k, G.clone(S[k])])) } });
+const ASK = {
+  stop() { const n = G.now(S); return { t: `Redo stop ${n}?`, sub: 'Its place, guesses and ratings are cleared, and the same crew picks again.', yes: `Yes, redo stop ${n}`, do: () => ({ ...copyOf(`Stop ${n}`), over: null, ['stops/s' + n]: { crew: (G.picker(S, n) || {}).id || null }, ['guesses/s' + n]: null, ['ratings/s' + n]: null }) }; },
+  guesses() { const n = G.now(S); return { t: 'Clear the guesses?', sub: `Everyone guesses stop ${n} again.`, yes: 'Yes, clear them', do: () => ({ ...copyOf(`Guesses for stop ${n}`), ['guesses/s' + n]: null, [`stops/s${n}/right`]: null, [`stops/s${n}/peek`]: null }) }; },
+  ratings() { const n = G.now(S); return { t: 'Clear the ratings?', sub: `Everyone rates stop ${n} again.`, yes: 'Yes, clear them', do: () => ({ ...copyOf(`Ratings for stop ${n}`), ['ratings/s' + n]: null }) }; },
+  night() { return { t: 'Start the whole night over?', sub: 'Every stop, guess, rating and point is cleared on every phone. Crews, people and ideas stay.', yes: 'Yes, start over', do: () => {
+    const s1 = G.stop(S, 1), o = { ...copyOf('The whole night'), now: 1, over: null, stops: null, guesses: null, ratings: null, lines: null, adj: null };
+    if (s1.booked) { const { pick, addr, hint, lat, lon, crew } = s1; delete o.stops; for (let k = 2; k <= 6; k++) o['stops/s' + k] = null; o['stops/s1'] = JSON.parse(JSON.stringify({ pick, addr, hint, lat, lon, crew, booked: true, stage: 'guess' })); }
+    for (const id in S.ideas || {}) for (const f of ['votes', 'on', 'off', 'done']) if (S.ideas[id][f] !== undefined) o[`ideas/${id}/${f}`] = null;
+    for (const id in S.toasts || {}) if (!S.toasts[id].booked) o['toasts/' + id] = null; return o; } }; },
+  restore() { const b = S.backup || {}; return { t: 'Bring it back?', sub: `The night goes back to how it was before this was cleared: ${esc(b.label)}. Anything done since then is replaced.`, yes: 'Yes, bring it back', do: () => { const o = { backup: null }; KEEP.forEach(k => { o[k] = (b.data || {})[k] === undefined ? null : G.clone(b.data[k]); }); o.players = { ...G.clone(S.players || {}), ...o.players }; return o; } }; },
+  person() { const p = (S.players || {})[askWho] || {}; return { t: `Remove ${esc(p.name)}?`, sub: 'Their guesses and votes stop counting. They can join again with the link.', yes: 'Yes, remove them', do: () => ({ ...copyOf(`${p.name} removed`), ['players/' + askWho]: null }) }; }
+};
+let sheet = null, backup = null;
+
+// ── Bookings: an interview saved to the database, then loaded to start a night ──
+const STEPS = 7, OCC = ['Night out', 'Birthday', 'Anniversary', 'Reunion', 'Holiday party', 'Work outing'];
+let mode = null, step = 0, D = null, editingPlan = false;
+const blank = () => ({ host: '', occasion: '', title: 'Only the Finest', when: '', line: '', toast: '', max: 6, crews: { c1: { name: '', people: '', order: 1 }, c2: { name: '', people: '', order: 2 } }, first: null, ideas: {} });
+const homeDb = () => host || cleanDb(DEFAULT_DB || mem.get('db'));
+const linkFor = code => location.origin + location.pathname + '#' + code + (homeDb() !== cleanDb(DEFAULT_DB) ? '/' + homeDb() : '');
+const hashFor = code => linkFor(code).split('#')[1];
+async function send(code, data) {
+  const h = homeDb(); if (!h) { note('Add a database first.'); return false; }
+  try { const r = await fetch(`${/^(localhost|127)/.test(h) ? 'http' : 'https'}://${h}/rooms/${code}.json`, { method: 'PATCH', body: JSON.stringify(data) }); if (!r.ok) throw 0; return true; } catch { note('Couldn’t save. Check your connection and try again.'); return false; }
+}
+const people = t => String(t || '').split(/[,\n]+/).map(x => x.trim().slice(0, 30)).filter(Boolean).slice(0, 20);
+const whenText = w => { const d = new Date(w); return w && !isNaN(d) ? d.toLocaleString([], { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''; };
+const planCrews = p => Object.entries(p.crews || {}).map(([id, c]) => ({ id, ...c })).sort((a, b) => a.order - b.order);
+function remember(code, p) { const l = (mem.get('bookings') || []).filter(b => b.hash !== hashFor(code)); mem.set('bookings', [{ hash: hashFor(code), title: p.title || 'Only the Finest', sub: [p.occasion, whenText(p.when), planCrews(p).map(c => c.name).join(' and ')].filter(Boolean).join(', ') }, ...l].slice(0, 12)); }
+function interview() {
+  const T = (id, l, ph, v, max = 160) => F(id, l, ph, v).replace('maxlength="90"', `maxlength="${max}"`), cs = planCrews(D);
+  const q = [
+    () => `<h2>Who’s hosting?</h2>${T('v-host', 'Your first name', 'First name', D.host, 30)}`,
+    () => `<h2>What’s the occasion?</h2>${OCC.map(o => B('occ', o, 'pick' + (D.occasion === o ? ' on' : ''), o)).join('')}${T('v-occ', 'Something else', 'Tell us', OCC.includes(D.occasion) ? '' : D.occasion, 60)}`,
+    () => `<h2>When is it?</h2><label for="v-when">Date and time</label><input id="v-when" type="datetime-local" value="${esc(D.when)}"><p class="soft">Not sure yet? Skip it.</p>`,
+    () => `<h2>Who’s coming?</h2><p class="soft">Put people in crews, such as one per couple. They take turns picking stops in this order.</p>${cs.map((c, i) => `<div style="margin-top:20px"><div class="row"><h3>Crew ${i + 1}</h3>${i ? B('crewup', I('up') + 'Pick earlier', 'fix', c.id) : ''}</div>${T('v-c' + i, 'Crew name', i ? 'The home team' : 'The out-of-towners', c.name, 40)}${T('v-p' + i, 'First names, with commas between', 'Sam, Alex', c.people, 200)}</div>`).join('')}${cs.length < 6 ? `<div style="margin-top:12px">${B('morecrew', I('plus') + 'Add another crew')}</div>` : ''}`,
+    () => `<h2>How many stops?</h2><div class="five" style="grid-template-columns:repeat(6,minmax(0,1fr))">${[1, 2, 3, 4, 5, 6].map(n => `<button data-a="stops" data-v="${n}" class="${+D.max === n ? 'on' : ''}" aria-pressed="${+D.max === n}">${n}</button>`).join('')}</div><p class="soft">You can always end early.</p>`,
+    () => `<h2>Is the first stop chosen?</h2><p class="soft">If so, it starts sealed with your hint. If not, skip this and Crew 1 picks on the night.</p>${pickForm(D.first || {}, '')}`,
+    () => `<h2>Make it personal</h2>${T('v-title', 'Name of the night', 'Only the Finest', D.title, 40)}${T('v-line', 'Line for the invitation', 'Together again, at last', D.line)}${T('v-toast', 'Opening toast', 'To old friends and new shoes', D.toast)}<h3 style="margin-top:22px">Things to do during the night</h3><p class="soft small">Inside jokes, dares, traditions. The group votes on them.</p>${[0, 1, 2].map(i => T('v-i' + i, `Idea ${i + 1}`, SPARKS[i], (D.ideas || {})['i' + i] || '')).join('')}`,
+    () => `<h2>Does this look right?</h2>${summary(D, true)}`
+  ];
+  return `<div class="steps" role="img" aria-label="Step ${step + 1} of ${STEPS + 1}">${q.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div><section>${q[step]()}</section><div class="row">${B('prev', step ? 'Back' : 'Cancel')}${step < STEPS ? B('next', 'Next', 'on') : B('saveplan', editingPlan ? 'Save changes' : 'Save this booking', 'on')}</div>`;
+}
+function summary(p, secret) {
+  const row = (k, v) => v ? `<li><span><span class="soft small">${k}</span><br>${v}</span></li>` : '';
+  return `<ul class="list">${row('Host', esc(p.host))}${row('Occasion', esc(p.occasion))}${row('When', esc(whenText(p.when)))}${planCrews(p).filter(c => c.name || c.people).map((c, i) => row(`Crew ${i + 1}: ${esc(c.name)}`, people(c.people).map(esc).join(', ') || 'No names yet')).join('')}${row('Stops', +p.max || 6)}${p.first && p.first.pick ? row('First stop, secret until you arrive', esc([p.first.pick, p.first.addr].filter(Boolean).join(', '))) : row('First stop', 'Crew 1 picks on the night')}${row('Invitation', esc(p.line))}${row('Opening toast', esc(p.toast))}${row('Ideas', Object.values(p.ideas || {}).map(esc).join('<br>'))}</ul>`;
+}
+function planPage() {
+  const p = S.plan, nights = Object.entries(S.nights || {}).sort((a, b) => b[1] - a[1]);
+  return `${hero()}<section class="hot"><h2>${esc(p.title || 'Only the Finest')}</h2><p class="soft">${esc([p.occasion, whenText(p.when)].filter(Boolean).join(', ') || 'Booked and ready')}</p>${nights.length ? B('opennight', 'Open tonight’s game', 'go', nights[0][0]) : B('startplan', 'Start this night', 'go')}</section>
+  ${nights.length ? `<p class="mid">${B('startplan', 'Start a fresh game from this booking', 'plain')}</p>` : ''}<section><h3>The booking</h3>${summary(p, true)}<div class="row" style="margin-top:12px">${B('editplan', 'Change it')}${B('shareplan', I('share') + 'Send to the host')}</div></section>
+  <p class="soft small">This page is for the host. Guests get their own link once the night starts, so the first stop stays secret.</p><p class="mid">${B('home', 'Back to the start page', 'plain')}</p>`;
+}
+function collect() {
+  const has = id => !!$(id);
+  if (has('v-host')) D.host = val('v-host'); if (has('v-occ') && val('v-occ')) D.occasion = val('v-occ'); if (has('v-when')) D.when = val('v-when');
+  planCrews(D).forEach((c, i) => { if (has('v-c' + i)) { D.crews[c.id].name = val('v-c' + i); D.crews[c.id].people = val('v-p' + i); } });
+  if (has('k-pick')) { const pick = val('k-pick'), pl = place(); D.first = pick ? { pick, hint: val('k-hint'), ...pl } : null; }
+  if (has('v-title')) { D.title = val('v-title') || 'Only the Finest'; D.line = val('v-line'); D.toast = val('v-toast'); D.ideas = {}; for (let i = 0; i < 3; i++) if (val('v-i' + i)) D.ideas['i' + i] = val('v-i' + i); }
+  if (!editingPlan) mem.set('draft', { D, step });
+}
+function goStep(n) { step = n; found = null; const f = D.first; geo = n === 5 && f && typeof f.lat === 'number' ? { addr: f.addr, lat: f.lat, lon: f.lon } : null; render(true); scrollTo(0, 0); }
+// Everything a new game needs, built from the booking. Guests are placed as invited until they tap their name.
+function nightFrom(p) {
+  const at = Date.now(), n = { title: p.title || 'Only the Finest', now: 1, max: +p.max || 6, made: at, 'crews/away': { name: 'Far away', order: 99 } };
+  if (p.line) n.line = p.line; if (p.when) n.when = p.when; if (p.hopMin) n.hopMin = p.hopMin; if (p.need) n.need = p.need;
+  planCrews(p).filter(c => c.name || people(c.people).length).forEach((c, i) => { n['crews/' + c.id] = { name: c.name || people(c.people).join(' and '), order: i + 1 }; people(c.people).forEach(name => { n['players/p' + rid(12)] = { name, crew: c.id, wait: true }; }); });
+  people(p.away).forEach(name => { n['players/p' + rid(12)] = { name, crew: 'away', wait: true }; });
+  const c1 = planCrews(p)[0]; if (p.first && p.first.pick) n['stops/s1'] = { ...p.first, crew: c1.id, stage: 'guess', booked: true };
+  Object.values(p.ideas || {}).forEach((text, i) => { n['ideas/i' + rid(10)] = { text, by: p.host || 'The host', crew: 'host', at: at + i }; });
+  if (p.toast) n['toasts/t' + rid(10)] = { text: p.toast, by: p.host || 'The host', at, booked: true };
+  return n;
+}
+const cell = (ic, t, sub, a, v = '') => `<button class="cell" data-a="${a}" data-v="${esc(v)}">${I(ic)}<span>${t}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+const appCell = (ic, t, sub, href, web, copyText = '') => `<a class="cell" href="${esc(href)}" data-a="app" data-v="${esc(copyText)}" data-w="${esc(web)}" data-t="${esc(t)}">${I(ic)}<span>${t}<small>${sub}</small></span></a>`;
+const bar = (t, sub, back) => `<div class="bar">${back ? `<button data-a="sheet" data-v="home" aria-label="Back">${I('back')}</button>` : ''}<div><h2>${t}</h2>${sub ? `<p class="soft" style="margin:4px 0 0">${sub}</p>` : ''}</div><button data-a="shut" aria-label="Close">${I('x')}</button></div>`;
+function drawSheet() {
+  const d = $('sheet'); if (!sheet) { if (d.close) { if (d.open) d.close(); } else d.removeAttribute('open'); return; }
+  const st = G.stop(S, G.now(S)), where = st.addr || st.pick || '', fb = backup ? `<p class="mid small">${esc(backup.t)} didn’t open? <a href="${esc(backup.w)}" target="_blank" rel="noopener">Use the website</a></p>` : '';
+  if (sheet === 'go') d.innerHTML = bar(esc(st.pick), st.addr ? esc(st.addr) : 'No address yet, so apps may need you to search.') + `<div class="cells">${appCell('car', 'Uber', 'Opens the Uber app', uber(st), 'https://m.uber.com/', where)}${appCell('car', 'Lyft', 'Opens the Lyft app', lyft(st), 'https://ride.lyft.com/', where)}${appCell('map', apple ? 'Apple Maps' : 'Maps', 'Directions from here', maps(st), 'https://www.google.com/maps/dir/?api=1&destination=' + enc(where), where)}${cell('copy', 'Copy the address', '', 'copyaddr', where)}</div>${fb}`;
+  if (sheet === 'home') {
+    const list = mem.get('rides') || [];
+    d.innerHTML = bar('Get a ride', 'Nobody drives after drinks.') + `<div class="cells">${appCell('car', 'Uber', 'Opens the Uber app', uber(), 'https://m.uber.com/')}${appCell('car', 'Lyft', 'Opens the Lyft app', lyft(), 'https://ride.lyft.com/')}${cell('msg', 'Ask someone to pick us up', 'Choose anyone in your phone', 'askride')}</div>
+    <h3 style="margin:18px 4px 0">Phone a ride</h3><div class="cells">${list.map((c, i) => `<div class="cell"><span>${esc(c.name)}<small>${esc(c.tel)}</small><button class="plain small" style="min-height:44px;padding:0" data-a="unride" data-v="${i}">Remove</button></span><a class="round" href="${esc('sms:' + cleanTel(c.tel) + (apple ? '&' : '?') + 'body=' + enc(pickupText()))}" aria-label="Text ${esc(c.name)}">${I('msg')}</a><a class="round" href="tel:${esc(cleanTel(c.tel))}" aria-label="Call ${esc(c.name)}">${I('phone')}</a></div>`).join('')}${cell('plus', list.length ? 'Add another person' : 'Add your ride', 'From your contacts. Stays on this phone', 'addride')}</div>${fb}`;
+  }
+  if (sheet === 'ask') { const q = ASK[asking](); d.innerHTML = bar(q.t, q.sub) + `<div style="padding:6px 4px">${B('doit', q.yes, 'go')}<div class="mid" style="margin-top:8px">${B('shut', 'Never mind', 'plain')}</div></div>`; }
+  if (sheet === 'add') d.innerHTML = bar('Add your ride', '', true) + `${apple ? '<p class="soft">Tap a box below. Above the keyboard, tap <b>AutoFill Contact</b>, then <b>Other Contact</b>, and choose your person.</p>' : ''}
+    <form id="addform" autocomplete="on"><label for="r-name">Name</label><input id="r-name" name="name" autocomplete="name" maxlength="40" placeholder="Name"><label for="r-tel">Phone</label><input id="r-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="Phone number"><button class="go" type="submit">Save</button></form><p class="mid small soft">Saved on this phone only. Nobody else in the game sees it.</p>`;
+  if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+}
+function pickForm(st, save) {
+  return `<section>${F('k-pick', 'Where are we going?', 'Name of the place', st.pick)}${F('k-addr', 'Address', 'Street and town, or paste it', st.addr).replace('maxlength="90"', 'maxlength="160"')}
+  <div style="margin-top:8px">${B('findaddr', found === 'busy' ? 'Looking…' : 'Find the address')}</div>${Array.isArray(found) ? found.length ? found.map((f, i) => `<button class="hit" data-a="useaddr" data-v="${i}">${esc(f.name)}<br><span class="soft small">${esc(f.addr)}</span></button>`).join('') + '<p class="small soft">Search by <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>' : '<p class="soft">Couldn’t find it. Add the town and try again, or paste the address from your maps app.</p>' : ''}
+  ${F('k-hint', 'One hint for the guessers', 'Fine dining, if you squint', st.hint)}${save}</section>`;
+}
+async function search(t) {
+  const near = await new Promise(ok => { const w = whereNow(); if (w && coords(w)) return ok(w); if (!navigator.geolocation) return ok(null); setTimeout(() => ok(null), 9000); navigator.geolocation.getCurrentPosition(p => ok({ lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2) }), () => ok(null), { timeout: 8000, maximumAge: 6e5 }); });
+  const get = async u => { const c = new AbortController(), k = setTimeout(() => c.abort(), 7000); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw 0; return await r.json(); } finally { clearTimeout(k); } };
+  const line = a => [[a.house_number || a.housenumber, a.road || a.street].filter(Boolean).join(' '), a.village || a.town || a.city || a.hamlet || a.county, a.state].filter(Boolean).join(', ');
+  try {
+    const box = near ? `&viewbox=${near.lon - .5},${near.lat + .4},${near.lon + .5},${near.lat - .4}` : '';
+    const r = await get(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=4${box}&q=${enc(t)}`);
+    if (r.length) return r.map(x => ({ name: x.name || line(x.address || {}), addr: line(x.address || {}) || x.display_name, lat: +x.lat, lon: +x.lon }));
+  } catch {}
+  try {
+    const r = await get(`https://photon.komoot.io/api/?limit=4${near ? `&lat=${near.lat}&lon=${near.lon}` : ''}&q=${enc(t)}`);
+    return r.features.map(x => ({ name: x.properties.name || line(x.properties), addr: line(x.properties), lat: x.geometry.coordinates[1], lon: x.geometry.coordinates[0] }));
+  } catch { return []; }
+}
+
+// ── The pictures: Flower City meets Flour City, holiday lights, and one glass per stop ──
+function hero() {
+  const G4 = ['#f3d687', '#e6bd55', '#cf9f3a', '#fbeecb'];
+  // A lilac bloom: rows of small four-petal flowers, wide at the base and narrow at the tip.
+  const lilac = (x, y, a, z) => { let o = '', k = 0; for (let row = 0; row < 8; row++) { const n = [5, 6, 6, 5, 4, 3, 2, 1][row]; for (let i = 0; i < n; i++, k++) { const fx = (i - (n - 1) / 2) * 11 + (row % 2 ? 2 : -2), fy = -row * 11 - Math.abs(i - (n - 1) / 2) * -2.5, c = G4[(k * 7 + row) % 4]; o += `<g transform="translate(${fx.toFixed(1)} ${fy.toFixed(1)}) rotate(${k * 23 % 90})"><path d="M0 0C-5-3-5-8 0-8S5-3 0 0C3-5 8-5 8 0S3 5 0 0C5 3 5 8 0 8S-5 3 0 0C-3 5-8 5-8 0S-3-5 0 0z" fill="${c}"/><circle r="1.6" fill="#7a5616"/></g>`; } } return `<g transform="translate(${x} ${y}) rotate(${a}) scale(${z})"><path d="M0 50V-70" stroke="#4c6b3c" stroke-width="4"/>${o}</g>`; };
+  const wheat = (x, y, a, z) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${z})"><path d="M0 40Q-4-30 0-92" stroke="#b98a2e" stroke-width="3" fill="none"/>${[0, 1, 2, 3, 4, 5].map(i => `<g transform="translate(0 ${-42 - i * 11})"><path d="M0 0C-12-2-14-12-9-19C-2-15 1-8 0 0z" fill="#e6bd55"/><path d="M0 0C12-2 14-12 9-19C2-15-1-8 0 0z" fill="#c7962f"/><path d="M-9-19l-5-13M9-19l5-13" stroke="#e6bd55" stroke-width="1.3"/></g>`).join('')}<path d="M0-100c-6-6-6-14 0-20c6 6 6 14 0 20z" fill="#f3d687"/></g>`;
+  const leaf = (x, y, a, c) => `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0C-20-10-19-34 0-48C19-34 20-10 0 0z" fill="${c}"/><path transform="translate(${x} ${y}) rotate(${a})" d="M0-3V-40" stroke="#8fae7a" stroke-width="1.4"/>`;
+  const berry = (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="#d0303f"/><circle cx="${x - 2}" cy="${y - 2}" r="1.8" fill="#ffb9b4"/>`;
+  return `<svg id="hero" viewBox="0 0 390 268" role="img" aria-label="Golden lilacs and wheat in a Rochester flour sack tied with a red Christmas bow"><g fill="#fbf5e6">${[[28, 40, 2], [62, 96, 3], [22, 150, 2.4], [96, 28, 2], [300, 22, 2.6], [352, 62, 3], [334, 128, 2], [368, 176, 2.6], [48, 208, 2], [318, 214, 2.4], [130, 14, 1.6], [250, 10, 2]].map(([x, y, q]) => `<circle cx="${x}" cy="${y}" r="${q}" opacity=".75"/>`).join('')}</g>
+  <ellipse cx="195" cy="254" rx="104" ry="10" fill="#000"/>${wheat(140, 146, -46, .92)}${wheat(152, 140, -27, 1)}${wheat(250, 146, 46, .92)}${wheat(238, 140, 27, 1)}${leaf(152, 142, -66, '#21492f')}${leaf(238, 142, 66, '#21492f')}${leaf(166, 134, -38, '#2f6b45')}${leaf(224, 134, 38, '#2f6b45')}${lilac(162, 112, -20, .82)}${lilac(228, 112, 20, .82)}${lilac(195, 108, 0, 1.02)}${leaf(178, 146, -50, '#2f6b45')}${leaf(212, 146, 50, '#2f6b45')}${berry(150, 134)}${berry(161, 141)}${berry(240, 134)}${berry(229, 141)}
+  <path d="M148 142q47 14 94 0l-6 24c22 20 28 66 14 84q-55 9-110 0c-14-18-8-64 14-84z" fill="#efe3c4"/><path d="M242 142l-6 24c22 20 28 66 14 84q-20 4-40 5c22-22 20-66 6-88q14-2 26-25z" fill="#cdbb8d"/><path d="M160 178q-13 30-7 62" stroke="#fffaf0" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <g text-anchor="middle" font-family="Gloock,Georgia,serif" fill="#171208"><text x="195" y="224" font-size="30">ROC</text><text x="195" y="239" font-size="12">Finest flour</text></g><path d="M165 245h60" stroke="#a87a24" stroke-width="2"/>
+  <path d="M152 160q43 13 86 0v11q-43 13-86 0z" fill="#d0303f"/><path d="M192 170l-27 20 12 1 3 9 16-26zM198 170l27 20-12 1-3 9-16-26z" fill="#a51f30"/><path d="M194 168C172 142 146 150 150 168S176 186 194 170zM196 168C218 142 244 150 240 168S214 186 196 170z" fill="#e04a55"/><path d="M190 168q-16-9-30 0M200 168q16-9 30 0" stroke="#a51f30" stroke-width="2.500" fill="none"/><circle cx="195" cy="169" r="8.500" fill="#d0303f"/></svg>`;
+}
+function lights() {
+  const w = [], n = 11; for (let i = 0; i < n; i++) { const x = 17.500 + i * 35.500, y = 8 + 9 * Math.sin((x % 130) / 130 * Math.PI); w.push(`<g transform="translate(${x} ${y.toFixed(1)})"><rect x="-2.500" y="-1" width="5" height="5" rx="1" fill="#8a6420"/><path class="tw" style="animation-delay:${(i * .37 % 1.8).toFixed(2)}s" d="M-4 4h8c2 6-1 11-4 13c-3-2-6-7-4-13z" fill="${['#e6bd55', '#e04a55', '#3da56f'][i % 3]}"/></g>`); }
+  return `<svg class="lights" viewBox="0 0 390 36" aria-hidden="true"><path d="M0 7${[0, 1, 2].map(i => `Q${65 + i * 130} 27 ${130 + i * 130} 7`).join('')}" stroke="#6e5a30" stroke-width="2" fill="none"/>${w.join('')}</svg>`;
+}
+function glasses() {
+  const n = G.max(S), cur = G.now(S), w = 390 / n;
+  return `<svg id="glasses" viewBox="0 0 390 88" role="img" aria-label="${S.over ? 'The night is done' : `Stop ${cur} of ${n}`}">${Array.from({ length: n }, (_, i) => {
+    const k = i + 1, st = G.stage(S, k), x = w * i + w / 2, rt = st === 'done' && G.rating(S, k), live = !S.over && k === cur && st !== 'done';
+    return `<g transform="translate(${x} 0)"><path d="M-23 10c0 20 9 29 23 29s23-9 23-29z" fill="${st === 'done' ? COLORS[i] : '#26211a'}"/>${live ? `<path class="live" d="M-21 20c3 13 10 19 21 19s18-6 21-19z" fill="${COLORS[i]}"/>` : ''}<path d="M-23 10c0 20 9 29 23 29s23-9 23-29zM0 39v17M-12 57h24" stroke="${live ? '#e6bd55' : '#a8956a'}" stroke-width="${live ? 3 : 2}" stroke-linecap="round" fill="none"/><text y="79" text-anchor="middle" font-family="Gloock,Georgia,serif" font-size="${rt || live ? 21 : 17}" fill="${rt || live ? '#e6bd55' : '#cdbf9f'}">${rt ? rt.score.toFixed(1) : k}</text></g>`;
+  }).join('')}</svg>`;
+}
+const HOW = `<section><details id="d-how"><summary>How does this work?</summary><p>One crew secretly picks the next place. Everyone else guesses where.</p><p>You go, have a drink of any kind, then rate the place.</p><p>The best places make the list. The rest are beneath us.</p></details></section>`;
+
+// ── Screens ──
+let door = false; // false: choose a game. true: the night-out start page.
+function games() {
+  return `${hero()}${mem.get('last') ? `<section class="hot"><h2>Welcome back</h2>${B('resume', 'Return to your night', 'go')}</section>` : ''}<section><h2>What are we playing?</h2><div class="cells">${cell('tonight', 'A night out', 'Secret stops, guesses and ratings for friends', 'nightout')}<a class="cell" href="impostor/">${I('crews')}<span>Family time: Impostor<small>One of you doesn’t know the word</small></span></a></div></section><p class="mid soft">Start it, then put the phones away.</p>`;
+}
+function start() {
+  if (!door && !framed) return games();
+  const db = mem.get('db') || '', on = DEFAULT_DB || framed;
+  return `${framed ? '' : `<p>${B('backdoor', I('back') + 'All games', 'plain')}</p>`}${hero()}${framed ? '' : `<section><h2>Book a night</h2><p class="soft">Answer a few questions once. The crews, guests and first stop are saved, ready to load.</p>${B('book', mem.get('draft') ? 'Finish your booking' : 'Start the interview', 'go')}<div class="mid">${B('sharebook', 'Send the interview to someone', 'plain')}</div></section>${(mem.get('bookings') || []).length ? `<section><h2>Your bookings</h2><div class="cells">${mem.get('bookings').map(b => cell('finest', esc(b.title), esc(b.sub), 'openplan', b.hash)).join('')}</div></section>` : ''}`}<section>${framed ? '' : '<details id="d-quick"><summary>Quick start without a booking</summary>'}<p class="soft">You set it up once. Everyone else just opens your link.</p>
+  ${F('n-me', 'Your name', 'Capn')}
+  ${Array.from({ length: crewCount }, (_, i) => F('n-c' + i, i ? `Crew ${i + 1}` : 'Crew 1, picks the first stop', i ? 'The home team' : 'The out-of-towners')).join('')}
+  ${crewCount < 6 ? B('addcrew', 'Add another crew', 'plain') : ''}
+  <label for="n-mine">Your crew</label><select id="n-mine">${Array.from({ length: crewCount }, (_, i) => `<option value="${i}"${i === 1 ? ' selected' : ''}>Crew ${i + 1}</option>`).join('')}</select>
+  ${on ? '' : F('n-db', 'Firebase database address', 'https://your-project-default-rtdb.firebaseio.com', db, 'inputmode="url" maxlength="200"')}
+  ${framed ? '' : B('create', 'Start and get the link', 'go')}
+  ${(mem.get('practice') || {}).crews ? B('contpractice', 'Continue the practice game', 'plain') : ''}${B('practice', framed ? 'Try it on this phone' : 'Practice first, on this phone only', framed ? 'go' : 'plain')}
+  ${framed ? '<p class="small soft">This is the practice copy. It stays on this phone and doesn’t sync.</p>' : '</details>'}</section>`;
+}
+function join() {
+  return `${hero()}<section><h2 class="mid">${S.crews ? 'Your presence is requested' : loaded ? 'Nothing here yet' : 'Finding the party…'}</h2>
+  ${link === 'denied' ? '<p>The database is refusing this page. Whoever set it up needs to publish the rules.</p>' : !S.crews ? `<p class="soft">${loaded ? 'This link has no night behind it. Ask for a fresh one.' : 'One moment. This can take longer on weak signal.'}</p>` : `<p class="soft mid">${S.when ? `<b>${esc(whenText(S.when))}</b><br>` : ''}${S.line ? esc(S.line) : 'Flower City. Flour City. Only the finest.<br>Black tie optional, ugly sweater welcome.'}</p>${(() => { const inv = Object.entries(S.players || {}).filter(([, p]) => p.wait); return inv.length ? `<h3 class="mid" style="margin-top:18px">Tap your name</h3>${inv.map(([id, p]) => B('iam', esc(p.name), 'pick on', id)).join('')}<h3 class="mid" style="margin-top:28px">Not listed?</h3>` : ''; })()}${F('j-me', '1. Type your first name', 'First name')}
+  <p style="font-weight:600;margin-top:18px">2. Tap who you’re with</p>${G.crews(S).filter(c => c.id !== 'away').map(c => B('join', esc(c.name), 'pick on', c.id)).join('')}${B('join', 'I’m far away, playing along', 'pick', 'away')}<p class="small soft">That’s it. No account, no app.</p>`}</section>${S.crews ? `<section><details id="d-iam"><summary>Already playing? Find your name</summary>${Object.entries(S.players || {}).filter(([, p]) => !p.wait).map(([id, p]) => B('iam', esc(p.name), 'pick', id)).join('')}</details></section>${HOW}` : ''}`;
+}
+
+function reveal(n) {
+  const st = G.stop(S, n), gs = G.guesses(S, n), h = G.hop(S, n);
+  if (!gs.length && !h) return '';
+  return `<section><h3>How the guessing went</h3><ul class="list">${gs.map(g => `<li><span>${esc(g.name)} said <b>${esc(g.text)}</b></span>${away() ? `<span class="tag ${g.right ? 'y' : ''}">${g.right ? 'Got it' : 'Nope'}</span>` : B('right', g.right ? 'Got it' : 'Nope', g.right ? 'on' : '', g.pid)}</li>`).join('') || '<li><span class="soft">No guesses this time.</span></li>'}</ul>
+  ${h ? `<p class="soft">${h.drive ? (h.ok ? `Close pick by the map: +${G.PTS.hop} for ${esc(names(n))}.` : 'Longer drive, no bonus.') : h.min ? `Got here in ${h.min} min. ${h.ok ? `Close pick: +${G.PTS.hop} for ${esc(names(n))}.` : 'No close-pick bonus.'}` : ''}</p>` : ''}</section>`;
+}
+
+function tonight() {
+  if (S.over) return finale();
+  const n = G.now(S), st = G.stop(S, n), stage = G.stage(S, n), pk = G.picker(S, n), mine = me().crew === (pk || {}).id, who = esc(names(n)), first = n === 1, peeked = !!(st.peek || {})[pid], run = mine || helping === n;
+  const gs = G.guesses(S, n), myG = ((S.guesses || {})['s' + n] || {})[pid]; let h = '';
+  // One crew runs each stop. Everyone else sees who they are waiting on.
+  const lead = (html, wait) => away() ? '' : run ? html : `<p class="soft mid">${wait}</p>${B('helper', 'Do it for them', 'pick')}`;
+  if (stage === 'plan') h = run ? `<section class="hot"><h2>${mine ? `Stop ${n} is yours` : `Picking stop ${n} for ${who}`}</h2><p class="soft">Pick a place and keep it secret. Nobody sees it until you arrive.</p></section>${pickForm({}, B('seal', 'Lock in our secret place', 'go'))}`
+    : `<section class="hot"><h2>${who} ${/s$/i.test(names(n)) ? 'are' : 'is'} choosing stop ${n}</h2><p class="soft">Nothing for you to do. Look distinguished and merry.</p></section>${away() ? `<section><h3>Here with the group?</h3><p class="soft">Tap your crew to join in.</p>${G.crews(S).filter(c => c.id !== 'away').map(c => B('imhere', esc(c.name), 'pick', c.id)).join('')}</section>` : `<section><h3>Is it really your turn?</h3>${B('claim', 'My crew is picking this one', 'go')}${B('helper', 'Do it for them', 'pick')}</section>`}`;
+  if (stage === 'guess') h = `<section class="hot"><p class="soft">A hint from ${who}</p><h2>${st.hint ? `“${esc(st.hint)}”` : 'No hint. How mysterious.'}</h2></section>
+    ${mine && editing ? pickForm(st, B('savepick', 'Save changes', 'go')) : ''}<section>${mine ? `<h3>Your secret place</h3>${rideTo(st)}${editing ? '' : B('editpick', st.addr ? 'Change it' : 'Add the address', st.addr ? 'plain' : '')}<p class="soft">${gs.length} ${gs.length === 1 ? 'guess' : 'guesses'} in. If nobody gets it, you win ${G.PTS.stumped} points. Reveal nothing.</p>` : peeked ? `<h3>You’ve seen it. Say nothing.</h3>${rideTo(st)}<p class="soft">${myG ? `Your guess stays: ${esc(myG)}.` : 'No guess for you this round.'}</p>` : `<h3>Where are we headed?</h3>${F('g-t', 'Your best guess', 'Name of the place', myG || '')}${B('guess', myG ? 'Change my guess' : 'Send my guess', 'go')}<p class="soft">${myG ? `You said ${esc(myG)}. ` : ''}Get it right and your crew wins ${G.PTS.guess} points.</p>${away() ? '' : B('peek', 'I need the address. Ends my guessing', 'plain')}`}</section>
+    ${lead(first ? `<section><h3>Everyone here?</h3>${B('arrive', 'We’re all here, reveal it', 'go')}</section>` : `<section><h3>Time to go? How are you getting there?</h3>${B('leave', I('walk') + 'Walking', 'pick on', 'walk')}${B('leave', I('car') + 'Uber, Lyft or cab', 'pick on', 'ride')}${B('leave', I('car') + 'Someone sober is driving, short trip', 'pick on', 'near')}${B('leave', I('car') + 'Someone sober is driving, longer trip', 'pick on', 'far')}<p class="soft small">Picking somewhere within ${S.hopMin || 15} minutes wins ${G.PTS.hop} points. For a drive, go by the map’s estimate. No rushing.</p></section>`, first ? `${who} will reveal it once everyone’s there.` : `${who} will tap when it’s time to go.`)}`;
+  if (stage === 'travel') h = `<section class="hot"><h2>Your carriage awaits</h2><p class="soft">${esc(MODES[st.mode] || '')}. Guessing is closed. Get your coats and pay the tab.</p></section>${away() ? '<section><p>They’re between stops. Good time to send an idea for when they land.</p></section>' : `<section>${mine || peeked ? rideTo(st) : B('peek', 'Show me the address')}</section>`}${lead(B('arrive', 'We’ve arrived, reveal it', 'go'), `${who} will reveal it when you arrive.`)}`;
+  if (stage === 'here') h = `<section class="hot"><p class="soft">Welcome to stop ${n}</p><h2>${esc(st.pick)}</h2><p class="soft">Order something. Anything counts, zero-proof too. Then phones away and pinkies up.</p></section>${lead(`<section><h3>Finishing up?</h3>${B('stage', 'Time to rate it', 'go', 'vote')}</section>`, `${who} will start the ratings when you’re finishing up.`)}${reveal(n)}${away() ? '' : `<section><details id="d-late"><summary>Still on your way? Get the address</summary>${rideTo(st)}</details></section>`}`;
+  if (stage === 'vote') {
+    const r = ((S.ratings || {})['s' + n] || {})[pid] || {}, all = out(), inn = all.filter(([p]) => G.CATS.every(c => (((S.ratings || {})['s' + n] || {})[p] || {})[c])).length, full = G.CATS.every(c => r[c]), left = G.CATS.filter(c => !r[c]).length;
+    h = `<section class="hot"><h2>${esc(st.pick)}: was it the finest?</h2><p class="soft">${inn} of ${all.length} votes in</p></section>` + (away() ? '<section><p>Only people in the room rate the room. Result coming up.</p></section>'
+      : `<section><p class="soft">Tap one number in each row.</p>${G.CATS.map(c => `<h3 style="margin-top:14px">${FUN[c]}</h3><div class="five" role="group" aria-label="${FUN[c]}">${[1, 2, 3, 4, 5].map(v => `<button data-a="rate" data-v="${c}:${v}" class="${r[c] === v ? 'on' : ''}" aria-pressed="${r[c] === v}">${v}</button>`).join('')}</div>`).join('')}<div class="ends small soft"><span>1 is ghastly</span><span>5 is the finest</span></div></section>
+      ${full ? `<section class="dark"><h2>Thank you. Phones away.</h2><p class="soft">Your vote is saved.${inn < all.length ? ` Waiting on ${all.length - inn}.` : ''}</p></section>` : left < 4 ? `<p class="mid soft">${left} more to tap</p>` : ''}${lead(B('close', inn < all.length ? `Finish with ${inn} of ${all.length} votes` : 'Everyone’s voted. See the score', 'go', n), `${who} will show the score when everyone’s voted.`)}`);
+  }
+  const last = n > 1 && ['plan', 'guess'].includes(stage) && G.rating(S, n - 1);
+  const on = G.ideas(S).filter(i => i.state === 'on');
+  return glasses() + (last ? `<p class="mid"><b>${esc(G.stop(S, n - 1).pick)}</b> scored <b class="num">${last.score.toFixed(1)}</b></p>` : '') + h
+    + (on.length ? `<section><h3>Happening now</h3><ul class="list">${on.map(i => `<li><span>${esc(i.text)} <span class="soft small">from ${esc(i.by)}</span></span>${away() ? '' : B('idea', 'Done', '', i.id + ':done')}</li>`).join('')}</ul></section>` : '') + (away() ? '' : rideHome()) + toasts();
+}
+function toasts() {
+  const t = Object.values(S.toasts || {}).sort((a, b) => b.at - a.at).slice(0, 5);
+  return `<section>${t.length ? `<h3>Toasts</h3><ul class="list" style="margin-bottom:8px">${t.map(x => `<li><span>“${esc(x.text)}” <span class="soft small">${esc(x.by)}</span></span></li>`).join('')}</ul>` : ''}<details id="d-toast"><summary>Raise a toast</summary>${F('t-t', 'Everyone sees this', 'To the ones who drove four hours')}<div style="margin-top:10px">${B('toast', 'Send it')}</div></details></section>`;
+}
+function ideasTab() {
+  const all = G.ideas(S), li = i => `<li><span>${esc(i.text)}<br><span class="soft small">${esc(i.by)}, ${i.state === 'open' ? `${i.up} yes, ${i.down} no` : i.state === 'on' ? 'voted in' : 'done, +' + G.PTS.idea}</span></span>${i.state === 'open' ? `<button class="fix ${((i.votes || {})[pid]) > 0 ? 'on' : ''}" data-a="vote" data-v="${esc(i.id)}:1">Yes</button><button class="fix ${((i.votes || {})[pid]) < 0 ? 'on' : ''}" data-a="vote" data-v="${esc(i.id)}:-1">No</button>` : i.state === 'on' && !away() ? B('idea', 'Done', 'fix', i.id + ':done') + B('idea', 'Drop', 'fix', i.id + ':off') : ''}</li>`;
+  const grp = (s, t) => { const x = all.filter(i => i.state === s); return x.length ? `<section><h3>${t}</h3><ul class="list">${x.map(li).join('')}</ul></section>` : ''; };
+  return `<h2>Got an idea?</h2><p class="soft">Suggest something for the group to do. If enough people say yes, it’s happening.</p><section>${F('i-t', 'Your idea', 'Everyone orders in a posh accent')}<div class="row" style="margin-top:10px">${B('addidea', 'Ask everyone', 'on')}${B('spark', 'Think of one for me')}</div></section>${grp('on', 'Happening now')}${grp('open', 'Up for a vote')}${grp('done', 'Done')}${all.length ? '' : '<p class="soft">Nothing yet. First idea gets the attention.</p>'}`;
+}
+function finestList() {
+  const r = G.ranking(S);
+  return r.length ? r.map(x => `<section class="${x.verdict === 'finest' ? 'hot' : ''}"><div class="row"><h3 style="flex:1">${esc(x.name)}</h3><span class="num fix" style="color:inherit">${x.score.toFixed(1)}</span></div><p class="small">Fun ${x.fun.toFixed(1)}, venue ${x.venue.toFixed(1)}, drink ${x.drink.toFixed(1)}, finest ${x.finest.toFixed(1)}</p><p class="small">${x.verdict === 'finest' ? '<b>Only the finest</b>' : x.verdict === 'out' ? '<b>Beneath us. Off the list</b>' : 'Waiting on the line'}, picked by ${esc((x.crew || {}).name)}</p>${G.stop(S, x.n).addr ? `<p class="small"><a href="${esc(maps(G.stop(S, x.n)))}" target="_blank" rel="noopener">${esc(G.stop(S, x.n).addr)}</a></p>` : ''}</section>`).join('') : '<p class="soft">Rated stops land here, best first.</p>';
+}
+function lineCard() {
+  const l = G.line(S), m = (S.lines || {})[pid];
+  return `<section class="dark"><h3>How fine is fine enough?</h3><p>${l ? `Right now a place needs <b class="num">${l.at.toFixed(1)}</b> to stay on the list. That’s the middle of ${l.votes} ${l.votes === 1 ? 'vote' : 'votes'}.` : 'What score does a place need to earn a return visit? Everyone picks, the middle answer wins.'}</p>${away() ? '' : `<div class="five">${[5, 6, 7, 8, 9].map(v => `<button data-a="line" data-v="${v}" class="${m === v ? 'on' : ''}" aria-pressed="${m === v}">${v}</button>`).join('')}</div>`}</section>`;
+}
+const finestTab = () => `<h2>The finest list</h2><p class="soft">Scores are out of 10. “Only the finest” counts double.</p>${finestList()}${lineCard()}${G.ranking(S).length ? B('copyres', I('share') + 'Share the results') : ''}`;
+function board() {
+  const p = G.points(S);
+  return G.crews(S).map(c => ({ ...c, pts: p.totals[c.id] })).sort((a, b) => b.pts - a.pts);
+}
+function finale() {
+  const b = board(), top = b.filter(c => c.pts === b[0].pts).map(c => c.name).join(' and '), r = G.ranking(S)[0];
+  return `${hero()}${glasses()}<section class="hot"><h2>${r ? `${esc(r.name)} takes the night` : 'That’s the night'}</h2><p class="soft">${r ? `${r.score.toFixed(1)} out of 10. ` : ''}Top of the points: ${esc(top)}.</p></section>${lineCard()}${finestList()}${B('copyres', I('share') + 'Share the results', 'go')}<p class="soft">Get everyone home safe: walk, ride or sober driver.</p>${away() ? '' : rideHome()}${toasts()}`;
+}
+function orderCard() {
+  const n = G.now(S), m = G.max(S), edit = !away() && isHost(), cs = G.crews(S).filter(c => c.id !== 'away');
+  if (S.over) return '';
+  return `<section><h3>Who picks next</h3><ul class="list">${Array.from({ length: m - n + 1 }, (_, i) => n + i).map(k => { const c = G.picker(S, k) || {}; return `<li><span>Stop ${k}${k === n ? ' <span class="tag y">Now</span>' : ''}</span>${edit ? `<select id="o-${k}" data-c="pick${k}" aria-label="Who picks stop ${k}" style="width:66%;margin:0;padding-inline:10px;font-size:16px">${cs.map(x => `<option value="${esc(x.id)}"${x.id === c.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : `<b>${esc(c.name)}</b>`}</li>`; }).join('')}</ul></section>`;
+}
+function resetTools(n) {
+  const b = S.backup, people = Object.entries(S.players || {}).filter(([id]) => id !== pid);
+  return `<h3 style="margin-top:14px">Something went wrong?</h3><div class="cells">${cell('undo', 'Undo one step', 'Goes back to the screen before', 'back')}${cell('x', `Redo stop ${n}`, 'Clears its place, guesses and ratings', 'ask', 'stop')}${cell('x', 'Clear the guesses', `Everyone guesses stop ${n} again`, 'ask', 'guesses')}${cell('x', 'Clear the ratings', `Everyone rates stop ${n} again`, 'ask', 'ratings')}${cell('x', 'Start the whole night over', 'Keeps crews, people and ideas', 'ask', 'night')}${b ? cell('undo', 'Bring back what was cleared', esc(`${b.label}, by ${b.by}`), 'ask', 'restore') : ''}</div>
+  ${people.length ? `<label for="h-who">Fix a person</label><select id="h-who">${people.map(([id, p]) => `<option value="${esc(id)}">${esc(p.name)}, ${esc(crewName(p.crew))}</option>`).join('')}</select><label for="h-to">Move them to</label><select id="h-to">${G.crews(S).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><div class="row" style="margin-top:8px">${B('moveperson', 'Move them')}${B('ask', 'Remove them', '', 'person')}</div>` : ''}
+  <div class="cells" style="margin-top:18px">${cell('lock', S.lock && isHost() && S.lock === pid ? 'Host tools are locked to you' : 'Lock host tools to me', S.lock === pid ? 'Tap to share them again' : 'Nobody else can reset or run other crews’ stops', 'lock')}</div>`;
+}
+function crewsTab() {
+  const p = G.points(S), who = c => Object.entries(S.players || {}).filter(([, x]) => x.crew === c).map(([id, x]) => x.wait ? `${x.name}, invited` : `${x.name}, ${titleOf(id)}`), n = G.now(S);
+  return `<h2>Crews</h2><section><ul class="list">${board().map(c => `<li><span><b>${esc(c.name)}</b><br><span class="soft small">${who(c.id).map(esc).join('<br>') || 'Nobody yet'}</span></span><span class="num">${c.pts}</span></li>`).join('')}</ul>${p.log.length ? `<details><summary>Where the points came from</summary><ul class="list">${p.log.map(l => `<li><span>${esc(crewName(l.crew))}<br><span class="soft small">${esc(l.why)}</span></span><b>${l.pts > 0 ? '+' : ''}${l.pts}</b></li>`).join('')}</ul></details>` : ''}</section>
+  ${orderCard()}
+  ${host ? `<section><h3>Bring people in</h3>${qr(shareLink())}<p class="soft">Scan it, or send the link. Works from anywhere.</p>${B('sharelink', I('share') + 'Invite people', 'go')}<div class="mid">${B('copylink', 'Copy the link', 'plain')}</div></section><section><details id="d-hs"><summary>Keep it on your Home Screen</summary><p>${apple ? 'In Safari, tap the Share button, then <b>Add to Home Screen</b>.' : 'In your browser’s menu, tap <b>Add to Home screen</b>.'} It opens full screen, like an app.</p><p class="soft">The first time, tap <b>Already playing?</b> and choose your name.</p></details></section>` : '<section><h3>Practice night</h3><p class="soft">This copy lives on this phone only.</p>' + B('quit', 'Clear it and start over') + '</section>'}
+  ${away() || !isHost() ? '' : `<section><details id="d-run"><summary>Host tools: fix or change things</summary>
+  <p class="soft">Changes hit every phone right away.</p>
+  ${resetTools(n)}
+  <h3 style="margin-top:22px">Change the night</h3><div style="margin-top:8px">${S.over ? B('reopen', 'Reopen the night') : B('end', 'End the night here')}</div>
+  <label for="h-max">Number of stops</label><select id="h-max" data-c="max">${[1, 2, 3, 4, 5, 6].filter(x => x >= n).map(x => `<option${x === G.max(S) ? ' selected' : ''}>${x}</option>`).join('')}</select>
+  <label for="h-need">Votes an idea needs</label><select id="h-need" data-c="need">${[1, 2, 3, 4, 5, 6].map(x => `<option${x === (S.need || 3) ? ' selected' : ''}>${x}</option>`).join('')}</select>
+  <label for="h-hop">Close-pick limit, minutes</label><select id="h-hop" data-c="hopMin">${[10, 15, 20, 30].map(x => `<option${x === (S.hopMin || 15) ? ' selected' : ''}>${x}</option>`).join('')}</select>
+  ${F('h-name', `Fix the name of stop ${n}`, 'Leave blank to keep it')}${B('rename', 'Save the name')}
+  <label for="h-ac">Give or take points</label><select id="h-ac">${G.crews(S).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>${F('h-why', 'What for?', 'Best toast of the night')}<div class="row" style="margin-top:8px">${B('adj', '+1', '', 1)}${B('adj', '+3', '', 3)}${B('adj', '−1', '', -1)}</div>
+  ${F('h-new', 'Add a crew', 'Late arrivals')}${B('newcrew', 'Add them')}
+  ${host ? `<h3 style="margin-top:22px">Use this again</h3><p class="soft">Saves the crews, names and settings as a booking.</p>${B('savesetup', 'Save this setup')}` : ''}${host ? B('reload', 'Load the newest version on every phone', 'plain') : ''}</details></section>`}
+  <section><details id="d-me"><summary>You’re ${esc(me().name)}, ${titleOf(pid)}</summary>${F('m-n', 'Name', '', me().name)}<label for="m-c">Crew</label><select id="m-c">${G.crews(S).map(c => `<option value="${esc(c.id)}"${c.id === me().crew ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select><div style="margin-top:10px">${B('saveme', 'Save')}</div></details><p class="small soft">Anyone with the link can see and change this night. Version ${VERSION}.</p>${host ? B('home', 'Back to the start page', 'plain') : ''}</section>`;
+}
+function qr(t) { const m = window.makeQR(t); if (!m) return ''; const n = m.length + 8; let d = ''; m.forEach((r, y) => r.forEach((v, x) => { if (v) d += `M${x + 4} ${y + 4}h1v1h-1z`; })); return `<svg class="qr" viewBox="0 0 ${n} ${n}" role="img" aria-label="QR code for tonight's link" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n}v${n}H0z"/><path fill="#000" d="${d}"/></svg>`; }
+
+// ── Drawing. Never redraw under someone who is typing. ──
+let typedAt = 0; addEventListener('input', () => { typedAt = Date.now(); }, true);
+setInterval(() => { if (dirty && !pressing && Date.now() - typedAt > 8000 && shownKey !== stageKey()) render(true); }, 2000);
+const stageKey = () => [room, S.now, G.stage(S, G.now(S)), !!S.over].join(); let shownKey = '';
+let lastKey = '', shown = 1, pressing = false;
+addEventListener('pointerdown', () => { pressing = true; }, true);
+for (const x of ['pointerup', 'pointercancel']) addEventListener(x, () => setTimeout(() => { pressing = false; if (dirty) render(); }, 60), true);
+function render(force) {
+  const a = document.activeElement;
+  if (!force && (pressing || a && /INPUT|SELECT/.test(a.tagName))) { dirty = true; return; }
+  dirty = false; shown = G.now(S); shownKey = stageKey();
+  const ready = !mode && room && me() && S.crews, key = [mode + step + room + door, !!ready, tab, S.now, G.stage(S, G.now(S)), !!S.over].join(), keep = {}, open = [...document.querySelectorAll('details[id][open]')].map(d => d.id);
+  if (key === lastKey) document.querySelectorAll('#app input,#app select:not([data-c])').forEach(e => { keep[e.id] = e.value; });
+  if (key !== lastKey && !lastKey.startsWith([mode + step + room + door, !!ready, tab, S.now].join() + ',' + G.stage(S, G.now(S)))) scrollTo(0, 0);
+  lastKey = key;
+  document.body.className = ready ? 'playing' : '';
+  $('head').innerHTML = `${lights()}<div class="row" style="padding:4px 0 0"><h1 style="flex:1 1 100%">${esc((!S.plan && S.title) || 'Only the Finest')}</h1>${ready ? `<span class="small soft mid ${link === 'on' ? 'ok' : ''}" id="link">${linkText()}</span>` : ''}</div>`;
+  $('app').innerHTML = mode === 'book' ? interview() : !room ? start() : S.plan ? planPage() : !ready ? join() : { tonight, ideas: ideasTab, finest: finestTab, crews: crewsTab }[tab]();
+  $('nav').hidden = !ready; const wait = ready ? G.ideas(S).filter(i => i.state === 'open' && !(i.votes || {})[pid]).length : 0;
+  $('nav').innerHTML = [['tonight', 'Tonight'], ['ideas', 'Ideas' + (wait ? ` (${wait})` : '')], ['finest', 'The list'], ['crews', 'Crews']].map(([k, t]) => B('tab', I(k) + `<span>${t}</span>`, tab === k ? 'on' : '', k)).join('');
+  for (const id in keep) if ($(id) && keep[id]) $(id).value = keep[id];
+  open.forEach(id => { if ($(id)) $(id).open = true; });
+  if (sheet === 'go' && !G.stop(S, G.now(S)).pick) sheet = null;
+  if (sheet !== 'add' && sheet !== 'ask') drawSheet();
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (dirty) render(); }, 300));
+
+// ── Actions ──
+// True when the night moved on while someone was still typing or deciding.
+function late(st, msg) { if (shown === G.now(S) && G.stage(S, shown) === st && !S.over) return false; render(true); note(msg); return true; }
+let busy = false;
+const once = f => async (...a) => { if (busy) return; busy = true; try { await f(...a); } finally { busy = false; } };
+const clear = id => { if ($(id)) $(id).value = ''; };
+const stp = (n, o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [`stops/s${n}/${k}`, v]));
+// Coordinates only count while the address is still the one they came with.
+function place() { const addr = val('k-addr') || null, g = geo && geo.addr === addr ? geo : null; geo = null; found = null; return { addr, lat: g ? g.lat : null, lon: g ? g.lon : null }; }
+function newNight(live) {
+  const name = val('n-me') || (live ? '' : 'Me'); if (!name) return note('Add your name first.');
+  let h = null; if (live) { h = cleanDb(val('n-db') || DEFAULT_DB); if (!h) return note('That isn’t a Firebase database address. It ends in firebaseio.com or firebasedatabase.app.'); mem.set('db', 'https://' + h); }
+  const crews = {}; for (let i = 0; i < crewCount; i++) crews['c' + (i + 1)] = { name: val('n-c' + i) || $('n-c' + i).placeholder, order: i + 1 };
+  crews.away = { name: 'Far away', order: 99 };
+  const first = { title: 'Only the Finest', now: 1, max: 6, made: Date.now() }; for (const c in crews) first['crews/' + c] = crews[c];
+  first['players/' + pid] = { name, crew: 'c' + (+$('n-mine').value + 1) };
+  document.activeElement.blur(); S = {}; q = []; seenReload = null; tab = live ? 'crews' : 'tonight'; loaded = false;
+  if (live) { room = rid(18); host = h; try { history.replaceState(null, '', shareLink()); } catch {} mem.set('last', location.hash); write(first); connect(); }
+  else { room = 'practice'; host = null; loaded = true; write(first); }
+}
+const ACT = {
+  tab(v) { tab = v; render(true); scrollTo(0, 0); },
+  addcrew() { crewCount++; const k = {}; document.querySelectorAll('#app input').forEach(e => { k[e.id] = e.value; }); render(true); for (const i in k) if ($(i)) $(i).value = k[i]; },
+  create() { newNight(true); }, practice() { newNight(false); },
+  quit() { mem.set('practice', null); room = null; S = {}; tab = 'tonight'; render(true); },
+  join(v) { const name = val('j-me'); if (!name) { $('j-me').focus(); return note('Type your first name, then tap again.'); } const crew = v; write({ ['players/' + pid]: { name: name.slice(0, 30), crew } }); mem.set('last', location.hash); },
+  saveme() { const name = val('m-n'); if (name) { write({ ['players/' + pid]: { name: name.slice(0, 30), crew: $('m-c').value } }); note('Saved.'); } },
+  claim() { if (late('plan', 'This stop is already picked.')) return; move(stp(G.now(S), { crew: me().crew })); },
+  imhere(v) { write({ [`players/${pid}/crew`]: v }); },
+  helper() { helping = G.now(S); render(true); },
+  seal() { const p = val('k-pick'), n = G.now(S); if (late('plan', 'This stop is already picked.')) return; if (!p) return note('Name the place first.'); helping = 0; const c = G.picker(S, n); move(stp(n, { ...place(), peek: null, pick: p, hint: val('k-hint') || null, stage: 'guess', crew: c ? c.id : null })); },
+  editpick() { editing = true; found = null; const st = G.stop(S, G.now(S)); geo = coords(st) ? { addr: st.addr, lat: st.lat, lon: st.lon } : null; render(true); },
+  savepick() { const p = val('k-pick'); if (late('guess', 'Too late to change it. You’re already on the way.')) { editing = false; return render(true); } if (!p) return note('Name the place first.'); editing = false; write(stp(G.now(S), { ...place(), pick: p, hint: val('k-hint') || null })); note('Pick updated.'); },
+  async findaddr() {
+    const p = val('k-pick'), a = val('k-addr'), t = [p, a].filter(Boolean).join(', '); if (found === 'busy') return; if (!t) return note('Type the place or address first.');
+    found = 'busy'; render(true); let r = await search(t); if (!r.length && p && a) r = await search(a); found = r; render();
+  },
+  useaddr(v) { const f = found[+v]; if (!f) return; geo = { addr: f.addr, lat: f.lat, lon: f.lon }; $('k-addr').value = f.addr; if (!val('k-pick')) $('k-pick').value = f.name; found = null; render(true); },
+  peek() { write({ [`stops/s${G.now(S)}/peek/${pid}`]: true }); },
+  sheet(v) { sheet = v; backup = null; drawSheet(); },
+  shut() { sheet = null; drawSheet(); },
+  ask(v) { if (v === 'person') askWho = $('h-who').value; asking = v; askAt = G.now(S); sheet = 'ask'; drawSheet(); },
+  doit() { if (askAt !== G.now(S) && asking !== 'person') { sheet = null; drawSheet(); render(true); return note('The night moved on, so nothing was cleared. Check and try again.'); } const o = ASK[asking]().do(), what = asking; sheet = null; drawSheet(); helping = 0; editing = false; clear('g-t'); move(o); if (what === 'night' || what === 'stop') { tab = 'tonight'; render(true); scrollTo(0, 0); } note(what === 'restore' ? 'It’s back.' : 'Done. You can bring it back in Host tools.'); },
+  moveperson() { const id = $('h-who').value, crew = $('h-to').value; if ((S.players || {})[id]) { write({ [`players/${id}/crew`]: crew }); note(`Moved to ${crewName(crew)}.`); } },
+  lock() { const on = S.lock === pid; write({ lock: on ? null : pid }); note(on ? 'Everyone out tonight can use host tools.' : 'Only you can use host tools now.'); },
+  crewup(v) { collect(); const l = planCrews(D), i = l.findIndex(c => c.id === v); if (i < 1) return; [l[i - 1], l[i]] = [l[i], l[i - 1]]; l.forEach((c, k) => { D.crews[c.id].order = k + 1; }); const y = scrollY; render(true); planCrews(D).forEach((c, k) => { $('v-c' + k).value = c.name; $('v-p' + k).value = c.people; }); scrollTo(0, y); },
+  app(v, b) { if (v) try { navigator.clipboard.writeText(v).catch(() => {}); } catch {} const w = b.dataset.w, t = b.dataset.t; setTimeout(() => { if (sheet) { backup = { w, t }; drawSheet(); } }, 1200); },
+  copyaddr(v) { sheet = null; drawSheet(); copy(v); },
+  async askride() { const text = pickupText(); if (navigator.share) { try { await navigator.share({ text }); } catch {} } else location.href = 'sms:' + (apple ? '&' : '?') + 'body=' + enc(text); },
+  async addride() {
+    if (navigator.contacts && navigator.contacts.select) try { const [c] = await navigator.contacts.select(['name', 'tel']); const tel = c && (c.tel || [])[0]; if (cleanTel(tel)) return ACT.keepride((c.name || [])[0], tel); if (!c) return; } catch {}
+    sheet = 'add'; drawSheet();
+  },
+  keepride(name, tel) { mem.set('rides', [...(mem.get('rides') || []), { name: name || 'My ride', tel }].slice(-5)); sheet = 'home'; drawSheet(); },
+  saveride() { const tel = val('r-tel'); if (!cleanTel(tel)) return $('r-tel').focus(); ACT.keepride(val('r-name'), tel); },
+  unride(v) { mem.set('rides', (mem.get('rides') || []).filter((_, i) => i !== +v)); drawSheet(); },
+  iam(v) { const who = (S.players || {})[v]; if (!who) return; pid = v; if (who.wait) write({ [`players/${v}/wait`]: null }); mem.set('pid', v); mem.set('last', location.hash); render(true); note(`Welcome back, ${me().name}.`); },
+  book() { const d = mem.get('draft'); D = d ? { ...blank(), ...d.D } : blank(); editingPlan = false; mode = 'book'; goStep(d ? Math.min(d.step, STEPS) : 0); },
+  prev() { collect(); if (step) return goStep(step - 1); mode = null; if (location.hash === '#book') location.hash = ''; render(true); },
+  next() {
+    collect(); if (step === 0 && !D.host) return note('Add the host’s name first.');
+    if (step === 0) { const c = D.crews.c1; if (!Object.values(D.crews).some(x => x.people)) c.people = ''; }
+    if (step === 3 && planCrews(D).filter(c => c.name || people(c.people).length).length < 2) return note('Add at least two crews.');
+    goStep(step + 1); if (!editingPlan) mem.set('draft', { D, step });
+  },
+  occ(v) { D.occasion = v; if ($('v-occ')) $('v-occ').value = ''; ACT.next(); },
+  stops(v) { D.max = +v; render(true); },
+  morecrew() { collect(); const n = Object.keys(D.crews).length + 1; D.crews['c' + n] = { name: '', people: '', order: n }; const y = scrollY; render(true); planCrews(D).forEach((c, i) => { $('v-c' + i).value = c.name; $('v-p' + i).value = c.people; }); scrollTo(0, y); },
+  saveplan: once(async () => {
+    const p = JSON.parse(JSON.stringify(D)); for (const id in p.crews) if (!p.crews[id].name && !people(p.crews[id].people).length) delete p.crews[id];
+    if (editingPlan) { write({ plan: p }); remember(room, p); mode = null; render(true); return note('Booking updated.'); }
+    p.made = Date.now(); const code = rid(18); if (!await send(code, { plan: p })) return; remember(code, p); mem.set('draft', null); mode = null; location.hash = hashFor(code);
+  }),
+  editplan() { D = { ...blank(), ...JSON.parse(JSON.stringify(S.plan)) }; editingPlan = true; mode = 'book'; goStep(0); },
+  startplan: once(async () => { const code = rid(18); if (!await send(code, nightFrom(S.plan))) return; write({ ['nights/' + code]: Date.now() }); await send(room, { ['nights/' + code]: Date.now() }); tab = 'crews'; location.hash = hashFor(code); }),
+  opennight(v) { location.hash = hashFor(v); }, openplan(v) { location.hash = v; }, home() { door = false; location.hash = ''; }, nightout() { door = true; render(true); scrollTo(0, 0); }, backdoor() { door = false; render(true); scrollTo(0, 0); },
+  async shareplan() { const url = linkFor(room); if (navigator.share) { try { await navigator.share({ title: S.plan.title, text: 'Here’s the booking for our night. Open it to start.', url }); } catch {} } else copy(url); },
+  async sharebook() { const url = linkFor('book'); if (navigator.share) { try { await navigator.share({ title: 'Only the Finest', text: 'Answer a few questions to book your night. When you’re done, send me the booking.', url }); } catch {} } else copy(url); },
+  savesetup: once(async () => {
+    const p = blank(); p.host = me().name; p.title = S.title || p.title; p.line = S.line || ''; p.max = G.max(S); p.hopMin = S.hopMin || 15; p.need = S.need || 3; p.crews = {}; p.made = Date.now();
+    const of = c => Object.values(S.players || {}).filter(x => x.crew === c).map(x => x.name.replace(/,/g, ' ')).join(', ');
+    G.crews(S).filter(c => c.id !== 'away').forEach((c, i) => { p.crews[c.id] = { name: c.name, people: of(c.id), order: i + 1 }; }); p.away = of('away');
+    const code = rid(18); if (await send(code, { plan: p })) { remember(code, p); note('Saved. It’s under A night out, in Your bookings.'); }
+  }),
+  contpractice() { const p = mem.get('practice'); if (!p) return; room = 'practice'; host = null; S = p; loaded = true; tab = 'tonight'; render(true); },
+  resume() { location.hash = mem.get('last'); },
+  async sharelink() { if (navigator.share) { try { await navigator.share({ title: 'Only the Finest', text: 'Your presence is requested.', url: shareLink() }); } catch {} } else copy(shareLink()); },
+  guess() { const t = val('g-t'), n = G.now(S); if (late('guess', 'Too late. Guessing is closed.')) return; if ((G.stop(S, n).peek || {})[pid]) return render(true); if (!t) return note('Type a guess first.'); write({ [`guesses/s${n}/${pid}`]: t }); note('Locked in.'); },
+  leave(v) { const n = G.now(S), d = v === 'near' || v === 'far'; if (late('guess', 'You’re already on the way.')) return; move(stp(n, { stage: 'travel', mode: d ? 'drive' : v, near: v === 'near' || null, leftAt: Date.now() })); },
+  arrive() { if (!['guess', 'travel'].includes(G.stage(S, G.now(S)))) return render(true); move(stp(G.now(S), { stage: 'here', arrivedAt: Date.now() })); },
+  stage(v) { if (late('here', 'The ratings are already open.')) return; move(stp(G.now(S), { stage: v })); },
+  right(p) { const n = G.now(S), g = G.guesses(S, n).find(x => x.pid === p); if (g) write({ [`stops/s${n}/right/${p}`]: !g.right }); },
+  rate(v) { if (late('vote', 'The ratings just closed.')) return; const [c, k] = v.split(':'); write({ [`ratings/s${G.now(S)}/${pid}/${c}`]: +k }); },
+  close(v) { const n = +v; if (!G.rating(S, n)) return note('Nobody has finished rating yet.'); if (G.stage(S, n) !== 'vote') return; move({ ...stp(n, { stage: 'done' }), ...(n >= G.max(S) ? { over: true } : { now: n + 1 }) }); },
+  toast() { const t = val('t-t'); if (!t) return; clear('t-t'); write({ ['toasts/t' + rid(10)]: { text: t, by: me().name, at: Date.now() } }); },
+  spark() { const used = G.ideas(S).map(i => i.text), f = SPARKS.filter(x => !used.includes(x) && x !== val('i-t')); $('i-t').value = f[Math.floor(Math.random() * f.length)] || SPARKS[0]; },
+  addidea() { const t = val('i-t'); if (!t) return note('Type an idea first.'); clear('i-t'); write({ ['ideas/i' + rid(10)]: { text: t, by: me().name, crew: me().crew, at: Date.now(), votes: { [pid]: 1 } } }); },
+  vote(v) { const [i, k] = v.split(':'), cur = ((((S.ideas || {})[i] || {}).votes) || {})[pid]; write({ [`ideas/${i}/votes/${pid}`]: cur === +k ? null : +k }); },
+  idea(v) { const [i, k] = v.split(':'); write({ [`ideas/${i}/${k}`]: true }); },
+  line(v) { write({ ['lines/' + pid]: +v }); },
+  back() {
+    if (S.over) return ACT.reopen(); let n = G.now(S), st = G.stage(S, n);
+    if (st === 'plan') { if (n === 1) return note('Already at the start.'); return move({ now: n - 1, ...stp(n - 1, { stage: 'vote' }) }); }
+    let p = G.STAGES[G.STAGES.indexOf(st) - 1]; if (n === 1 && p === 'travel') p = 'guess'; move(stp(n, { stage: p })); note('Went back one step.');
+  },
+  end() { const n = G.now(S), done = G.stage(S, n) === 'vote' && G.rating(S, n); move({ over: true, ...(done ? stp(n, { stage: 'done' }) : {}) }); tab = 'tonight'; render(true); },
+  reopen() { const n = G.now(S); move({ over: null, ...(G.stage(S, n) === 'done' ? stp(n, { stage: 'vote' }) : {}) }); note('Night’s back on.'); },
+  rename() { const t = val('h-name'); if (!t) return; clear('h-name'); write(stp(G.now(S), { pick: t })); note('Name saved.'); },
+  adj(v) { write({ ['adj/a' + rid(8)]: { crew: $('h-ac').value, pts: +v, why: val('h-why') || 'Host call' } }); clear('h-why'); note('Points updated.'); },
+  newcrew() { const t = val('h-new'); if (!t) return; clear('h-new'); const o = Math.max(0, ...G.crews(S).filter(c => c.id !== 'away').map(c => c.order)) + 1; write({ ['crews/c' + rid(6)]: { name: t, order: o } }); note('Crew added.'); },
+  reload() { write({ reload: Date.now() }); note('Refreshing every phone.'); },
+  copylink() { copy(shareLink()); },
+  async copyres() { const l = G.line(S), r = G.ranking(S), b = board(); const text = ['ONLY THE FINEST', ...r.map((x, i) => `${i + 1}. ${x.name} ${x.score.toFixed(1)}${x.verdict === 'finest' ? ' (only the finest)' : x.verdict === 'out' ? ' (off the list)' : ''}`), l ? `The line: ${l.at.toFixed(1)}` : 'The line: not drawn yet', '', ...b.map(c => `${c.name}: ${c.pts} points`)].join('\n'); if (navigator.share) { try { await navigator.share({ text }); } catch {} } else copy(text); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a !== 'spark' && document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName)) document.activeElement.blur(); ACT[b.dataset.a](b.dataset.v, b); });
+document.addEventListener('change', e => { const c = e.target.dataset.c; if (!c) return; const v = e.target.value; e.target.blur(); write(c.startsWith('pick') ? stp(+c.slice(4), { crew: v }) : { [c]: +v }); note('Changed for everyone.'); });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return; const go = { 't-t': 'toast', 'i-t': 'addidea', 'g-t': 'guess' }[e.target.id]; if (go) { e.target.blur(); ACT[go](); } });
+
+document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'addform') ACT.saveride(); });
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) ACT.shut(); });
+$('sheet').addEventListener('close', () => { sheet = null; });
+
+// ── Boot ──
+function boot() {
+  let raw = ''; try { raw = decodeURIComponent(location.hash.slice(1)); } catch {}
+  const m = raw.trim().match(/^([a-z0-9]{16,24})(?:\/(.+))?$/), h = m && cleanDb(m[2] || DEFAULT_DB);
+  if (/^#book(\/|$)/.test(location.hash)) { if (es) es.close(); es = null; const h = cleanDb(location.hash.slice(6)); if (h) mem.set('db', 'https://' + h); room = host = null; S = {}; return ACT.book(); }
+  mode = null; if (es) es.close(); es = null; S = {}; loaded = false; seenReload = null; helping = 0; editing = false; found = null;
+  if (m && h) { room = m[1]; host = h; q = mem.get('q:' + room) || []; const c = mem.get('last-state'); if (c && c.room === room && c.S) { S = c.S; loaded = true; } render(true); connect(); flush(); }
+  else { host = null; room = null; q = []; render(true); if (m) note('That link is missing its database. Ask for a fresh one.'); }
+}
+addEventListener('hashchange', boot); boot();
+if ('serviceWorker' in navigator && !framed) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script></body></html>
