@@ -1,0 +1,19 @@
+/* How both games move and press. Each game keeps its own colours and letters. */
+:root{--spring:cubic-bezier(.2,.9,.25,1);--h:58px}
+html{-webkit-text-size-adjust:100%}
+button,a.btn,.btn,.cell,.tile,.chip,.pill,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button,a.btn,.tile{transition:transform .3s var(--spring),background-color .25s,color .25s,box-shadow .25s,opacity .25s}
+button:active:not(:disabled),a.btn:active,.tile:active{transform:scale(.965);transition-duration:.08s}
+/* A new screen glides in: forward from the right, back from the left. */
+.go-next>*,.go-back>*,.go-fade>*{animation:.42s var(--spring) backwards}
+.go-next>*{animation-name:in-next}.go-back>*{animation-name:in-back}.go-fade>*{animation-name:in-fade}
+.go-next>:nth-child(2),.go-back>:nth-child(2){animation-delay:.035s}.go-next>:nth-child(n+3),.go-back>:nth-child(n+3){animation-delay:.07s}
+@keyframes in-next{from{opacity:0;transform:translateX(34px)}}
+@keyframes in-back{from{opacity:0;transform:translateX(-34px)}}
+@keyframes in-fade{from{opacity:0;transform:translateY(8px)}}
+/* Sheets rise from the bottom, follow a finger, and drop away. */
+dialog.rise{animation:sheet-up .42s var(--spring)}dialog.rise::backdrop{animation:dim .25s}
+dialog.bye{animation:none;transform:translateY(105%)!important;transition:transform .2s ease-in}dialog.bye::backdrop{opacity:0;transition:opacity .2s}
+dialog.drag{transition:none}dialog.home{transition:transform .3s var(--spring)}
+@keyframes sheet-up{from{transform:translateY(100%)}}@keyframes dim{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation:none!important;transition:none!important}}

@@ -35,9 +35,9 @@ const go = (screen, more) => { Object.assign(S, { screen }, more); up = false; b
 
 // ---- pictures ----
 const eyes = (x, y) => `<circle cx="${x - 9}" cy="${y}" r="3.6" fill="#33143a"/><circle cx="${x + 9}" cy="${y}" r="3.6" fill="#33143a"/>`;
-const egg = (x, look) => `<path d="M${x} 28c20 0 33 32 33 54s-14 36-33 36-33-14-33-36 13-54 33-54z" fill="#fffdf6"/><path d="M${x + 14} 44c9 12 13 27 13 39 0 15-8 26-19 31 15-2 25-15 25-32 0-13-7-29-19-38z" fill="#f1dfc4"/>${eyes(x + look, 78)}<path d="M${x + look - 6} 90q6 6 12 0" fill="none" stroke="#33143a" stroke-width="3" stroke-linecap="round"/>`;
-const potato = x => `<path d="M${x - 4} 26c22-3 36 16 37 40 1 30-10 52-35 52s-34-18-32-42c2-26 9-48 30-50z" fill="#c98d4e"/><path d="M${x + 15} 34c10 10 13 22 13 36 0 22-7 40-21 46 18-3 27-23 26-50-1-14-7-26-18-32z" fill="#a96f35"/><g fill="#8f5a28"><circle cx="${x - 20}" cy="60" r="2.5"/><circle cx="${x + 8}" cy="42" r="2.5"/><circle cx="${x - 6}" cy="110" r="2.5"/><circle cx="${x + 22}" cy="98" r="2.5"/></g>${eyes(x, 74)}<g fill="none" stroke="#33143a" stroke-width="4"><circle cx="${x - 12}" cy="74" r="10"/><circle cx="${x + 12}" cy="74" r="10"/></g><path d="M${x} 90c-5-6-12-5-15 0-2 3-6 4-9 2 3 9 17 11 24 4 7 7 21 5 24-4-3 2-7 1-9-2-3-5-10-6-15 0z" fill="#33143a"/>`;
-const scene = `<svg class="scene" viewBox="0 0 400 166" role="img" aria-label="An egg carton holding four eggs and one potato in glasses and a fake moustache">${egg(48, 7)}${egg(124, 9)}<g class="spud">${potato(200)}</g>${egg(276, -9)}${egg(352, -7)}<path d="M4 100q10-12 20 0q24 26 48 0q14-14 28 0q24 26 48 0q14-14 28 0q24 26 48 0q14-14 28 0q24 26 48 0q14-14 28 0q24 26 48 0q10-12 20 0l-10 54q-2 8-10 8H24q-8 0-10-8z" fill="#7a5a8c"/><path d="M12 140h376l-2 14q-2 8-10 8H24q-8 0-10-8z" fill="#644775"/></svg>`;
+const egg = (x, look) => `<path d="M${x} 28c20 0 33 32 33 54s-14 36-33 36-33-14-33-36 13-54 33-54z" fill="url(#a-egg)"/><path d="M${x + 14} 44c9 12 13 27 13 39 0 15-8 26-19 31 15-2 25-15 25-32 0-13-7-29-19-38z" fill="#b98a4e" opacity=".16"/>${eyes(x + look, 78)}<path d="M${x + look - 6} 90q6 6 12 0" fill="none" stroke="#33143a" stroke-width="3" stroke-linecap="round"/>`;
+const potato = x => `<path d="M${x - 4} 26c22-3 36 16 37 40 1 30-10 52-35 52s-34-18-32-42c2-26 9-48 30-50z" fill="url(#a-spud)"/><path d="M${x + 15} 34c10 10 13 22 13 36 0 22-7 40-21 46 18-3 27-23 26-50-1-14-7-26-18-32z" fill="#7d4a1c" opacity=".35"/><g fill="#8f5a28"><circle cx="${x - 20}" cy="60" r="2.5"/><circle cx="${x + 8}" cy="42" r="2.5"/><circle cx="${x - 6}" cy="110" r="2.5"/><circle cx="${x + 22}" cy="98" r="2.5"/></g>${eyes(x, 74)}<g fill="none" stroke="#33143a" stroke-width="4"><circle cx="${x - 12}" cy="74" r="10"/><circle cx="${x + 12}" cy="74" r="10"/></g><path d="M${x} 90c-5-6-12-5-15 0-2 3-6 4-9 2 3 9 17 11 24 4 7 7 21 5 24-4-3 2-7 1-9-2-3-5-10-6-15 0z" fill="#33143a"/>`;
+const scene = `<svg class="scene" viewBox="0 0 400 166" role="img" aria-label="An egg carton holding four eggs and one potato in glasses and a fake moustache">${egg(48, 7)}${egg(124, 9)}<g class="spud">${potato(200)}</g>${egg(276, -9)}${egg(352, -7)}<path d="M4 100q10-12 20 0q24 26 48 0q14-14 28 0q24 26 48 0q14-14 28 0q24 26 48 0q14-14 28 0q24 26 48 0q14-14 28 0q24 26 48 0q10-12 20 0l-10 54q-2 8-10 8H24q-8 0-10-8z" fill="url(#a-box)"/><path d="M12 140h376l-2 14q-2 8-10 8H24q-8 0-10-8z" fill="#644775"/></svg>`;
 const one = art => `<svg viewBox="0 0 80 124" aria-hidden="true">${art}</svg>`;
 
 // ---- setup ----
@@ -284,9 +284,11 @@ const helpSheet = () => `<div class="sheet"><div class="top"><h2>How to play</h2
   <li>${one(egg(40, 7))}<div><h3>Give one word</h3><p>Prove you know the secret. Too obvious, and the impostor works it out.</p></div></li>
   <li>${one(potato(40))}<div><h3>Point at the potato</h3><p>Vote together. Catch the impostor and everyone else scores 1. Miss, and the impostor scores 2.</p></div></li></ol>
   <p class="note">A caught impostor can still earn 1 point by naming the secret word. You need 3 to 20 players.</p></div>`;
-const drawSheet = () => { const y = sheet.scrollTop, t = $('packname')?.value, w = $('packwords')?.value, q = $('topic')?.value; sheet.innerHTML = { host: hostSheet, words: wordsSheet, help: helpSheet }[view](); if (t && $('packname')) $('packname').value = t; if (w && $('packwords')) $('packwords').value = w; if (q && $('topic')) $('topic').value = q; sheet.scrollTop = y; };
-const openSheet = v => { view = v; message = ''; confirming = ''; drawSheet(); sheet.scrollTop = 0; if (!sheet.open) sheet.showModal(); };
-const closeSheet = () => { sheet.close(); };
+let drawn = '';
+const drawSheet = () => { const y = sheet.scrollTop, t = $('packname')?.value, w = $('packwords')?.value, q = $('topic')?.value; { const html = '<i class="grab"></i>' + { host: hostSheet, words: wordsSheet, help: helpSheet }[view](); if (sheet.open && drawn === view) Feel.morph(sheet, html); else sheet.innerHTML = html; drawn = view; } if (t && $('packname')) $('packname').value = t; if (w && $('packwords')) $('packwords').value = w; if (q && $('topic')) $('topic').value = q; sheet.scrollTop = y; };
+const openSheet = v => { view = v; message = ''; confirming = ''; drawSheet(); sheet.scrollTop = 0; Feel.open(sheet); };
+const closeSheet = () => { Feel.close(sheet); };
+Feel.drag(sheet, () => closeSheet());
 sheet.addEventListener('close', () => { unlocked = false; confirming = ''; message = ''; render(); });
 const twice = (key, fn) => { if (confirming === key) { confirming = ''; fn(); } else confirming = key; };
 
@@ -354,7 +356,7 @@ document.addEventListener('submit', e => {
     const n = val('player'); if (!n) return;
     if (S.players.length >= 20) nameError = 'That’s the limit: 20 players.';
     else if (S.players.some(p => p.name.toLowerCase() === n.toLowerCase())) nameError = `Someone is already called ${n}. Add an initial.`;
-    else S.players.push({ id: id(), name: n, score: 0 });
+    else { S.players.push({ id: id(), name: n, score: 0 }); $('player').value = ''; }
     render(); $('player').focus({ preventScroll: true });
   } else if (f === 'join') join($('join').value);
   else if (f === 'pin') { if (/^\d{4}$/.test(val('pin'))) { S.pin = val('pin'); unlocked = true; } else message = 'Pick exactly 4 digits.'; save(); drawSheet(); }
@@ -368,14 +370,16 @@ document.addEventListener('submit', e => {
 });
 addEventListener('hashchange', () => join(location.hash, true));
 
+let shownAt = '', was = ''; const ORDER = ['setup', 'lobby', 'mine', 'deal', 'talk', 'vote', 'verdict', 'result'];
 const screens = { setup, deal: dealing, lobby, mine, talk, vote, verdict, result };
 function render() {
   if (!G && S.screen !== 'setup' && !S.cfg) S.screen = 'setup';
-  const typing = $('player')?.value; up = false; busy = false;
+  up = false; busy = false;
   const phase = G ? (G.shown ? 'result' : G.room && ['talk', 'vote'].includes(G.phase) ? G.phase : 'deal') : ({ mine: 'deal', verdict: 'deal' })[S.screen] || S.screen;
   if (document.body.dataset.phase !== phase) document.body.dataset.phase = phase;
-  app.innerHTML = G ? guest() : (screens[S.screen] || setup)();
-  if (typing && nameError && $('player')) $('player').value = typing;
+  const html = G ? guest() : (screens[S.screen] || setup)(), at = [G ? 'g' : S.screen, G ? [G.room, !G.cfg, G.gone, G.me, G.round, G.shown, G.phase] : [S.turn, S.round, S.me, !S.gain && S.guessed.length]].join();
+  if (at === shownAt) Feel.morph(app, html); else { const o = ORDER.indexOf(S.screen) - ORDER.indexOf(was); Feel.swap(app, html, shownAt === '' ? '' : phase === 'deal' ? 'fade' : o < 0 && !G ? 'back' : 'next'); }
+  shownAt = at; was = S.screen;
   nameError = '';
   save(); clock(); tellAll();
 }
