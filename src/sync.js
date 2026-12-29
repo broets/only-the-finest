@@ -1,6 +1,6 @@
 // ── Settings. Paste your Firebase address here to skip that field when starting a night. ──
 const DEFAULT_DB = '';
-const VERSION = '5.2 dev';
+const VERSION = '5.3 dev';
 
 const G = window.OTF, $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

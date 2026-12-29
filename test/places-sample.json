@@ -80,7 +80,7 @@
    "zero_proof": true,
    "patio": null,
    "hint": "Bring quarters",
-   "note": null,
+   "note": "Closed for a wedding on <i>Friday</i>.",
    "links": {
     "website": "https://example.com"
    },
@@ -99,7 +99,64 @@
    "games": [
     "bowling"
    ],
-   "events": [],
+   "events": [
+    {
+     "game": "karaoke",
+     "day": "mon",
+     "start": "21:30",
+     "via": "other",
+     "source": "https://example.com/k",
+     "checked": "2026-12-29"
+    },
+    {
+     "game": "karaoke",
+     "day": "tue",
+     "start": "21:30",
+     "via": "other",
+     "source": "https://example.com/k",
+     "checked": "2026-12-29"
+    },
+    {
+     "game": "karaoke",
+     "day": "wed",
+     "start": "21:30",
+     "via": "other",
+     "source": "https://example.com/k",
+     "checked": "2026-12-29"
+    },
+    {
+     "game": "karaoke",
+     "day": "thu",
+     "start": "21:30",
+     "via": "other",
+     "source": "https://example.com/k",
+     "checked": "2026-12-29"
+    },
+    {
+     "game": "karaoke",
+     "day": "fri",
+     "start": "21:30",
+     "via": "other",
+     "source": "https://example.com/k",
+     "checked": "2026-12-29"
+    },
+    {
+     "game": "karaoke",
+     "day": "sat",
+     "start": "21:30",
+     "via": "other",
+     "source": "https://example.com/k",
+     "checked": "2026-12-29"
+    },
+    {
+     "game": "karaoke",
+     "day": "sun",
+     "start": "21:30",
+     "via": "other",
+     "source": "https://example.com/k",
+     "checked": "2026-12-29"
+    }
+   ],
    "source": "https://example.com/a",
    "checked": "2026-12-29"
   }

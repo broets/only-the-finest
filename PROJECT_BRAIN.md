@@ -1,7 +1,7 @@
 # PROJECT BRAIN: only-the-finest
 
 **What it is:** one front door to two games people play in the same room. *A night out* (Only the Finest) for friends, and *Family time* (Impostor).
-**Status:** v3.3 is live on `main`. v5.2 (City lights, saved crews, clear the game, games in the night, games list, places support) is on `dev`, waiting for a real-phone test and Capn's word to release.
+**Status:** v3.3 is live on `main`. v5.3 (City lights, saved crews, clear the game, games in the night, games list, 57 real places) is on `dev`, waiting for a real-phone test and Capn's word to release.
 
 ## Lesson that leads every decision
 First live night, 2026-12-27: used at the first bar, never opened again, and the night was a success. Get people together, then get out of the way. Fewer screens beat more features.
@@ -42,10 +42,10 @@ First live night, 2026-12-27: used at the first bar, never opened again, and the
 
 ## Added in v5.2 (Capn asked, 2026-12-29)
 - **Games:** `data/games.json`, 41 of them, built into the page. Each has a `kind` (venue, table, anywhere) and one line on how to play. Ids are permanent: places point at them.
-- **Places:** `data/places.json`, read when the app opens, so a new list needs no rebuild. It is empty until Capn's list is ready, and the app hides the button while it is. `data/PROMPT.md` is the prompt that makes the list in another chat; keep it in step with `data/check.js`.
+- **Places:** `data/places.json`, read when the app opens, so a new list needs no rebuild. Since 2026-12-29 it holds Capn's 57 places around Fairport and Rochester; the button hides itself if the list is ever empty. Notes (closed days, holidays) show to the picking crew only, in the list and under their secret place. `data/PROMPT.md` is the prompt that makes the list in another chat; keep it in step with `data/check.js`.
 - To add a list: put the file at `data/places.json`, run `node data/check.js`, then the tests, commit, `sh preview.sh`.
 - Picking a place fills name, address and hint, and saves its id on the stop (`stops/sN/place`). Its games and tonight's trivia show only after arrival, so nothing gives the secret away. Editing the address drops the id.
-- An event not checked in 60 days says "call first". A night runs until 4 AM.
+- An event not checked in 60 days, or found on a listing site instead of the place's own page (`via: other`), says "call first". In a booking, events follow the date being booked. A night runs until 4 AM.
 - The repo is public, so the places file is too: venues only, never anything about people.
 
 ## Later: trivia nights that keep themselves current

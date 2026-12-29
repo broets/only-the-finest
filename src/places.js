@@ -7,11 +7,17 @@ async function loadPlaces() {
   try { const r = await fetch(PLACES_URL); if (!r.ok) return; const d = await r.json(); PLACES = (Array.isArray(d.places) ? d.places : []).filter(p => p && typeof p.id === 'string' && typeof p.name === 'string' && p.name); if (PLACES.length) render(); } catch {}
 }
 // A night runs past midnight, so the small hours still count as the day before.
-const tonightDay = (at = Date.now()) => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date(at - 4 * 36e5).getDay()];
+// In the booking questions it is the day being booked, or no day at all until a date is set.
+const nightAt = () => mode === 'book' ? D && D.when ? Date.parse(D.when) : NaN : Date.now();
+const DAY = { mon: 'Mondays', tue: 'Tuesdays', wed: 'Wednesdays', thu: 'Thursdays', fri: 'Fridays', sat: 'Saturdays', sun: 'Sundays' };
+const tonightDay = (at = nightAt()) => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date(at - 4 * 36e5).getDay()];
 const clockText = t => { const [h, m] = String(t).split(':').map(Number); return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'AM' : 'PM'}`; };
 const eventsOn = (p, day = tonightDay()) => (Array.isArray(p.events) ? p.events : []).filter(e => e && e.day === day && gameOf(e.game)).sort((a, b) => String(a.start).localeCompare(b.start));
 const isOld = e => !(Date.now() - Date.parse(e.checked) < STALE * 864e5);
-const eventText = e => `${gameOf(e.game).name} tonight, ${clockText(e.start)}${isOld(e) ? ' (call first)' : ''}`;
+// Old news, or a listing site instead of the place's own page, gets a nudge to call.
+const callFirst = e => isOld(e) || e.via === 'other' ? ' (call first)' : '';
+const eventText = e => `${gameOf(e.game).name} ${mode === 'book' ? 'that night' : 'tonight'}, ${clockText(e.start)}${callFirst(e)}`;
+const otherNights = p => { const d = tonightDay(); return (p.events || []).filter(e => e && e.day !== d && DAY[e.day] && gameOf(e.game)).map(e => `${gameOf(e.game).name} ${DAY[e.day]}, ${clockText(e.start)}`); };
 const placeAddr = p => [p.address, p.town, p.state].filter(Boolean).join(', ');
 const placeOf = id => PLACES.find(p => p.id === id);
 const flat = t => String(t || '').toLowerCase();
@@ -22,7 +28,7 @@ function findPlaces(t) {
 }
 function placesSheet() {
   const all = findPlaces(val('p-q')), show = all.slice(0, 40);
-  return bar('Our places', 'Only you can see what you choose.') + `<label for="p-q">Find one</label><input id="p-q" type="search" placeholder="Name, town or game" autocomplete="off" maxlength="60">${show.length ? `<div class="cells">${show.map(({ p, on }) => cell('map', esc(p.name), (on.length ? `<b class="ok">${on.map(e => esc(eventText(e))).join('<br>')}</b><br>` : '') + esc([p.town, ...(p.games || []).slice(0, 3).map(g => (gameOf(g) || {}).name)].filter(Boolean).join(', ')), 'useplace', p.id)).join('')}</div>` : '<p class="soft">Nothing matches. Try a town or a game, or close this and type the place yourself.</p>'}${all.length > show.length ? `<p class="mid small soft">${all.length - show.length} more. Type to narrow it down.</p>` : ''}`;
+  return bar('Our places', 'Only you can see what you choose.') + `<label for="p-q">Find one</label><input id="p-q" type="search" placeholder="Name, town or game" autocomplete="off" maxlength="60">${show.length ? `<div class="cells">${show.map(({ p, on }) => cell('map', esc(p.name), (on.length ? `<b class="ok">${on.map(e => esc(eventText(e))).join('<br>')}</b><br>` : '') + esc([p.town, ...(p.games || []).slice(0, 3).map(g => (gameOf(g) || {}).name)].filter(Boolean).join(', ')) + otherNights(p).map(x => '<br>' + esc(x)).join('') + (p.note ? `<br><span class="heads">${esc(p.note)}</span>` : ''), 'useplace', p.id)).join('')}</div>` : '<p class="soft">Nothing matches. Try a town or a game, or close this and type the place yourself.</p>'}${all.length > show.length ? `<p class="mid small soft">${all.length - show.length} more. Type to narrow it down.</p>` : ''}`;
 }
 // Games: what this place has comes first, then the ones that go anywhere.
 function gamesSheet() {
