@@ -2,7 +2,7 @@
 (function (root) {
   const STAGES = ['plan', 'guess', 'travel', 'here', 'vote', 'done'];
   const CATS = ['fun', 'venue', 'drink', 'finest'];
-  const PTS = { guess: 5, stumped: 5, hop: 3, idea: 3 };
+  const PTS = { guess: 5, stumped: 5, hop: 3, idea: 3, game: 3 };
   const bad = k => k === '__proto__' || k === 'constructor' || k === 'prototype';
   const clone = x => x == null ? x : JSON.parse(JSON.stringify(x));
 

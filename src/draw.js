@@ -32,7 +32,7 @@ function render(force) {
   Feel.morph($('nav'), [['tonight', 'Tonight'], ['ideas', 'Ideas' + (wait ? ` (${wait})` : '')], ['finest', 'The list'], ['crews', 'Crews']].map(([k, t]) => B('tab', I(k) + `<span>${t}</span>`, tab === k ? 'on' : '', k)).join(''));
   document.querySelectorAll('[data-count]').forEach(e => { const k = room + e.dataset.n; if (!counted.has(k)) { counted.add(k); if (wasLive) Feel.count(e); } }); wasLive = !!ready;
   open.forEach(id => { if ($(id)) $(id).open = true; });
-  if (sheet === 'go' && !G.stop(S, G.now(S)).pick) sheet = null;
-  if (sheet !== 'add' && sheet !== 'ask') drawSheet();
+  if (sheet === 'go' && !G.stop(S, G.now(S)).pick || sheet === 'won' && !S.game) sheet = null;
+  if (!['add', 'ask', 'who', 'games'].includes(sheet)) drawSheet();
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (dirty) render(); }, 300));

@@ -108,3 +108,5 @@ dialog::backdrop{background:#2b0f36a6}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fall{display:none}}
 
 a.pill{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
+
+.tidy{gap:8px}.step .chip{text-align:start;flex:1}.optbody .step,section>.step{gap:8px}a.pill.center{justify-content:center}

@@ -1,6 +1,12 @@
 const appCell = (ic, t, sub, href, web, copyText = '') => `<a class="cell" href="${esc(href)}" data-a="app" data-v="${esc(copyText)}" data-w="${esc(web)}" data-t="${esc(t)}">${I(ic)}<span>${t}<small>${sub}</small></span></a>`;
 const bar = (t, sub, back) => `<div class="bar">${back ? `<button data-a="sheet" data-v="home" aria-label="Back">${I('back')}</button>` : ''}<div><h2>${t}</h2>${sub ? `<p class="soft" style="margin:4px 0 0">${sub}</p>` : ''}</div><button data-a="shut" aria-label="Close">${I('x')}</button></div>`;
 let lastSheet = '';
+// Saved crews as teams. A single list of people, such as a family from Impostor, is split into two.
+function teams(g) {
+  if (g.crews.length > 1) return g.crews.map((c, i) => ({ name: c.name || c.people.join(' and ') || `Crew ${i + 1}`, people: c.people }));
+  const p = g.crews[0].people; return [0, 1].map(k => ({ name: `Team ${k + 1}`, people: p.filter((_, i) => i % 2 === k) }));
+}
+const crewCells = a => Saved.list().map((g, i) => cell('crews', esc(Saved.title(g)), esc(g.crews.length > 1 || g.crews[0].name ? Saved.people(g).join(', ') : `${Saved.people(g).length} people`), a, i)).join('');
 function drawSheet() {
   const d = $('sheet'); if (!sheet) { Feel.close(d); lastSheet = ''; return; }
   const put = html => { html = '<i class="grab"></i>' + html; if (sheet === lastSheet) Feel.morph(d, html); else Feel.swap(d, html, lastSheet ? 'fade' : ''); };
@@ -11,6 +17,12 @@ function drawSheet() {
     put(bar('Get a ride', 'Nobody drives after drinks.') + `<div class="cells">${appCell('car', 'Uber', 'Opens the Uber app', uber(), 'https://m.uber.com/')}${appCell('car', 'Lyft', 'Opens the Lyft app', lyft(), 'https://ride.lyft.com/')}${cell('msg', 'Ask someone to pick us up', 'Choose anyone in your phone', 'askride')}</div>
     <h3 style="margin:18px 4px 0">Phone a ride</h3><div class="cells">${list.map((c, i) => `<div class="cell"><span>${esc(c.name)}<small>${esc(c.tel)}</small><button class="plain small" style="min-height:44px;padding:0" data-a="unride" data-v="${i}">Remove</button></span><a class="round" href="${esc('sms:' + cleanTel(c.tel) + (apple ? '&' : '?') + 'body=' + enc(pickupText()))}" aria-label="Text ${esc(c.name)}">${I('msg')}</a><a class="round" href="tel:${esc(cleanTel(c.tel))}" aria-label="Call ${esc(c.name)}">${I('phone')}</a></div>`).join('')}${cell('plus', list.length ? 'Add another person' : 'Add your ride', 'From your contacts. Stays on this phone', 'addride')}</div>${fb}`);
   }
+  if (sheet === 'who') {
+    const g = Saved.list()[askWho]; if (!g) { sheet = null; return drawSheet(); } const cs = teams(g), any = cs.some(c => c.people.length);
+    put(bar(any ? 'Which one are you?' : 'What’s your name?', any ? 'Everyone else is invited. They tap their name to join.' : 'Type it, then tap your crew.') + (any ? '' : F('w-me', 'Your first name', 'First name')) + cs.map((c, i) => any ? c.people.length ? `<h3 style="margin:16px 4px 0">${esc(c.name)}</h3>${c.people.map((p, k) => B('startas', esc(p), 'pick', i + ':' + k)).join('')}` : '' : B('startas', esc(c.name), 'pick', i + ':new')).join('') + `<div class="mid" style="margin-top:12px">${B('dropcrews', 'Remove these crews', 'plain', askWho)}</div>`);
+  }
+  if (sheet === 'games') put(bar('Add a game', `The winning crew gets ${G.PTS.game} points.`) + `<div class="cells">${cell('crews', 'Impostor', 'Secret words. Everyone out tonight is already in it', 'startgame', 'impostor')}</div>${F('x-game', 'Or play something else', 'Darts, cards, trivia')}${B('startgame', 'Add this game', 'wide', '')}`);
+  if (sheet === 'won') put(bar(`Who won ${esc((S.game || {}).name || 'it')}?`, `Their crew gets ${G.PTS.game} points.`) + G.crews(S).filter(c => c.id !== 'away').map(c => B('won', esc(c.name), 'pick on', c.id)).join('') + `<div class="mid" style="margin-top:12px">${B('won', 'Nobody. Just finish it', 'plain', '')}</div>`);
   if (sheet === 'ask') { const q = ASK[asking](); put(bar(q.t, q.sub) + `<div style="padding:6px 4px">${B('doit', q.yes, 'go')}<div class="mid" style="margin-top:8px">${B('shut', 'Never mind', 'plain')}</div></div>`); }
   if (sheet === 'add') put(bar('Add your ride', '', true) + `${apple ? '<p class="soft">Tap a box below. Above the keyboard, tap <b>AutoFill Contact</b>, then <b>Other Contact</b>, and choose your person.</p>' : ''}
     <form id="addform" autocomplete="on"><label for="r-name">Name</label><input id="r-name" name="name" autocomplete="name" maxlength="40" placeholder="Name"><label for="r-tel">Phone</label><input id="r-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="Phone number"><button class="go" type="submit">Save</button></form><p class="mid small soft">Saved on this phone only. Nobody else in the game sees it.</p>`);

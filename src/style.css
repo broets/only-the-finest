@@ -94,6 +94,8 @@ header>button.home{position:absolute;left:16px;top:calc(12px + env(safe-area-ins
 .tw{animation:tw 4s infinite}@keyframes tw{0%,100%{opacity:1}50%{opacity:.45}}.shim{opacity:.75;animation:shim 5s infinite ease-in-out}.shim.two{opacity:.4;animation-delay:-2.500s}@keyframes shim{50%{transform:translateX(5px);opacity:.35}}
 #sack{display:block;width:min(210px,56%);margin:-6px auto 10px}.lights{display:block;width:calc(100% + 40px);margin:0 -20px -10px}
 
+section.game{padding:12px;background:#1c1330;box-shadow:inset 0 0 0 1px #4b3590}section.game .tile{margin:0;box-shadow:inset 0 1px 0 #c3adff}section.game h2,section.game p{margin-inline:8px}section.game h2{margin-top:8px}section.game .wide{background:#33245c;color:#fff}
+.forget{margin:-6px 0 -14px}.forget button{min-height:44px}
 /* Tab bar, messages and sheets */
 nav{position:fixed;left:20px;right:20px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:440px;margin:auto;display:flex;padding:5px 6px;border-radius:34px;background:#17110af5;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px var(--rule),0 12px 28px #000c;z-index:5}
 nav[hidden]{display:none}nav button,nav button:has(>svg.i){flex:1;flex-direction:column;gap:3px;min-height:56px;padding:4px 2px;font-size:13px;font-weight:600;background:none;color:#bfae8c;border-radius:28px}nav button.on,nav button.on:has(>svg.i){background:#33250f;color:#ffd97f}

@@ -10,12 +10,12 @@ const sign = (html, cls = '') => `<section class="sign ${cls}"><svg class="bulbs
 let door = false; // false: choose a game. true: the night-out start page.
 function games() {
   const tile = (tag, cls, art, t, sub) => `<${tag} class="tile ${cls}">${art}<span><b>${t}</b><small>${sub}</small></span>${I('next')}</${tag.split(' ')[0]}>`, back = mem.get('last');
-  return `<h2>${back ? 'Welcome back' : 'What are we playing?'}</h2>${back ? tile('button data-a="resume"', 'gold', PIC.lamp, 'Return to your night', 'Pick up where you left off') : ''}${tile('button data-a="nightout"', back ? 'dim' : 'gold', PIC.glass, 'A night out', 'Secret stops with friends')}${tile('a href="impostor/"', 'fun', PIC.egg, 'Family time', 'Impostor: spot the faker')}`;
+  return `<h2>${back ? 'Welcome back' : 'What are we playing?'}</h2>${back ? tile('button data-a="resume"', 'gold', PIC.lamp, 'Return to your night', 'Pick up where you left off') : ''}${tile('button data-a="nightout"', back ? 'dim' : 'gold', PIC.glass, 'A night out', 'Secret stops with friends')}${tile('a href="impostor/"', 'fun', PIC.egg, 'Family time', 'Impostor: spot the faker')}${back ? `<div class="mid forget">${B('ask', 'Clear the last night', 'plain', 'forget')}</div>` : ''}`;
 }
 function start() {
   if (!door && !framed) return games();
   const db = mem.get('db') || '', on = DEFAULT_DB || framed;
-  return `${framed ? '' : `<section class="bare"><h2>Book a night</h2><p class="soft">Answer a few questions once. The crews, guests and first stop are saved, ready to load.</p>${B('book', mem.get('draft') ? 'Finish your booking' : 'Start the interview', 'go')}<div class="mid">${B('sharebook', 'Send the interview to someone', 'plain')}</div></section>${(mem.get('bookings') || []).length ? `<section><h2>Your bookings</h2><div class="cells">${mem.get('bookings').map(b => cell('finest', esc(b.title), esc(b.sub), 'openplan', b.hash)).join('')}</div></section>` : ''}`}<section>${framed ? '' : '<details id="d-quick"><summary>Quick start without a booking</summary>'}<p class="soft">You set it up once. Everyone else just opens your link.</p>
+  return `${framed || !Saved.list().length ? '' : `<section><h2>Your crews</h2><p class="soft">Tap one to start a night with them right now.</p><div class="cells">${crewCells('usecrews')}</div></section>`}${framed ? '' : `<section class="bare"><h2>Book a night</h2><p class="soft">Answer a few questions once. The crews, guests and first stop are saved, ready to load.</p>${B('book', mem.get('draft') ? 'Finish your booking' : 'Start the interview', 'go')}<div class="mid">${B('sharebook', 'Send the interview to someone', 'plain')}</div></section>${(mem.get('bookings') || []).length ? `<section><h2>Your bookings</h2><div class="cells">${mem.get('bookings').map(b => cell('finest', esc(b.title), esc(b.sub), 'openplan', b.hash)).join('')}</div></section>` : ''}`}<section>${framed ? '' : '<details id="d-quick"><summary>Quick start without a booking</summary>'}<p class="soft">You set it up once. Everyone else just opens your link.</p>
   ${F('n-me', 'Your name', 'Capn')}
   ${Array.from({ length: crewCount }, (_, i) => F('n-c' + i, i ? `Crew ${i + 1}` : 'Crew 1, picks the first stop', i ? 'The home team' : 'The out-of-towners')).join('')}
   ${crewCount < 6 ? B('addcrew', 'Add another crew', 'plain') : ''}
@@ -59,8 +59,13 @@ function tonight() {
   }
   const last = n > 1 && stage === 'plan' && G.rating(S, n - 1);
   const on = G.ideas(S).filter(i => i.state === 'on');
-  return (last ? `<section class="scored"><b class="score" data-count="${last.score.toFixed(1)}" data-n="${n - 1}">${last.score.toFixed(1)}</b><span><b>${esc(G.stop(S, n - 1).pick)}</b><br><span class="soft small">out of 10, stop ${n - 1}</span></span></section>` : '') + h
-    + (on.length ? `<section><h3>Happening now</h3><ul class="list">${on.map(i => `<li><span>${esc(i.text)} <span class="soft small">from ${esc(i.by)}</span></span>${away() ? '' : B('idea', 'Done', '', i.id + ':done')}</li>`).join('')}</ul></section>` : '') + toasts();
+  return gameCard() + (last ? `<section class="scored"><b class="score" data-count="${last.score.toFixed(1)}" data-n="${n - 1}">${last.score.toFixed(1)}</b><span><b>${esc(G.stop(S, n - 1).pick)}</b><br><span class="soft small">out of 10, stop ${n - 1}</span></span></section>` : '') + h
+    + (away() ? '' : S.game ? '' : `<section class="bare">${B('sheet', I('dice') + 'Add a game', 'pick', 'games')}</section>`) + (on.length ? `<section><h3>Happening now</h3><ul class="list">${on.map(i => `<li><span>${esc(i.text)} <span class="soft small">from ${esc(i.by)}</span></span>${away() ? '' : B('idea', 'Done', '', i.id + ':done')}</li>`).join('')}</ul></section>` : '') + toasts();
+}
+// A game inside the night. Impostor opens with the right people in it; anything else is just named.
+function gameCard() {
+  const g = S.game; if (!g || away()) return '';
+  return `<section class="game" data-k="game">${g.k === 'impostor' ? `<button data-a="playgame" class="tile fun">${PIC.egg}<span><b>Impostor is on</b><small>${g.host === pid ? 'You’re running it. Tap to open' : `${esc(g.by)} started it. Tap to play`}</small></span>${I('next')}</button>` : `<h2>${esc(g.name)} is on</h2><p class="soft">${esc(g.by)} added it. The winning crew gets ${G.PTS.game} points.</p>`}${B('sheet', 'We’re done. Who won?', 'wide', 'won')}</section>`;
 }
 function toasts() {
   const t = Object.values(S.toasts || {}).sort((a, b) => b.at - a.at).slice(0, 5);
@@ -86,7 +91,7 @@ function board() {
 }
 function finale() {
   const b = board(), top = b.filter(c => c.pts === b[0].pts).map(c => c.name).join(' and '), r = G.ranking(S)[0];
-  return `${sign(`${r ? `<b class="score" data-count="${r.score.toFixed(1)}" data-n="end">${r.score.toFixed(1)}</b>` : ''}<h2>${r ? `${esc(r.name)} takes the night` : 'That’s the night'}</h2><p>Top of the points: ${esc(top)}</p>`, 'reveal')}${lineCard()}${finestList()}${B('copyres', I('share') + 'Share the results', 'go')}<p class="soft">Get everyone home safe: walk, ride or sober driver.</p>${toasts()}`;
+  return `${gameCard()}${sign(`${r ? `<b class="score" data-count="${r.score.toFixed(1)}" data-n="end">${r.score.toFixed(1)}</b>` : ''}<h2>${r ? `${esc(r.name)} takes the night` : 'That’s the night'}</h2><p>Top of the points: ${esc(top)}</p>`, 'reveal')}${lineCard()}${finestList()}${B('copyres', I('share') + 'Share the results', 'go')}${!away() && isHost() ? B('ask', 'Play again with the same crews', 'wide', 'night') : ''}<p class="soft">Get everyone home safe: walk, ride or sober driver.</p>${toasts()}`;
 }
 function orderCard() {
   const n = G.now(S), m = G.max(S), edit = !away() && isHost(), cs = G.crews(S).filter(c => c.id !== 'away');
@@ -94,14 +99,15 @@ function orderCard() {
   return `<section><h3>Who picks next</h3><ul class="list">${Array.from({ length: m - n + 1 }, (_, i) => n + i).map(k => { const c = G.picker(S, k) || {}; return `<li><span>Stop ${k}${k === n ? ' <span class="tag y">Now</span>' : ''}</span>${edit ? `<select id="o-${k}" data-c="pick${k}" aria-label="Who picks stop ${k}" style="width:66%;margin:0;padding-inline:10px;font-size:16px">${cs.map(x => `<option value="${esc(x.id)}"${x.id === c.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : `<b>${esc(c.name)}</b>`}</li>`; }).join('')}</ul></section>`;
 }
 function resetTools(n) {
-  const b = S.backup, people = Object.entries(S.players || {}).filter(([id]) => id !== pid);
-  return `<div class="cells">${cell('undo', 'Undo one step', 'Goes back to the screen before', 'back')}${cell('x', `Redo stop ${n}`, 'Clears its place, guesses and ratings', 'ask', 'stop')}${cell('x', 'Clear the guesses', `Everyone guesses stop ${n} again`, 'ask', 'guesses')}${cell('x', 'Clear the ratings', `Everyone rates stop ${n} again`, 'ask', 'ratings')}${cell('x', 'Start the whole night over', 'Keeps crews, people and ideas', 'ask', 'night')}${b ? cell('undo', 'Bring back what was cleared', esc(`${b.label}, by ${b.by}`), 'ask', 'restore') : ''}</div>
+  const people = Object.entries(S.players || {}).filter(([id]) => id !== pid);
+  return `<div class="cells">${cell('undo', 'Undo one step', 'Goes back to the screen before', 'back')}${cell('x', `Redo stop ${n}`, 'Clears its place, guesses and ratings', 'ask', 'stop')}${cell('x', 'Clear the guesses', `Everyone guesses stop ${n} again`, 'ask', 'guesses')}${cell('x', 'Clear the ratings', `Everyone rates stop ${n} again`, 'ask', 'ratings')}</div>
   ${people.length ? `<label for="h-who">Fix a person</label><select id="h-who">${people.map(([id, p]) => `<option value="${esc(id)}">${esc(p.name)}, ${esc(crewName(p.crew))}</option>`).join('')}</select><label for="h-to">Move them to</label><select id="h-to">${G.crews(S).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><div class="row" style="margin-top:8px">${B('moveperson', 'Move them')}${B('ask', 'Remove them', '', 'person')}</div>` : ''}
   <div class="cells" style="margin-top:18px">${cell('lock', S.lock && isHost() && S.lock === pid ? 'Host tools are locked to you' : 'Lock host tools to me', S.lock === pid ? 'Tap to share them again' : 'Nobody else can reset or run other crews’ stops', 'lock')}</div>`;
 }
 function crewsTab() {
   const p = G.points(S), who = c => Object.entries(S.players || {}).filter(([, x]) => x.crew === c).map(([id, x]) => x.wait ? `${x.name}, invited` : `${x.name}, ${titleOf(id)}`), n = G.now(S);
   return `<h2>Crews</h2><section><ul class="list">${board().map(c => `<li><span><b>${esc(c.name)}</b><br><span class="soft small">${who(c.id).map(esc).join('<br>') || 'Nobody yet'}</span></span><span class="num">${c.pts}</span></li>`).join('')}</ul>${p.log.length ? `<details><summary>Where the points came from</summary><ul class="list">${p.log.map(l => `<li><span>${esc(crewName(l.crew))}<br><span class="soft small">${esc(l.why)}</span></span><b>${l.pts > 0 ? '+' : ''}${l.pts}</b></li>`).join('')}</ul></details>` : ''}</section>
+  ${away() ? '' : `<section><h3>This game</h3><div class="cells">${cell('save', 'Save these crews', 'For next time, in both games. Stays on this phone', 'savecrews')}${isHost() ? cell('x', 'Clear the game', 'Start fresh with the same crews, on every phone', 'ask', 'night') : ''}${isHost() && S.backup ? cell('undo', 'Bring back what was cleared', esc(`${S.backup.label}, by ${S.backup.by}`), 'ask', 'restore') : ''}</div></section>`}
   ${orderCard()}
   ${host ? `<section><h3>Bring people in</h3>${qr(shareLink())}<p class="soft">Scan it, or send the link. Works from anywhere.</p>${B('sharelink', I('share') + 'Invite people', 'go')}<div class="mid">${B('copylink', 'Copy the link', 'plain')}</div></section><section><details id="d-hs"><summary>Keep it on your Home Screen</summary><p>${apple ? 'In Safari, tap the Share button, then <b>Add to Home Screen</b>.' : 'In your browser’s menu, tap <b>Add to Home screen</b>.'} It opens full screen, like an app.</p><p class="soft">The first time, tap <b>Already playing?</b> and choose your name.</p></details></section>` : '<section><h3>Practice night</h3><p class="soft">This copy lives on this phone only.</p>' + B('quit', 'Clear it and start over') + '</section>'}
   ${away() || !isHost() ? '' : `<section class="tools"><h3>Host tools</h3><details id="d-run"><summary>Fix something</summary>

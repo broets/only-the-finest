@@ -1,7 +1,7 @@
 # PROJECT BRAIN: only-the-finest
 
 **What it is:** one front door to two games people play in the same room. *A night out* (Only the Finest) for friends, and *Family time* (Impostor).
-**Status:** v3.3 is live on `main`. v5.0 (City lights) is on `dev`, waiting for a real-phone test and Capn's word to release.
+**Status:** v3.3 is live on `main`. v5.1 (City lights, saved crews, clear the game, games in the night) is on `dev`, waiting for a real-phone test and Capn's word to release.
 
 ## Lesson that leads every decision
 First live night, 2026-12-27: used at the first bar, never opened again, and the night was a success. Get people together, then get out of the way. Fewer screens beat more features.
@@ -34,8 +34,14 @@ First live night, 2026-12-27: used at the first bar, never opened again, and the
 - The ROC flour sack is on the invitation. `SEASON = 'holiday'` in `src/art.js` brings back string lights, holly and the red bow.
 - Canvas with all three looks: https://claude.ai/artifact/ALemVckGjjecJSMTa8FGwY
 
+## Added in v5.1 (Capn asked, 2026-12-29)
+- **Saved crews:** `shared/saved.js`, one list in this phone's storage (`otf:groups`), read and written by both games. Saving the same crews again updates them. A plain list of people from Impostor is split into two teams for a night out. A Home Screen copy and Safari keep separate lists on iPhone.
+- **Clear the game:** Crews tab > This game (every phone, same crews, can be undone). Impostor: a button under the players once a round is played, and in Host controls. The front door can also forget the last night on this phone only.
+- **Games in the night:** `S.game` holds the one game that is on: `{ id, name, by, host, k, room, p }`. `k: 'impostor'` opens `impostor/#night` on the starter's phone and `#r<room>` on the others, with names and the way back handed over in `impostor.night` on each phone. That game is stored apart (`impostor.nightgame`) from the family's own. Any other game is just a name. Finishing asks which crew won: 3 points in `adj/<game id>`, so two phones finishing at once still score it once. Far-away players don't see games.
+- To add another built-in game: a cell in the `games` sheet, a branch in `startgame` and `gameCard`.
+
 ## Tests
-`sh test/run.sh` runs everything on a copy: the unit tests, then `e2e`, `bar`, `impostor` and `feel`, each with a fresh stand-in database. All must pass before `sh preview.sh`.
+`sh test/run.sh` runs everything on a copy: the unit tests, then `e2e`, `bar`, `impostor`, `feel` and `extras`, each with a fresh stand-in database. All must pass before `sh preview.sh`.
 `test/feel.py` guards the smooth part: boxes and buttons are not replaced when news arrives, the main button clears the tab bar on a small iPhone, sheets pull down, and buttons are thumb-sized.
 
 ## Next
