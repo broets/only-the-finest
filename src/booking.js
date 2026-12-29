@@ -45,7 +45,7 @@ function collect() {
   if (has('v-title')) { D.title = val('v-title') || 'Only the Finest'; D.line = val('v-line'); D.toast = val('v-toast'); D.ideas = {}; for (let i = 0; i < 3; i++) if (val('v-i' + i)) D.ideas['i' + i] = val('v-i' + i); }
   if (!editingPlan) mem.set('draft', { D, step });
 }
-function goStep(n) { step = n; found = null; const f = D.first; geo = n === 5 && f && typeof f.lat === 'number' ? { addr: f.addr, lat: f.lat, lon: f.lon } : null; render(true); }
+function goStep(n) { step = n; found = null; const f = D.first; geo = n === 5 && f && (typeof f.lat === 'number' || f.place) ? { addr: f.addr, lat: f.lat, lon: f.lon, id: f.place } : null; render(true); }
 // Everything a new game needs, built from the booking. Guests are placed as invited until they tap their name.
 function nightFrom(p) {
   const at = Date.now(), n = { title: p.title || 'Only the Finest', now: 1, max: +p.max || 6, made: at, 'crews/away': { name: 'Far away', order: 99 } };

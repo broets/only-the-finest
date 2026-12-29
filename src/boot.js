@@ -8,5 +8,5 @@ function boot() {
   if (m && h) { room = m[1]; host = h; q = mem.get('q:' + room) || []; const c = mem.get('last-state'); if (c && c.room === room && c.S) { S = c.S; loaded = true; } render(true); connect(); flush(); }
   else { host = null; room = null; q = []; render(true); if (m) note('That link is missing its database. Ask for a fresh one.'); }
 }
-addEventListener('hashchange', boot); boot();
+addEventListener('hashchange', boot); boot(); loadPlaces();
 if ('serviceWorker' in navigator && !framed) navigator.serviceWorker.register('sw.js').catch(() => {});

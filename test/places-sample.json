@@ -1,0 +1,107 @@
+{
+ "version": 1,
+ "area": "Testville",
+ "updated": "2026-12-29",
+ "places": [
+  {
+   "id": "tin-cup-testville",
+   "name": "The Tin Cup",
+   "type": "bar",
+   "address": "12 Main St",
+   "town": "Testville",
+   "state": "NY",
+   "zip": "00000",
+   "lat": 43.1,
+   "lon": -77.4,
+   "price": 2,
+   "games": [
+    "darts",
+    "pool"
+   ],
+   "events": [
+    {
+     "game": "trivia",
+     "day": "mon",
+     "start": "19:00",
+     "via": "instagram",
+     "source": "https://example.com/t",
+     "checked": "2026-12-29"
+    },
+    {
+     "game": "trivia",
+     "day": "tue",
+     "start": "19:00",
+     "via": "instagram",
+     "source": "https://example.com/t",
+     "checked": "2026-12-29"
+    },
+    {
+     "game": "trivia",
+     "day": "wed",
+     "start": "19:00",
+     "via": "instagram",
+     "source": "https://example.com/t",
+     "checked": "2026-12-29"
+    },
+    {
+     "game": "trivia",
+     "day": "thu",
+     "start": "19:00",
+     "via": "instagram",
+     "source": "https://example.com/t",
+     "checked": "2026-12-29"
+    },
+    {
+     "game": "trivia",
+     "day": "fri",
+     "start": "19:00",
+     "via": "instagram",
+     "source": "https://example.com/t",
+     "checked": "2026-12-29"
+    },
+    {
+     "game": "trivia",
+     "day": "sat",
+     "start": "19:00",
+     "via": "instagram",
+     "source": "https://example.com/t",
+     "checked": "2026-12-29"
+    },
+    {
+     "game": "trivia",
+     "day": "sun",
+     "start": "19:00",
+     "via": "instagram",
+     "source": "https://example.com/t",
+     "checked": "2026-12-29"
+    }
+   ],
+   "kids": false,
+   "zero_proof": true,
+   "patio": null,
+   "hint": "Bring quarters",
+   "note": null,
+   "links": {
+    "website": "https://example.com"
+   },
+   "source": "https://example.com",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "alley-cats-otherton",
+   "name": "Alley Cats <b>",
+   "type": "bowling",
+   "address": "9 Lane Rd",
+   "town": "Otherton",
+   "state": "NY",
+   "lat": null,
+   "lon": null,
+   "games": [
+    "bowling"
+   ],
+   "events": [],
+   "source": "https://example.com/a",
+   "checked": "2026-12-29"
+  }
+ ]
+}

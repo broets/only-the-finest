@@ -8,7 +8,7 @@ const once = f => async (...a) => { if (busy) return; busy = true; try { await f
 const clear = id => { if ($(id)) $(id).value = ''; };
 const stp = (n, o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [`stops/s${n}/${k}`, v]));
 // Coordinates only count while the address is still the one they came with.
-function place() { const addr = val('k-addr') || null, g = geo && geo.addr === addr ? geo : null; geo = null; found = null; return { addr, lat: g ? g.lat : null, lon: g ? g.lon : null }; }
+function place() { const addr = val('k-addr') || null, g = geo && geo.addr === addr ? geo : null; geo = null; found = null; return { addr, lat: g ? g.lat ?? null : null, lon: g ? g.lon ?? null : null, place: g ? g.id ?? null : null }; }
 function newNight(live) {
   const name = val('n-me') || (live ? '' : 'Me'); if (!name) return note('Add your name first.');
   let h = null; if (live) { h = cleanDb(val('n-db') || DEFAULT_DB); if (!h) return note('That isn’t a Firebase database address. It ends in firebaseio.com or firebasedatabase.app.'); mem.set('db', 'https://' + h); }
@@ -31,6 +31,11 @@ function nightWith(cs, mine, name) {
 }
 const fillCrews = () => planCrews(D).forEach((c, i) => { if ($('v-c' + i)) { $('v-c' + i).value = c.name; $('v-p' + i).value = c.people; } });
 const ACT = {
+  useplace(v) {
+    const p = placeOf(v); sheet = null; drawSheet(); if (!p || !$('k-pick')) return note('That stop is already picked.');
+    const addr = placeAddr(p); geo = { addr, lat: p.lat, lon: p.lon, id: p.id }; found = null;
+    $('k-pick').value = p.name; $('k-addr').value = addr; if (p.hint && !val('k-hint')) $('k-hint').value = p.hint; note('Filled in. Change the hint if you like, then lock it in.');
+  },
   savecrews() {
     const of = c => Object.values(S.players || {}).filter(x => x.crew === c).map(x => x.name);
     note(Saved.save(G.crews(S).filter(c => c.id !== 'away').map(c => ({ name: c.name, people: of(c.id) }))) ? 'Saved. Find them under A night out and in Impostor.' : 'Couldn’t save on this phone.');
@@ -40,8 +45,8 @@ const ACT = {
   dropcrews(v) { askWho = +v; asking = 'dropcrews'; askAt = G.now(S); sheet = 'ask'; drawSheet(); },
   fillcrews(v) { const g = Saved.list()[+v]; if (!g) return; D.crews = {}; teams(g).forEach((c, i) => { D.crews['c' + (i + 1)] = { name: c.name, people: c.people.map(p => p.replace(/,/g, ' ')).join(', '), order: i + 1 }; }); $('d-saved').open = false; render(true); fillCrews(); },
   startgame: once(async v => {
-    const name = v === 'impostor' ? 'Impostor' : val('x-game'); if (!name) return note('Name the game first.'); if (S.game) { sheet = null; drawSheet(); render(true); return note(`${S.game.name} is already on.`); }
-    const g = { id: 'g' + rid(10), name: name.slice(0, 40), by: me().name, host: pid, at: Date.now() };
+    const name = v === 'impostor' ? 'Impostor' : v ? (gameOf(v) || {}).name : val('x-game'); if (!name) return note('Name the game first.'); if (S.game) { sheet = null; drawSheet(); render(true); return note(`${S.game.name} is already on.`); }
+    const g = { id: 'g' + rid(10), name: name.slice(0, 40), by: me().name, host: pid, at: Date.now(), ...(v && v !== 'impostor' ? { gid: v } : {}) };
     if (v === 'impostor') { const who = out(), names = Saved.names(who.map(([, p]) => p.name)); g.k = v; g.room = rid(18); g.p = Object.fromEntries(who.slice(0, names.length).map(([id], i) => [id, names[i]])); }
     sheet = null; drawSheet(); write({ game: g }); if (v !== 'impostor') { render(true); scrollTo(0, 0); return note(`${g.name} is on.`); }
     for (let i = 0; i < 25 && host && q.length; i++) await new Promise(ok => setTimeout(ok, 100)); // let the other phones hear about it before this page closes
@@ -64,7 +69,7 @@ const ACT = {
   imhere(v) { write({ [`players/${pid}/crew`]: v }); },
   helper() { helping = G.now(S); render(true); },
   seal() { const p = val('k-pick'), n = G.now(S); if (late('plan', 'This stop is already picked.')) return; if (!p) return note('Name the place first.'); helping = 0; const c = G.picker(S, n); move(stp(n, { ...place(), peek: null, pick: p, hint: val('k-hint') || null, stage: 'guess', crew: c ? c.id : null })); },
-  editpick() { editing = true; found = null; const st = G.stop(S, G.now(S)); geo = coords(st) ? { addr: st.addr, lat: st.lat, lon: st.lon } : null; render(true); },
+  editpick() { editing = true; found = null; const st = G.stop(S, G.now(S)); geo = coords(st) || st.place ? { addr: st.addr, lat: st.lat, lon: st.lon, id: st.place } : null; render(true); },
   savepick() { const p = val('k-pick'); if (late('guess', 'Too late to change it. You’re already on the way.')) { editing = false; return render(true); } if (!p) return note('Name the place first.'); editing = false; write(stp(G.now(S), { ...place(), pick: p, hint: val('k-hint') || null })); note('Pick updated.'); },
   async findaddr() {
     const p = val('k-pick'), a = val('k-addr'), t = [p, a].filter(Boolean).join(', '); if (found === 'busy') return; if (!t) return note('Type the place or address first.');

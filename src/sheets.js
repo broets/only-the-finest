@@ -21,7 +21,8 @@ function drawSheet() {
     const g = Saved.list()[askWho]; if (!g) { sheet = null; return drawSheet(); } const cs = teams(g), any = cs.some(c => c.people.length);
     put(bar(any ? 'Which one are you?' : 'What’s your name?', any ? 'Everyone else is invited. They tap their name to join.' : 'Type it, then tap your crew.') + (any ? '' : F('w-me', 'Your first name', 'First name')) + cs.map((c, i) => any ? c.people.length ? `<h3 style="margin:16px 4px 0">${esc(c.name)}</h3>${c.people.map((p, k) => B('startas', esc(p), 'pick', i + ':' + k)).join('')}` : '' : B('startas', esc(c.name), 'pick', i + ':new')).join('') + `<div class="mid" style="margin-top:12px">${B('dropcrews', 'Remove these crews', 'plain', askWho)}</div>`);
   }
-  if (sheet === 'games') put(bar('Add a game', `The winning crew gets ${G.PTS.game} points.`) + `<div class="cells">${cell('crews', 'Impostor', 'Secret words. Everyone out tonight is already in it', 'startgame', 'impostor')}</div>${F('x-game', 'Or play something else', 'Darts, cards, trivia')}${B('startgame', 'Add this game', 'wide', '')}`);
+  if (sheet === 'games') put(gamesSheet());
+  if (sheet === 'places') put(placesSheet());
   if (sheet === 'won') put(bar(`Who won ${esc((S.game || {}).name || 'it')}?`, `Their crew gets ${G.PTS.game} points.`) + G.crews(S).filter(c => c.id !== 'away').map(c => B('won', esc(c.name), 'pick on', c.id)).join('') + `<div class="mid" style="margin-top:12px">${B('won', 'Nobody. Just finish it', 'plain', '')}</div>`);
   if (sheet === 'ask') { const q = ASK[asking](); put(bar(q.t, q.sub) + `<div style="padding:6px 4px">${B('doit', q.yes, 'go')}<div class="mid" style="margin-top:8px">${B('shut', 'Never mind', 'plain')}</div></div>`); }
   if (sheet === 'add') put(bar('Add your ride', '', true) + `${apple ? '<p class="soft">Tap a box below. Above the keyboard, tap <b>AutoFill Contact</b>, then <b>Other Contact</b>, and choose your person.</p>' : ''}
@@ -29,7 +30,7 @@ function drawSheet() {
   lastSheet = sheet; Feel.open(d);
 }
 function pickForm(st, save) {
-  return `<section>${F('k-pick', 'Where are we going?', 'Name of the place', st.pick)}${F('k-addr', 'Address', 'Street and town, or paste it', st.addr).replace('maxlength="90"', 'maxlength="160"')}
+  return `<section>${PLACES.length ? B('sheet', I('map') + 'Choose from our places', 'pick', 'places') + '<div style="height:18px"></div>' : ''}${F('k-pick', 'Where are we going?', 'Name of the place', st.pick)}${F('k-addr', 'Address', 'Street and town, or paste it', st.addr).replace('maxlength="90"', 'maxlength="160"')}
   <div style="margin-top:8px">${B('findaddr', found === 'busy' ? 'Looking…' : 'Find the address')}</div>${Array.isArray(found) ? found.length ? found.map((f, i) => `<button class="hit" data-a="useaddr" data-v="${i}">${esc(f.name)}<br><span class="soft small">${esc(f.addr)}</span></button>`).join('') + '<p class="small soft">Search by <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>' : '<p class="soft">Couldn’t find it. Add the town and try again, or paste the address from your maps app.</p>' : ''}
   ${F('k-hint', 'One hint for the guessers', 'Fine dining, if you squint', st.hint)}${save}</section>`;
 }

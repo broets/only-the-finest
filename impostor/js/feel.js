@@ -16,11 +16,13 @@
     if (a.nodeName === 'SELECT' && a.dataset.c) a.value = b.value;
   }
   function kids(a, b) {
+    // Clear out what is gone first, so the box someone is typing in never has to move (moving it would close the keyboard).
+    const stay = new Set([...b.childNodes].map(key)); for (const n of [...a.childNodes]) if (key(n) && !stay.has(key(n))) n.remove();
     let x = a.firstChild;
     for (const y of [...b.childNodes]) {
       if (x && same(x, y)) { node(x, y); x = x.nextSibling; continue; }
       let m = null; if (key(y)) for (m = x; m && !same(m, y);) m = m.nextSibling;
-      if (m) { a.insertBefore(m, x); node(m, y); } else a.insertBefore(document.importNode(y, true), x);
+      if (m) { while (x !== m && !key(x)) { const n = x.nextSibling; x.remove(); x = n; } if (x !== m) a.insertBefore(m, x); else x = m.nextSibling; node(m, y); } else a.insertBefore(document.importNode(y, true), x);
     }
     while (x) { const n = x.nextSibling; x.remove(); x = n; }
   }

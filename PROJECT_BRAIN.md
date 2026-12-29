@@ -1,7 +1,7 @@
 # PROJECT BRAIN: only-the-finest
 
 **What it is:** one front door to two games people play in the same room. *A night out* (Only the Finest) for friends, and *Family time* (Impostor).
-**Status:** v3.3 is live on `main`. v5.1 (City lights, saved crews, clear the game, games in the night) is on `dev`, waiting for a real-phone test and Capn's word to release.
+**Status:** v3.3 is live on `main`. v5.2 (City lights, saved crews, clear the game, games in the night, games list, places support) is on `dev`, waiting for a real-phone test and Capn's word to release.
 
 ## Lesson that leads every decision
 First live night, 2026-12-27: used at the first bar, never opened again, and the night was a success. Get people together, then get out of the way. Fewer screens beat more features.
@@ -40,8 +40,19 @@ First live night, 2026-12-27: used at the first bar, never opened again, and the
 - **Games in the night:** `S.game` holds the one game that is on: `{ id, name, by, host, k, room, p }`. `k: 'impostor'` opens `impostor/#night` on the starter's phone and `#r<room>` on the others, with names and the way back handed over in `impostor.night` on each phone. That game is stored apart (`impostor.nightgame`) from the family's own. Any other game is just a name. Finishing asks which crew won: 3 points in `adj/<game id>`, so two phones finishing at once still score it once. Far-away players don't see games.
 - To add another built-in game: a cell in the `games` sheet, a branch in `startgame` and `gameCard`.
 
+## Added in v5.2 (Capn asked, 2026-12-29)
+- **Games:** `data/games.json`, 41 of them, built into the page. Each has a `kind` (venue, table, anywhere) and one line on how to play. Ids are permanent: places point at them.
+- **Places:** `data/places.json`, read when the app opens, so a new list needs no rebuild. It is empty until Capn's list is ready, and the app hides the button while it is. `data/PROMPT.md` is the prompt that makes the list in another chat; keep it in step with `data/check.js`.
+- To add a list: put the file at `data/places.json`, run `node data/check.js`, then the tests, commit, `sh preview.sh`.
+- Picking a place fills name, address and hint, and saves its id on the stop (`stops/sN/place`). Its games and tonight's trivia show only after arrival, so nothing gives the secret away. Editing the address drops the id.
+- An event not checked in 60 days says "call first". A night runs until 4 AM.
+- The repo is public, so the places file is too: venues only, never anything about people.
+
+## Later: trivia nights that keep themselves current
+Capn's idea: crews follow local places, and the list updates from their social feeds. Each event already carries `via`, `source` and `checked` for this. Instagram and Facebook block automatic reading, so the honest first steps are a weekly check of public pages with a person approving changes, then venues or crews posting updates themselves. Reading feeds directly needs a server, official access and accounts, which breaks "no accounts, no cost", so it belongs to the real app. `PLACES_URL` in `src/places.js` is the one line that moves the list to a service.
+
 ## Tests
-`sh test/run.sh` runs everything on a copy: the unit tests, then `e2e`, `bar`, `impostor`, `feel` and `extras`, each with a fresh stand-in database. All must pass before `sh preview.sh`.
+`sh test/run.sh` runs everything on a copy: the unit tests, then `e2e`, `bar`, `impostor`, `feel`, `extras` and `places`, each with a fresh stand-in database. All must pass before `sh preview.sh`.
 `test/feel.py` guards the smooth part: boxes and buttons are not replaced when news arrives, the main button clears the tab bar on a small iPhone, sheets pull down, and buttons are thumb-sized.
 
 ## Next

@@ -307,11 +307,13 @@ nav[hidden]{display:none}nav button,nav button:has(>svg.i){flex:1;flex-direction
     if (a.nodeName === 'SELECT' && a.dataset.c) a.value = b.value;
   }
   function kids(a, b) {
+    // Clear out what is gone first, so the box someone is typing in never has to move (moving it would close the keyboard).
+    const stay = new Set([...b.childNodes].map(key)); for (const n of [...a.childNodes]) if (key(n) && !stay.has(key(n))) n.remove();
     let x = a.firstChild;
     for (const y of [...b.childNodes]) {
       if (x && same(x, y)) { node(x, y); x = x.nextSibling; continue; }
       let m = null; if (key(y)) for (m = x; m && !same(m, y);) m = m.nextSibling;
-      if (m) { a.insertBefore(m, x); node(m, y); } else a.insertBefore(document.importNode(y, true), x);
+      if (m) { while (x !== m && !key(x)) { const n = x.nextSibling; x.remove(); x = n; } if (x !== m) a.insertBefore(m, x); else x = m.nextSibling; node(m, y); } else a.insertBefore(document.importNode(y, true), x);
     }
     while (x) { const n = x.nextSibling; x.remove(); x = n; }
   }
@@ -366,7 +368,7 @@ nav[hidden]{display:none}nav button,nav button:has(>svg.i){flex:1;flex-direction
 {
 // ── Settings. Paste your Firebase address here to skip that field when starting a night. ──
 const DEFAULT_DB = "https://onlythefinest-db-default-rtdb.firebaseio.com";
-const VERSION = '5.1 dev';
+const VERSION = '5.2 dev';
 
 const G = window.OTF, $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -455,6 +457,49 @@ setInterval(() => { if (host && !document.hidden && Date.now() - beat > (link ==
 document.addEventListener('visibilitychange', () => { if (!document.hidden && host) { connect(); flush(); } });
 addEventListener('online', () => { if (host) { connect(); flush(); } });
 addEventListener('pageshow', e => { if (e.persisted && host) { connect(); flush(); } });
+const GAMES = [
+{"id":"trivia","name":"Trivia night","kind":"venue","min":2,"kids":true,"how":"One team per crew. Best score at the end wins."},
+{"id":"music-bingo","name":"Music bingo","kind":"venue","min":2,"kids":true,"how":"Mark the song when you hear it. First full line wins."},
+{"id":"bingo","name":"Bingo","kind":"venue","min":2,"kids":true,"how":"First full line wins."},
+{"id":"karaoke","name":"Karaoke","kind":"venue","min":2,"kids":true,"how":"One song per crew. The table votes for the best."},
+{"id":"darts","name":"Darts","kind":"venue","min":2,"kids":false,"how":"Take turns throwing three. Count down from 301 to exactly zero."},
+{"id":"pool","name":"Pool","kind":"venue","min":2,"kids":true,"how":"Solids or stripes, then sink the 8-ball last."},
+{"id":"shuffleboard","name":"Table shuffleboard","kind":"venue","min":2,"kids":true,"how":"Slide your pucks deepest without falling off. First to 15."},
+{"id":"foosball","name":"Foosball","kind":"venue","min":2,"kids":true,"how":"Two on two. First to 5, no spinning."},
+{"id":"air-hockey","name":"Air hockey","kind":"venue","min":2,"kids":true,"how":"First to 7."},
+{"id":"ping-pong","name":"Ping-pong","kind":"venue","min":2,"kids":true,"how":"First to 11, win by 2."},
+{"id":"skee-ball","name":"Skee-ball","kind":"venue","min":2,"kids":true,"how":"Nine balls each. Add up your crew's scores."},
+{"id":"pinball","name":"Pinball","kind":"venue","min":2,"kids":true,"how":"One game each. Highest score wins."},
+{"id":"arcade","name":"Arcade games","kind":"venue","min":2,"kids":true,"how":"Pick one machine. Highest score wins."},
+{"id":"bowling","name":"Bowling","kind":"venue","min":2,"kids":true,"how":"Ten frames. Use each crew's average so sizes don't matter."},
+{"id":"mini-golf","name":"Mini golf","kind":"venue","min":2,"kids":true,"how":"Fewest strokes wins."},
+{"id":"axe-throwing","name":"Axe throwing","kind":"venue","min":2,"kids":false,"how":"Five throws each. Follow the coach, and go before any drinks."},
+{"id":"cornhole","name":"Cornhole","kind":"venue","min":2,"kids":true,"how":"In the hole is 3, on the board is 1. First to 21."},
+{"id":"bocce","name":"Bocce","kind":"venue","min":2,"kids":true,"how":"Closest to the little ball scores. First to 12."},
+{"id":"kan-jam","name":"KanJam","kind":"venue","min":4,"kids":true,"how":"Throw the disc, your partner knocks it in. First to exactly 21."},
+{"id":"ladder-toss","name":"Ladder toss","kind":"venue","min":2,"kids":true,"how":"Wrap the rungs. First to exactly 21."},
+{"id":"giant-jenga","name":"Giant Jenga","kind":"venue","min":2,"kids":true,"how":"Pull one, stack it on top. Whoever tips it loses."},
+{"id":"euchre","name":"Euchre","kind":"table","min":4,"kids":true,"needs":"A deck of cards","how":"Partners, five cards, call trump. First to 10."},
+{"id":"hearts","name":"Hearts","kind":"table","min":3,"kids":true,"needs":"A deck of cards","how":"Dodge hearts and the queen of spades. Lowest score wins."},
+{"id":"rummy","name":"Rummy","kind":"table","min":2,"kids":true,"needs":"A deck of cards","how":"Build sets and runs. First to empty their hand wins."},
+{"id":"uno","name":"Uno","kind":"table","min":2,"kids":true,"needs":"The game","how":"Match the color or number. Call it on your last card."},
+{"id":"left-right-center","name":"Left Right Center","kind":"table","min":3,"kids":true,"needs":"Its dice and some chips","how":"Roll and pass chips. Last one holding any wins."},
+{"id":"farkle","name":"Farkle","kind":"table","min":2,"kids":true,"needs":"Six dice","how":"Keep rolling for points, or bank them before you bust."},
+{"id":"yahtzee","name":"Yahtzee","kind":"table","min":2,"kids":true,"needs":"The game","how":"Three rolls a turn. Best card wins."},
+{"id":"liars-dice","name":"Liar's dice","kind":"table","min":3,"kids":true,"needs":"Five dice and a cup each","how":"Bid on all the dice, or call the bluff. Last one with dice wins."},
+{"id":"dominoes","name":"Dominoes","kind":"table","min":2,"kids":true,"needs":"A set of dominoes","how":"Match the ends. First to play every tile wins."},
+{"id":"connect-four","name":"Connect Four","kind":"table","min":2,"max":2,"kids":true,"needs":"The game","how":"Four in a row. Send one champion per crew."},
+{"id":"codenames","name":"Codenames","kind":"table","min":4,"kids":true,"needs":"The game","how":"One-word clues to find your team's words first."},
+{"id":"catch-phrase","name":"Catch Phrase","kind":"table","min":4,"kids":true,"needs":"The game","how":"Describe it, pass it, don't be holding it at the buzzer."},
+{"id":"telestrations","name":"Telestrations","kind":"table","min":4,"kids":true,"needs":"The game","how":"Draw, guess, pass. See how wrong it went."},
+{"id":"charades","name":"Charades","kind":"anywhere","min":4,"kids":true,"how":"Act it out, no talking. One minute a turn."},
+{"id":"two-truths","name":"Two truths and a lie","kind":"anywhere","min":3,"kids":true,"how":"Tell three things. A point for everyone you fool."},
+{"id":"twenty-questions","name":"Twenty questions","kind":"anywhere","min":2,"kids":true,"how":"Yes or no only. Name it before you run out."},
+{"id":"name-that-tune","name":"Name that tune","kind":"anywhere","min":3,"kids":true,"how":"One person plays a few seconds. First to name it scores."},
+{"id":"categories","name":"Categories","kind":"anywhere","min":3,"kids":true,"how":"Pick a topic, go around the table. Repeat or freeze and you're out."},
+{"id":"would-you-rather","name":"Would you rather","kind":"anywhere","min":3,"kids":true,"how":"Guess what each person picks. Most right wins."},
+{"id":"most-likely-to","name":"Most likely to","kind":"anywhere","min":4,"kids":true,"how":"On three, everyone points. Most points at you, you tell the story."}
+];
 // ── Small helpers ──
 const me = () => (S.players || {})[pid];
 const crewName = id => ((S.crews || {})[id] || {}).name || 'Someone';
@@ -497,7 +542,7 @@ const ASK = {
   ratings() { const n = G.now(S); return { t: 'Clear the ratings?', sub: `Everyone rates stop ${n} again.`, yes: 'Yes, clear them', do: () => ({ ...copyOf(`Ratings for stop ${n}`), ['ratings/s' + n]: null }) }; },
   night() { return { t: 'Clear the game?', sub: 'Every stop, guess, rating and point is cleared on every phone. Crews, people and ideas stay.', yes: 'Yes, clear it', do: () => {
     const s1 = G.stop(S, 1), o = { ...copyOf('The whole night'), now: 1, over: null, stops: null, guesses: null, ratings: null, lines: null, adj: null, game: null };
-    if (s1.booked) { const { pick, addr, hint, lat, lon, crew } = s1; delete o.stops; for (let k = 2; k <= 6; k++) o['stops/s' + k] = null; o['stops/s1'] = JSON.parse(JSON.stringify({ pick, addr, hint, lat, lon, crew, booked: true, stage: 'guess' })); }
+    if (s1.booked) { const { pick, addr, hint, lat, lon, crew, place } = s1; delete o.stops; for (let k = 2; k <= 6; k++) o['stops/s' + k] = null; o['stops/s1'] = JSON.parse(JSON.stringify({ pick, addr, hint, lat, lon, crew, place, booked: true, stage: 'guess' })); }
     for (const id in S.ideas || {}) for (const f of ['votes', 'on', 'off', 'done']) if (S.ideas[id][f] !== undefined) o[`ideas/${id}/${f}`] = null;
     for (const id in S.toasts || {}) if (!S.toasts[id].booked) o['toasts/' + id] = null; return o; } }; },
   restore() { const b = S.backup || {}; return { t: 'Bring it back?', sub: `The night goes back to how it was before this was cleared: ${esc(b.label)}. Anything done since then is replaced.`, yes: 'Yes, bring it back', do: () => { const o = { backup: null }; KEEP.forEach(k => { o[k] = (b.data || {})[k] === undefined ? null : G.clone(b.data[k]); }); o.players = { ...G.clone(S.players || {}), ...o.players }; return o; } }; },
@@ -551,7 +596,7 @@ function collect() {
   if (has('v-title')) { D.title = val('v-title') || 'Only the Finest'; D.line = val('v-line'); D.toast = val('v-toast'); D.ideas = {}; for (let i = 0; i < 3; i++) if (val('v-i' + i)) D.ideas['i' + i] = val('v-i' + i); }
   if (!editingPlan) mem.set('draft', { D, step });
 }
-function goStep(n) { step = n; found = null; const f = D.first; geo = n === 5 && f && typeof f.lat === 'number' ? { addr: f.addr, lat: f.lat, lon: f.lon } : null; render(true); }
+function goStep(n) { step = n; found = null; const f = D.first; geo = n === 5 && f && (typeof f.lat === 'number' || f.place) ? { addr: f.addr, lat: f.lat, lon: f.lon, id: f.place } : null; render(true); }
 // Everything a new game needs, built from the booking. Guests are placed as invited until they tap their name.
 function nightFrom(p) {
   const at = Date.now(), n = { title: p.title || 'Only the Finest', now: 1, max: +p.max || 6, made: at, 'crews/away': { name: 'Far away', order: 99 } };
@@ -587,7 +632,8 @@ function drawSheet() {
     const g = Saved.list()[askWho]; if (!g) { sheet = null; return drawSheet(); } const cs = teams(g), any = cs.some(c => c.people.length);
     put(bar(any ? 'Which one are you?' : 'What’s your name?', any ? 'Everyone else is invited. They tap their name to join.' : 'Type it, then tap your crew.') + (any ? '' : F('w-me', 'Your first name', 'First name')) + cs.map((c, i) => any ? c.people.length ? `<h3 style="margin:16px 4px 0">${esc(c.name)}</h3>${c.people.map((p, k) => B('startas', esc(p), 'pick', i + ':' + k)).join('')}` : '' : B('startas', esc(c.name), 'pick', i + ':new')).join('') + `<div class="mid" style="margin-top:12px">${B('dropcrews', 'Remove these crews', 'plain', askWho)}</div>`);
   }
-  if (sheet === 'games') put(bar('Add a game', `The winning crew gets ${G.PTS.game} points.`) + `<div class="cells">${cell('crews', 'Impostor', 'Secret words. Everyone out tonight is already in it', 'startgame', 'impostor')}</div>${F('x-game', 'Or play something else', 'Darts, cards, trivia')}${B('startgame', 'Add this game', 'wide', '')}`);
+  if (sheet === 'games') put(gamesSheet());
+  if (sheet === 'places') put(placesSheet());
   if (sheet === 'won') put(bar(`Who won ${esc((S.game || {}).name || 'it')}?`, `Their crew gets ${G.PTS.game} points.`) + G.crews(S).filter(c => c.id !== 'away').map(c => B('won', esc(c.name), 'pick on', c.id)).join('') + `<div class="mid" style="margin-top:12px">${B('won', 'Nobody. Just finish it', 'plain', '')}</div>`);
   if (sheet === 'ask') { const q = ASK[asking](); put(bar(q.t, q.sub) + `<div style="padding:6px 4px">${B('doit', q.yes, 'go')}<div class="mid" style="margin-top:8px">${B('shut', 'Never mind', 'plain')}</div></div>`); }
   if (sheet === 'add') put(bar('Add your ride', '', true) + `${apple ? '<p class="soft">Tap a box below. Above the keyboard, tap <b>AutoFill Contact</b>, then <b>Other Contact</b>, and choose your person.</p>' : ''}
@@ -595,7 +641,7 @@ function drawSheet() {
   lastSheet = sheet; Feel.open(d);
 }
 function pickForm(st, save) {
-  return `<section>${F('k-pick', 'Where are we going?', 'Name of the place', st.pick)}${F('k-addr', 'Address', 'Street and town, or paste it', st.addr).replace('maxlength="90"', 'maxlength="160"')}
+  return `<section>${PLACES.length ? B('sheet', I('map') + 'Choose from our places', 'pick', 'places') + '<div style="height:18px"></div>' : ''}${F('k-pick', 'Where are we going?', 'Name of the place', st.pick)}${F('k-addr', 'Address', 'Street and town, or paste it', st.addr).replace('maxlength="90"', 'maxlength="160"')}
   <div style="margin-top:8px">${B('findaddr', found === 'busy' ? 'Looking…' : 'Find the address')}</div>${Array.isArray(found) ? found.length ? found.map((f, i) => `<button class="hit" data-a="useaddr" data-v="${i}">${esc(f.name)}<br><span class="soft small">${esc(f.addr)}</span></button>`).join('') + '<p class="small soft">Search by <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>' : '<p class="soft">Couldn’t find it. Add the town and try again, or paste the address from your maps app.</p>' : ''}
   ${F('k-hint', 'One hint for the guessers', 'Fine dining, if you squint', st.hint)}${save}</section>`;
 }
@@ -613,6 +659,43 @@ async function search(t) {
     return r.features.map(x => ({ name: x.properties.name || line(x.properties), addr: line(x.properties), lat: x.geometry.coordinates[1], lon: x.geometry.coordinates[0] }));
   } catch { return []; }
 }
+// ── Places to go and games to play ──
+// The places list is one file, checked by data/check.js. Point this at another address when the list becomes its own service.
+const PLACES_URL = 'data/places.json', STALE = 60;
+let PLACES = [];
+const gameOf = id => GAMES.find(g => g.id === id);
+async function loadPlaces() {
+  try { const r = await fetch(PLACES_URL); if (!r.ok) return; const d = await r.json(); PLACES = (Array.isArray(d.places) ? d.places : []).filter(p => p && typeof p.id === 'string' && typeof p.name === 'string' && p.name); if (PLACES.length) render(); } catch {}
+}
+// A night runs past midnight, so the small hours still count as the day before.
+const tonightDay = (at = Date.now()) => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date(at - 4 * 36e5).getDay()];
+const clockText = t => { const [h, m] = String(t).split(':').map(Number); return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'AM' : 'PM'}`; };
+const eventsOn = (p, day = tonightDay()) => (Array.isArray(p.events) ? p.events : []).filter(e => e && e.day === day && gameOf(e.game)).sort((a, b) => String(a.start).localeCompare(b.start));
+const isOld = e => !(Date.now() - Date.parse(e.checked) < STALE * 864e5);
+const eventText = e => `${gameOf(e.game).name} tonight, ${clockText(e.start)}${isOld(e) ? ' (call first)' : ''}`;
+const placeAddr = p => [p.address, p.town, p.state].filter(Boolean).join(', ');
+const placeOf = id => PLACES.find(p => p.id === id);
+const flat = t => String(t || '').toLowerCase();
+function findPlaces(t) {
+  const words = flat(t).split(/\s+/).filter(Boolean), been = new Set(Object.values(S.stops || {}).filter(s => ['here', 'vote', 'done'].includes(s.stage)).map(s => s.place));
+  return PLACES.filter(p => !been.has(p.id)).map(p => ({ p, on: eventsOn(p), text: flat([p.name, p.town, p.type, ...(p.games || []).map(g => (gameOf(g) || {}).name), ...(p.events || []).map(e => (gameOf(e.game) || {}).name)].join(' ')) }))
+    .filter(x => words.every(w => x.text.includes(w))).sort((a, b) => !!b.on.length - !!a.on.length || a.p.name.localeCompare(b.p.name));
+}
+function placesSheet() {
+  const all = findPlaces(val('p-q')), show = all.slice(0, 40);
+  return bar('Our places', 'Only you can see what you choose.') + `<label for="p-q">Find one</label><input id="p-q" type="search" placeholder="Name, town or game" autocomplete="off" maxlength="60">${show.length ? `<div class="cells">${show.map(({ p, on }) => cell('map', esc(p.name), (on.length ? `<b class="ok">${on.map(e => esc(eventText(e))).join('<br>')}</b><br>` : '') + esc([p.town, ...(p.games || []).slice(0, 3).map(g => (gameOf(g) || {}).name)].filter(Boolean).join(', ')), 'useplace', p.id)).join('')}</div>` : '<p class="soft">Nothing matches. Try a town or a game, or close this and type the place yourself.</p>'}${all.length > show.length ? `<p class="mid small soft">${all.length - show.length} more. Type to narrow it down.</p>` : ''}`;
+}
+// Games: what this place has comes first, then the ones that go anywhere.
+function gamesSheet() {
+  const w = whereNow(), p = w && placeOf(w.place), here = p ? [...new Set([...eventsOn(p).map(e => e.game), ...(p.games || [])])].map(gameOf).filter(Boolean) : [];
+  const t = flat(val('x-game')).trim(), ids = new Set(here.map(g => g.id)), fit = g => !t || flat(g.name).includes(t);
+  const row = g => cell('dice', esc(g.name), esc(g.needs ? `Needs: ${flat(g.needs)}` : g.how), 'startgame', g.id), on = id => { const e = p && eventsOn(p).find(x => x.game === id); return e ? `<br><b class="ok">${esc(eventText(e))}</b>` : ''; };
+  const group = (id, title, list) => list.length ? t ? `<h3 style="margin:16px 4px 0">${title}</h3><div class="cells">${list.map(row).join('')}</div>` : `<details id="${id}"><summary>${title}</summary><div class="cells">${list.map(row).join('')}</div></details>` : '', rest = GAMES.filter(g => !ids.has(g.id) && fit(g)), kind = k => rest.filter(g => g.kind === k);
+  return bar('Add a game', `The winning crew gets ${G.PTS.game} points.`) + `${F('x-game', 'Search, or type your own', 'Darts, cards, trivia')}${t ? B('startgame', 'Add this game', 'wide', '') : ''}${here.filter(fit).length ? `<h3 style="margin:18px 4px 0">At ${esc(p.name)}</h3><div class="cells">${here.filter(fit).map(g => row(g).replace('</small>', on(g.id) + '</small>')).join('')}</div>` : ''}
+  ${!t || 'impostor'.includes(t) ? `<div class="cells">${cell('crews', 'Impostor', 'Secret words. Everyone out tonight is already in it', 'startgame', 'impostor')}</div>` : ''}
+  ${group('d-any', 'No gear needed', kind('anywhere'))}${group('d-table', 'Cards, dice and board games', kind('table'))}${group('d-venue', 'Bar and activity games', kind('venue'))}`;
+}
+document.addEventListener('input', e => { if (e.target.id === 'p-q' || e.target.id === 'x-game') drawSheet(); });
 // ── The pictures: Rochester at night, the street of stops, and the flour sack ──
 // 'holiday' brings back the string lights, the red bow and the carols. Leave it empty the rest of the year.
 const SEASON = '';
@@ -718,7 +801,7 @@ function tonight() {
     h = `${sign(`<p>A hint from ${who}</p><h2>${st.hint ? `“${esc(st.hint)}”` : 'No hint. How mysterious.'}</h2>`)}
     ${mine && !editing ? go : ''}${mine && editing ? pickForm(st, B('savepick', 'Save changes', 'go')) : ''}<section class="${mine || peeked ? '' : 'bare ask'}">${mine ? `<h3>Your secret place</h3>${rideTo(st)}${editing ? '' : B('editpick', st.addr ? 'Change it' : 'Add the address', st.addr ? 'plain' : '')}<p class="soft">${gs.length} ${gs.length === 1 ? 'guess' : 'guesses'} in. If nobody gets it, you win ${G.PTS.stumped} points. Reveal nothing.</p>` : peeked ? `<h3>You’ve seen it. Say nothing.</h3>${rideTo(st)}<p class="soft">${myG ? `Your guess stays: ${esc(myG)}.` : 'No guess for you this round.'}</p>` : `${F('g-t', 'Where are we headed?', 'Name of the place', myG || '')}${B('guess', myG ? 'Change my guess' : 'Send my guess', myG ? 'wide' : 'go')}<p class="mid soft">${myG ? `<span class="ok">${I('check')}You said ${esc(myG)}.</span> ` : ''}Get it right and your crew wins ${G.PTS.guess} points</p>${away() ? '' : `<div class="mid">${B('peek', 'I need the address. Ends my guessing', 'plain')}</div>`}`}</section>${mine && !editing ? '' : go}`; }
   if (stage === 'travel') h = `${sign(`<h2>Your carriage awaits</h2><p>${esc(MODES[st.mode] || '')}. Guessing is closed. Get your coats and pay the tab.</p>`)}${away() ? '<section><p>They’re between stops. Good time to send an idea for when they land.</p></section>' : `<section>${mine || peeked ? rideTo(st) : B('peek', 'Show me the address')}</section>`}${lead(B('arrive', 'We’ve arrived, reveal it', 'go'), `${who} will reveal it when you arrive.`)}`;
-  if (stage === 'here') h = `${sign(`<p>Welcome to stop ${n}</p><h2>${esc(st.pick)}</h2><p>Order something. Anything counts, zero-proof too. Then phones away and pinkies up.</p>`, 'reveal')}${lead(`<section><h3>Finishing up?</h3>${B('stage', 'Time to rate it', 'go', 'vote')}</section>`, `${who} will start the ratings when you’re finishing up.`)}${reveal(n)}${away() ? '' : `<section><details id="d-late"><summary>Still on your way? Get the address</summary>${rideTo(st)}</details></section>`}`;
+  if (stage === 'here') h = `${sign(`<p>Welcome to stop ${n}</p><h2>${esc(st.pick)}</h2><p>Order something. Anything counts, zero-proof too. Then phones away and pinkies up.</p>`, 'reveal')}${lead(`<section><h3>Finishing up?</h3>${B('stage', 'Time to rate it', 'go', 'vote')}</section>`, `${who} will start the ratings when you’re finishing up.`)}${tonightHere(st)}${reveal(n)}${away() ? '' : `<section><details id="d-late"><summary>Still on your way? Get the address</summary>${rideTo(st)}</details></section>`}`;
   if (stage === 'vote') {
     const r = ((S.ratings || {})['s' + n] || {})[pid] || {}, all = out(), inn = all.filter(([p]) => G.CATS.every(c => (((S.ratings || {})['s' + n] || {})[p] || {})[c])).length, full = G.CATS.every(c => r[c]), left = G.CATS.filter(c => !r[c]).length;
     h = sign(`<h2>${esc(st.pick)}: was it the finest?</h2><p>${inn} of ${all.length} votes in</p>`) + (away() ? '<section><p>Only people in the room rate the room. Result coming up.</p></section>'
@@ -731,9 +814,13 @@ function tonight() {
     + (away() ? '' : S.game ? '' : `<section class="bare">${B('sheet', I('dice') + 'Add a game', 'pick', 'games')}</section>`) + (on.length ? `<section><h3>Happening now</h3><ul class="list">${on.map(i => `<li><span>${esc(i.text)} <span class="soft small">from ${esc(i.by)}</span></span>${away() ? '' : B('idea', 'Done', '', i.id + ':done')}</li>`).join('')}</ul></section>` : '') + toasts();
 }
 // A game inside the night. Impostor opens with the right people in it; anything else is just named.
+// Trivia and the like, when the place we just reached has one tonight.
+function tonightHere(st) {
+  const p = placeOf(st.place), on = p ? eventsOn(p) : []; return on.length ? `<section><h3>On tonight at ${esc(p.name)}</h3>${on.map(e => `<p>${esc(eventText(e))}</p>`).join('')}</section>` : '';
+}
 function gameCard() {
   const g = S.game; if (!g || away()) return '';
-  return `<section class="game" data-k="game">${g.k === 'impostor' ? `<button data-a="playgame" class="tile fun">${PIC.egg}<span><b>Impostor is on</b><small>${g.host === pid ? 'You’re running it. Tap to open' : `${esc(g.by)} started it. Tap to play`}</small></span>${I('next')}</button>` : `<h2>${esc(g.name)} is on</h2><p class="soft">${esc(g.by)} added it. The winning crew gets ${G.PTS.game} points.</p>`}${B('sheet', 'We’re done. Who won?', 'wide', 'won')}</section>`;
+  return `<section class="game" data-k="game">${g.k === 'impostor' ? `<button data-a="playgame" class="tile fun">${PIC.egg}<span><b>Impostor is on</b><small>${g.host === pid ? 'You’re running it. Tap to open' : `${esc(g.by)} started it. Tap to play`}</small></span>${I('next')}</button>` : `<h2>${esc(g.name)} is on</h2>${gameOf(g.gid) ? `<p>${esc(gameOf(g.gid).how)}</p>` : ''}<p class="soft">${esc(g.by)} added it. The winning crew gets ${G.PTS.game} points.</p>`}${B('sheet', 'We’re done. Who won?', 'wide', 'won')}</section>`;
 }
 function toasts() {
   const t = Object.values(S.toasts || {}).sort((a, b) => b.at - a.at).slice(0, 5);
@@ -828,7 +915,7 @@ function render(force) {
   document.querySelectorAll('[data-count]').forEach(e => { const k = room + e.dataset.n; if (!counted.has(k)) { counted.add(k); if (wasLive) Feel.count(e); } }); wasLive = !!ready;
   open.forEach(id => { if ($(id)) $(id).open = true; });
   if (sheet === 'go' && !G.stop(S, G.now(S)).pick || sheet === 'won' && !S.game) sheet = null;
-  if (!['add', 'ask', 'who', 'games'].includes(sheet)) drawSheet();
+  if (!['add', 'ask', 'who', 'games', 'places'].includes(sheet)) drawSheet();
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (dirty) render(); }, 300));
 document.addEventListener('focusout', () => setTimeout(() => { if (dirty) render(); }, 300));
@@ -841,7 +928,7 @@ const once = f => async (...a) => { if (busy) return; busy = true; try { await f
 const clear = id => { if ($(id)) $(id).value = ''; };
 const stp = (n, o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [`stops/s${n}/${k}`, v]));
 // Coordinates only count while the address is still the one they came with.
-function place() { const addr = val('k-addr') || null, g = geo && geo.addr === addr ? geo : null; geo = null; found = null; return { addr, lat: g ? g.lat : null, lon: g ? g.lon : null }; }
+function place() { const addr = val('k-addr') || null, g = geo && geo.addr === addr ? geo : null; geo = null; found = null; return { addr, lat: g ? g.lat ?? null : null, lon: g ? g.lon ?? null : null, place: g ? g.id ?? null : null }; }
 function newNight(live) {
   const name = val('n-me') || (live ? '' : 'Me'); if (!name) return note('Add your name first.');
   let h = null; if (live) { h = cleanDb(val('n-db') || DEFAULT_DB); if (!h) return note('That isn’t a Firebase database address. It ends in firebaseio.com or firebasedatabase.app.'); mem.set('db', 'https://' + h); }
@@ -864,6 +951,11 @@ function nightWith(cs, mine, name) {
 }
 const fillCrews = () => planCrews(D).forEach((c, i) => { if ($('v-c' + i)) { $('v-c' + i).value = c.name; $('v-p' + i).value = c.people; } });
 const ACT = {
+  useplace(v) {
+    const p = placeOf(v); sheet = null; drawSheet(); if (!p || !$('k-pick')) return note('That stop is already picked.');
+    const addr = placeAddr(p); geo = { addr, lat: p.lat, lon: p.lon, id: p.id }; found = null;
+    $('k-pick').value = p.name; $('k-addr').value = addr; if (p.hint && !val('k-hint')) $('k-hint').value = p.hint; note('Filled in. Change the hint if you like, then lock it in.');
+  },
   savecrews() {
     const of = c => Object.values(S.players || {}).filter(x => x.crew === c).map(x => x.name);
     note(Saved.save(G.crews(S).filter(c => c.id !== 'away').map(c => ({ name: c.name, people: of(c.id) }))) ? 'Saved. Find them under A night out and in Impostor.' : 'Couldn’t save on this phone.');
@@ -873,8 +965,8 @@ const ACT = {
   dropcrews(v) { askWho = +v; asking = 'dropcrews'; askAt = G.now(S); sheet = 'ask'; drawSheet(); },
   fillcrews(v) { const g = Saved.list()[+v]; if (!g) return; D.crews = {}; teams(g).forEach((c, i) => { D.crews['c' + (i + 1)] = { name: c.name, people: c.people.map(p => p.replace(/,/g, ' ')).join(', '), order: i + 1 }; }); $('d-saved').open = false; render(true); fillCrews(); },
   startgame: once(async v => {
-    const name = v === 'impostor' ? 'Impostor' : val('x-game'); if (!name) return note('Name the game first.'); if (S.game) { sheet = null; drawSheet(); render(true); return note(`${S.game.name} is already on.`); }
-    const g = { id: 'g' + rid(10), name: name.slice(0, 40), by: me().name, host: pid, at: Date.now() };
+    const name = v === 'impostor' ? 'Impostor' : v ? (gameOf(v) || {}).name : val('x-game'); if (!name) return note('Name the game first.'); if (S.game) { sheet = null; drawSheet(); render(true); return note(`${S.game.name} is already on.`); }
+    const g = { id: 'g' + rid(10), name: name.slice(0, 40), by: me().name, host: pid, at: Date.now(), ...(v && v !== 'impostor' ? { gid: v } : {}) };
     if (v === 'impostor') { const who = out(), names = Saved.names(who.map(([, p]) => p.name)); g.k = v; g.room = rid(18); g.p = Object.fromEntries(who.slice(0, names.length).map(([id], i) => [id, names[i]])); }
     sheet = null; drawSheet(); write({ game: g }); if (v !== 'impostor') { render(true); scrollTo(0, 0); return note(`${g.name} is on.`); }
     for (let i = 0; i < 25 && host && q.length; i++) await new Promise(ok => setTimeout(ok, 100)); // let the other phones hear about it before this page closes
@@ -897,7 +989,7 @@ const ACT = {
   imhere(v) { write({ [`players/${pid}/crew`]: v }); },
   helper() { helping = G.now(S); render(true); },
   seal() { const p = val('k-pick'), n = G.now(S); if (late('plan', 'This stop is already picked.')) return; if (!p) return note('Name the place first.'); helping = 0; const c = G.picker(S, n); move(stp(n, { ...place(), peek: null, pick: p, hint: val('k-hint') || null, stage: 'guess', crew: c ? c.id : null })); },
-  editpick() { editing = true; found = null; const st = G.stop(S, G.now(S)); geo = coords(st) ? { addr: st.addr, lat: st.lat, lon: st.lon } : null; render(true); },
+  editpick() { editing = true; found = null; const st = G.stop(S, G.now(S)); geo = coords(st) || st.place ? { addr: st.addr, lat: st.lat, lon: st.lon, id: st.place } : null; render(true); },
   savepick() { const p = val('k-pick'); if (late('guess', 'Too late to change it. You’re already on the way.')) { editing = false; return render(true); } if (!p) return note('Name the place first.'); editing = false; write(stp(G.now(S), { ...place(), pick: p, hint: val('k-hint') || null })); note('Pick updated.'); },
   async findaddr() {
     const p = val('k-pick'), a = val('k-addr'), t = [p, a].filter(Boolean).join(', '); if (found === 'busy') return; if (!t) return note('Type the place or address first.');
@@ -998,7 +1090,7 @@ function boot() {
   if (m && h) { room = m[1]; host = h; q = mem.get('q:' + room) || []; const c = mem.get('last-state'); if (c && c.room === room && c.S) { S = c.S; loaded = true; } render(true); connect(); flush(); }
   else { host = null; room = null; q = []; render(true); if (m) note('That link is missing its database. Ask for a fresh one.'); }
 }
-addEventListener('hashchange', boot); boot();
+addEventListener('hashchange', boot); boot(); loadPlaces();
 if ('serviceWorker' in navigator && !framed) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script></body></html>

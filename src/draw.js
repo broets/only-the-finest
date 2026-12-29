@@ -33,6 +33,6 @@ function render(force) {
   document.querySelectorAll('[data-count]').forEach(e => { const k = room + e.dataset.n; if (!counted.has(k)) { counted.add(k); if (wasLive) Feel.count(e); } }); wasLive = !!ready;
   open.forEach(id => { if ($(id)) $(id).open = true; });
   if (sheet === 'go' && !G.stop(S, G.now(S)).pick || sheet === 'won' && !S.game) sheet = null;
-  if (!['add', 'ask', 'who', 'games'].includes(sheet)) drawSheet();
+  if (!['add', 'ask', 'who', 'games', 'places'].includes(sheet)) drawSheet();
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (dirty) render(); }, 300));

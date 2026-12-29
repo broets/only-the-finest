@@ -1,0 +1,6 @@
+const t=require('node:test'),A=require('assert'),fs=require('fs'),{check}=require('../data/check.js');
+const games=JSON.parse(fs.readFileSync(__dirname+'/../data/games.json')),sample=()=>JSON.parse(fs.readFileSync(__dirname+'/places-sample.json'));
+t('games: ids are unique and every line is short',()=>{A.equal(new Set(games.map(g=>g.id)).size,games.length);for(const g of games){A.match(g.id,/^[a-z0-9-]+$/);A(['venue','table','anywhere'].includes(g.kind),g.id);A(g.how.length<=90,g.id);A(g.kind!=='table'||g.needs,g.id)}});
+t('a good places file passes, and so does the one in the app',()=>{A.deepEqual(check(sample(),games).errors,[]);A.deepEqual(check(JSON.parse(fs.readFileSync(__dirname+'/../data/places.json')),games).errors,[])});
+t('mistakes are caught',()=>{const bad=(f,re)=>{const d=sample();f(d.places[0],d);A.match(check(d,games).errors.join('\n'),re)};
+bad(p=>{p.games.push('dartz')},/"dartz" is not in/);bad((p,d)=>{d.places[1].id=p.id},/used twice/);bad(p=>{p.lon=null},/both/);bad(p=>{p.events[0].start='7pm'},/24-hour/);bad(p=>{p.events[0].source=null},/source/);bad(p=>{delete p.source},/open/);bad(p=>{p.links.website='javascript:alert(1)'},/https/);bad(p=>{delete p.events},/list/);A(check({},games).errors.length)});
