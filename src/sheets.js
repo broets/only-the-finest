@@ -29,11 +29,15 @@ function drawSheet() {
     <form id="addform" autocomplete="on"><label for="r-name">Name</label><input id="r-name" name="name" autocomplete="name" maxlength="40" placeholder="Name"><label for="r-tel">Phone</label><input id="r-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="Phone number"><button class="go" type="submit">Save</button></form><p class="mid small soft">Saved on this phone only. Nobody else in the game sees it.</p>`);
   lastSheet = sheet; Feel.open(d);
 }
+// Telling everyone is the normal way. A crew can choose to keep its stop a secret and have the others guess.
+const isHush = st => hush === null ? !!(st.pick && !st.open) : hush;
+const picking = () => mode === 'book' ? D.first || {} : editing ? G.stop(S, G.now(S)) : {};
 function pickForm(st, save) {
+  const secret = isHush(st), told = mode !== 'book' && st.pick && st.open; // no use hiding a place everyone has seen
   return `<section>${PLACES.length ? B('sheet', I('map') + 'Choose from our places', 'pick', 'places') + '<div style="height:18px"></div>' : ''}${F('k-pick', 'Where are we going?', 'Name of the place', st.pick)}${F('k-addr', 'Address', 'Street and town, or paste it', st.addr).replace('maxlength="90"', 'maxlength="160"')}
   <div style="margin-top:8px">${B('findaddr', found === 'busy' ? 'Looking…' : 'Find the address')}</div>${Array.isArray(found) ? found.length ? found.map((f, i) => `<button class="hit" data-a="useaddr" data-v="${i}">${esc(f.name)}<br><span class="soft small">${esc(f.addr)}</span></button>`).join('') + '<p class="small soft">Search by <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>' : '<p class="soft">Couldn’t find it. Add the town and try again, or paste the address from your maps app.</p>' : ''}
   ${mode !== 'book' && host && LOOKUPS ? '<p class="small soft">Somewhere new? Once you arrive, its public listing is suggested for our places. Homes never are.</p>' : ''}
-  ${F('k-hint', 'One hint for the guessers', 'Fine dining, if you squint', st.hint)}${save}</section>`;
+  ${told ? '' : `<button class="switch" role="switch" aria-checked="${secret}" data-a="hush"><span>Keep it a secret<small>The others guess where you’re going, for points</small></span><i></i></button>`}${secret ? F('k-hint', 'One hint for the guessers', 'Fine dining, if you squint', st.hint || (placeOf((geo || {}).id) || {}).hint || '') : ''}${save}</section>`;
 }
 async function search(t) {
   const near = await new Promise(ok => { const w = whereNow(); if (w && coords(w)) return ok(w); if (!navigator.geolocation) return ok(null); setTimeout(() => ok(null), 9000); navigator.geolocation.getCurrentPosition(p => ok({ lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2) }), () => ok(null), { timeout: 8000, maximumAge: 6e5 }); });

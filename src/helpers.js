@@ -23,7 +23,7 @@ function uber(st) {
 const lyft = st => 'lyft://ridetype?id=lyft' + (st && coords(st) ? `&destination[latitude]=${st.lat}&destination[longitude]=${st.lon}` : '');
 const maps = st => { const d = enc([st.pick, st.addr].filter(Boolean).join(', ')); return apple ? 'maps://?daddr=' + d : 'https://www.google.com/maps/dir/?api=1&destination=' + d; };
 const pin = st => 'https://maps.apple.com/?q=' + enc([st.pick, st.addr].filter(Boolean).join(', '));
-const rideTo = st => `<p><b>${esc(st.pick)}</b><br>${st.addr ? esc(st.addr) : '<span class="soft">No address yet.</span>'}</p>${B('sheet', I('car') + 'Get there', 'pick', 'go')}`;
+const rideTo = (st, named) => `<p>${named ? '' : `<b>${esc(st.pick)}</b><br>`}${st.addr ? esc(st.addr) : '<span class="soft">No address yet.</span>'}</p>${B('sheet', I('car') + 'Get there', 'pick', 'go')}`;
 const cleanTel = t => { const d = String(t || '').replace(/[^\d+]/g, ''); return d.replace(/\D/g, '').length >= 7 ? d : ''; };
 function whereNow() { const n = G.now(S), k = G.after(S, n, 'here') ? n : n - 1; return k > 0 ? G.stop(S, k) : null; }
 function pickupText() { const w = whereNow(); return `Can you come get us?${w && w.pick ? ` We’re at ${[w.pick, w.addr].filter(Boolean).join(', ')}. ${pin(w)}` : ''}`; }
@@ -40,7 +40,7 @@ const ASK = {
   ratings() { const n = G.now(S); return { t: 'Clear the ratings?', sub: `Everyone rates stop ${n} again.`, yes: 'Yes, clear them', do: () => ({ ...copyOf(`Ratings for stop ${n}`), ['ratings/s' + n]: null }) }; },
   night() { return { t: 'Clear the game?', sub: 'Every stop, guess, rating and point is cleared on every phone. Crews, people and ideas stay.', yes: 'Yes, clear it', do: () => {
     const s1 = G.stop(S, 1), o = { ...copyOf('The whole night'), now: 1, over: null, stops: null, guesses: null, ratings: null, lines: null, adj: null, game: null };
-    if (s1.booked) { const { pick, addr, hint, lat, lon, crew, place } = s1; delete o.stops; for (let k = 2; k <= 6; k++) o['stops/s' + k] = null; o['stops/s1'] = JSON.parse(JSON.stringify({ pick, addr, hint, lat, lon, crew, place, booked: true, stage: 'guess' })); }
+    if (s1.booked) { const { pick, addr, hint, lat, lon, crew, place, open } = s1; delete o.stops; for (let k = 2; k <= 6; k++) o['stops/s' + k] = null; o['stops/s1'] = JSON.parse(JSON.stringify({ pick, addr, hint, lat, lon, crew, place, open, booked: true, stage: 'guess' })); }
     for (const id in S.ideas || {}) for (const f of ['votes', 'on', 'off', 'done']) if (S.ideas[id][f] !== undefined) o[`ideas/${id}/${f}`] = null;
     for (const id in S.toasts || {}) if (!S.toasts[id].booked) o['toasts/' + id] = null; return o; } }; },
   restore() { const b = S.backup || {}; return { t: 'Bring it back?', sub: `The night goes back to how it was before this was cleared: ${esc(b.label)}. Anything done since then is replaced.`, yes: 'Yes, bring it back', do: () => { const o = { backup: null }; KEEP.forEach(k => { o[k] = (b.data || {})[k] === undefined ? null : G.clone(b.data[k]); }); o.players = { ...G.clone(S.players || {}), ...o.players }; return o; } }; },

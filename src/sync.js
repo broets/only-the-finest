@@ -1,6 +1,6 @@
 // ── Settings. Paste your Firebase address here to skip that field when starting a night. ──
 const DEFAULT_DB = '';
-const VERSION = '5.4 dev';
+const VERSION = '5.5 dev';
 
 const G = window.OTF, $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -13,7 +13,7 @@ const TITLES = ['Keeper of the Lilacs', 'Heir to the Corner Booth', 'Baron or Ba
 const titleOf = id => TITLES[[...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % TITLES.length];
 const SPARKS = ['Pinkies up for this whole drink. First to forget gives a toast', 'Everyone gives a ten-second toast. It has to end with “only the finest”', 'Introduce the person on your left as if they were royalty', 'Loudest wins: everybody sings one line of the same song', 'Best and worst gift you ever got. Go around the table', 'Swap seats so nobody sits next to their partner', 'Tell the story of how you met, told by the other person', 'Describe your drink like a very serious wine critic', 'Order for someone else without telling them what it is', 'Ask the bartender for their finest story', 'Recreate an old photo of the group', 'Pick one song that sums up the group and get it played', 'Two truths and a lie, wedding edition', 'Best posh accent orders the next snack', 'Call the friend who should be here', 'Give the cheapest thing on the menu a five-star review out loud'];
 
-let S = {}, room = null, host = null, tab = 'tonight', link = 'off', pid = mem.get('pid'), q = [], es = null, beat = 0, flushing = false, dirty = false, helping = 0, editing = false, found = null, geo = null, seenReload = null, crewCount = 2, noteT, retryT;
+let S = {}, room = null, host = null, tab = 'tonight', link = 'off', pid = mem.get('pid'), q = [], es = null, beat = 0, flushing = false, dirty = false, helping = 0, editing = false, hush = null, found = null, geo = null, seenReload = null, crewCount = 2, noteT, retryT;
 if (!pid) { pid = 'p' + rid(12); mem.set('pid', pid); }
 
 // ── Database connection ──

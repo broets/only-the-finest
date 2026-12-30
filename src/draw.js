@@ -24,6 +24,7 @@ function render(force) {
   dirty = false; shown = G.now(S); shownKey = stageKey();
   const ready = !mode && room && me() && S.crews, key = [mode + step + room + door + !!S.plan + !!S.crews, !!ready, tab, S.now, G.stage(S, G.now(S)), !!S.over].join(), open = [...document.querySelectorAll('details[id][open]')].map(d => d.id);
   if (key !== lastKey && !lastKey.startsWith([mode + step + room + door + !!S.plan + !!S.crews, !!ready, tab, S.now].join() + ',' + G.stage(S, G.now(S)))) scrollTo(0, 0);
+  if (key !== lastKey) hush = null;
   const fresh = key !== lastKey, how = fresh && way(); lastKey = key;
   document.body.className = ready ? 'playing at-' + (tab === 'tonight' ? S.over ? 'over' : G.stage(S, shown) : tab) : mode ? 'asking' : !room && !door && !framed ? 'door' : 'welcome';
   Feel.morph($('head'), lights() + (ready ? playHead() : `${!room && door && !mode && !framed ? B('backdoor', I('back') + 'All games', 'home') : ''}<h1>${esc((S.plan && S.plan.title) || S.title || 'Only the Finest')}</h1>${mode ? '' : skyline()}`));

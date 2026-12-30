@@ -33,7 +33,9 @@
   const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, 'and').replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '');
   function same(a, b) { a = norm(a); b = norm(b); if (!a || !b) return false; return a === b || (Math.min(a.length, b.length) >= 4 && (a.includes(b) || b.includes(a))); }
 
+  // A stop is open when its crew told everyone where it is. Anything saved before that choice existed was a secret, and stays one.
   function guesses(s, n) {
+    if (stop(s, n).open) return [];
     const st = stop(s, n), g = (s.guesses || {})['s' + n] || {}, pk = picker(s, n);
     return Object.entries(g).map(([pid, t]) => {
       const p = (s.players || {})[pid]; if (!p || !pk || p.crew === pk.id) return null;

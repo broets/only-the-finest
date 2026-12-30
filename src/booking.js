@@ -21,7 +21,7 @@ function interview() {
     () => `<h2>When is it?</h2><label for="v-when">Date and time</label><input id="v-when" type="datetime-local" value="${esc(D.when)}"><p class="soft">Not sure yet? Skip it.</p>`,
     () => `<h2>Who’s coming?</h2><p class="soft">Put people in crews, such as one per couple. They take turns picking stops in this order.</p>${Saved.list().length ? `<details id="d-saved"><summary>Use saved crews</summary><div class="cells">${crewCells('fillcrews')}</div></details>` : ''}${cs.map((c, i) => `<div style="margin-top:20px"><div class="row"><h3>Crew ${i + 1}</h3>${i ? B('crewup', I('up') + 'Pick earlier', 'fix', c.id) : ''}</div>${T('v-c' + i, 'Crew name', i ? 'The home team' : 'The out-of-towners', c.name, 40)}${T('v-p' + i, 'First names, with commas between', 'Sam, Alex', c.people, 200)}</div>`).join('')}${cs.length < 6 ? `<div style="margin-top:12px">${B('morecrew', I('plus') + 'Add another crew')}</div>` : ''}`,
     () => `<h2>How many stops?</h2><div class="five" style="grid-template-columns:repeat(6,minmax(0,1fr))">${[1, 2, 3, 4, 5, 6].map(n => `<button data-a="stops" data-v="${n}" class="${+D.max === n ? 'on' : ''}" aria-pressed="${+D.max === n}">${n}</button>`).join('')}</div><p class="soft">You can always end early.</p>`,
-    () => `<h2>Is the first stop chosen?</h2><p class="soft">If so, it starts sealed with your hint. If not, skip this and Crew 1 picks on the night.</p>${pickForm(D.first || {}, '')}`,
+    () => `<h2>Is the first stop chosen?</h2><p class="soft">If so, add it here. If not, skip this and Crew 1 picks on the night.</p>${pickForm(D.first || {}, '')}`,
     () => `<h2>Make it personal</h2>${T('v-title', 'Name of the night', 'Only the Finest', D.title, 40)}${T('v-line', 'Line for the invitation', 'Together again, at last', D.line)}${T('v-toast', 'Opening toast', 'To old friends and new shoes', D.toast)}<h3 style="margin-top:22px">Things to do during the night</h3><p class="soft small">Inside jokes, dares, traditions. The group votes on them.</p>${[0, 1, 2].map(i => T('v-i' + i, `Idea ${i + 1}`, SPARKS[i], (D.ideas || {})['i' + i] || '')).join('')}`,
     () => `<h2>Does this look right?</h2>${summary(D, true)}`
   ];
@@ -29,19 +29,19 @@ function interview() {
 }
 function summary(p, secret) {
   const row = (k, v) => v ? `<li><span><span class="soft small">${k}</span><br>${v}</span></li>` : '';
-  return `<ul class="list">${row('Host', esc(p.host))}${row('Occasion', esc(p.occasion))}${row('When', esc(whenText(p.when)))}${planCrews(p).filter(c => c.name || c.people).map((c, i) => row(`Crew ${i + 1}: ${esc(c.name)}`, people(c.people).map(esc).join(', ') || 'No names yet')).join('')}${row('Stops', +p.max || 6)}${p.first && p.first.pick ? row('First stop, secret until you arrive', esc([p.first.pick, p.first.addr].filter(Boolean).join(', '))) : row('First stop', 'Crew 1 picks on the night')}${row('Invitation', esc(p.line))}${row('Opening toast', esc(p.toast))}${row('Ideas', Object.values(p.ideas || {}).map(esc).join('<br>'))}</ul>`;
+  return `<ul class="list">${row('Host', esc(p.host))}${row('Occasion', esc(p.occasion))}${row('When', esc(whenText(p.when)))}${planCrews(p).filter(c => c.name || c.people).map((c, i) => row(`Crew ${i + 1}: ${esc(c.name)}`, people(c.people).map(esc).join(', ') || 'No names yet')).join('')}${row('Stops', +p.max || 6)}${p.first && p.first.pick ? row(p.first.open ? 'First stop' : 'First stop, secret until you arrive', esc([p.first.pick, p.first.addr].filter(Boolean).join(', '))) : row('First stop', 'Crew 1 picks on the night')}${row('Invitation', esc(p.line))}${row('Opening toast', esc(p.toast))}${row('Ideas', Object.values(p.ideas || {}).map(esc).join('<br>'))}</ul>`;
 }
 function planPage() {
   const p = S.plan, nights = Object.entries(S.nights || {}).sort((a, b) => b[1] - a[1]);
   return `${sign(`<h2>${esc(p.title || 'Only the Finest')}</h2><p>${esc([p.occasion, whenText(p.when)].filter(Boolean).join(', ') || 'Booked and ready')}</p>`)}${nights.length ? B('opennight', 'Open tonight’s game', 'go', nights[0][0]) : B('startplan', 'Start this night', 'go')}
   ${nights.length ? `<p class="mid">${B('startplan', 'Start a fresh game from this booking', 'plain')}</p>` : ''}<section><h3>The booking</h3>${summary(p, true)}<div class="row" style="margin-top:12px">${B('editplan', 'Change it')}${B('shareplan', I('share') + 'Send to the host')}</div></section>
-  <p class="soft small">This page is for the host. Guests get their own link once the night starts, so the first stop stays secret.</p><p class="mid">${B('home', 'Back to the start page', 'plain')}</p>`;
+  <p class="soft small">This page is for the host. Guests get their own link once the night starts${p.first && p.first.pick && !p.first.open ? ', so the first stop stays secret' : ''}.</p><p class="mid">${B('home', 'Back to the start page', 'plain')}</p>`;
 }
 function collect() {
   const has = id => !!$(id);
   if (has('v-host')) D.host = val('v-host'); if (has('v-occ') && val('v-occ')) D.occasion = val('v-occ'); if (has('v-when')) D.when = val('v-when');
   planCrews(D).forEach((c, i) => { if (has('v-c' + i)) { D.crews[c.id].name = val('v-c' + i); D.crews[c.id].people = val('v-p' + i); } });
-  if (has('k-pick')) { const pick = val('k-pick'), pl = place(); D.first = pick ? { pick, hint: val('k-hint'), ...pl } : null; }
+  if (has('k-pick')) { const pick = val('k-pick'), pl = place(); D.first = pick ? { pick, hint: val('k-hint'), open: isHush(D.first || {}) ? null : true, ...pl } : null; }
   if (has('v-title')) { D.title = val('v-title') || 'Only the Finest'; D.line = val('v-line'); D.toast = val('v-toast'); D.ideas = {}; for (let i = 0; i < 3; i++) if (val('v-i' + i)) D.ideas['i' + i] = val('v-i' + i); }
   if (!editingPlan) mem.set('draft', { D, step });
 }

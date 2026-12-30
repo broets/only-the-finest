@@ -10,7 +10,7 @@ with sync_playwright() as p:
     see=lambda g,t: g.get_by_text(t).first.wait_for()
     A=phone('A'); A.goto(U); tap(A,'nightout'); A.locator('#d-quick summary').click(); A.fill('#n-me','Ann'); A.fill('#n-db','localhost:8123'); tap(A,'create'); A.locator('.qr').wait_for(); link=A.url
     B=phone('B',reduced_motion='reduce'); B.goto(link); B.fill('#j-me','Bo'); tap(B,'join','c1'); B.locator('#nav').wait_for()
-    tap(A,'tab','tonight'); tap(B,'tab','tonight'); B.fill('#k-pick','The Tin Cup'); tap(B,'seal'); see(A,'Where are we headed')
+    tap(A,'tab','tonight'); tap(B,'tab','tonight'); B.fill('#k-pick','The Tin Cup'); tap(B,'hush'); tap(B,'seal'); see(A,'Where are we headed')
     # the same button and box stay in place while news arrives from another phone
     A.evaluate("()=>{window.box=document.querySelector('#g-t');window.btn=document.querySelector('[data-a=guess]');window.shop=document.querySelector('[data-k=shop0]')}"); A.fill('#g-t','tin'); A.locator('#g-t').blur()
     B.locator('#d-toast summary').click(); B.fill('#t-t','Cheers all'); tap(B,'toast'); see(A,'Cheers all')

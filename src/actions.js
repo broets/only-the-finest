@@ -34,7 +34,7 @@ const ACT = {
   useplace(v) {
     const p = placeOf(v); sheet = null; drawSheet(); if (!p || !$('k-pick')) return note('That stop is already picked.');
     const addr = placeAddr(p); geo = { addr, lat: p.lat, lon: p.lon, id: p.id }; found = null;
-    $('k-pick').value = p.name; $('k-addr').value = addr; if (p.hint && !val('k-hint')) $('k-hint').value = p.hint; note('Filled in. Change the hint if you like, then lock it in.');
+    $('k-pick').value = p.name; $('k-addr').value = addr; if ($('k-hint') && p.hint && !val('k-hint')) $('k-hint').value = p.hint; note('Filled in.');
   },
   savecrews() {
     const of = c => Object.values(S.players || {}).filter(x => x.crew === c).map(x => x.name);
@@ -68,9 +68,10 @@ const ACT = {
   claim() { if (late('plan', 'This stop is already picked.')) return; move(stp(G.now(S), { crew: me().crew })); },
   imhere(v) { write({ [`players/${pid}/crew`]: v }); },
   helper() { helping = G.now(S); render(true); },
-  seal() { const p = val('k-pick'), n = G.now(S); if (late('plan', 'This stop is already picked.')) return; if (!p) return note('Name the place first.'); helping = 0; const c = G.picker(S, n); move(stp(n, { ...place(), peek: null, pick: p, hint: val('k-hint') || null, stage: 'guess', crew: c ? c.id : null })); },
-  editpick() { editing = true; found = null; const st = G.stop(S, G.now(S)); geo = coords(st) || st.place ? { addr: st.addr, lat: st.lat, lon: st.lon, id: st.place } : null; render(true); },
-  savepick() { const p = val('k-pick'); if (late('guess', 'Too late to change it. You’re already on the way.')) { editing = false; return render(true); } if (!p) return note('Name the place first.'); editing = false; write(stp(G.now(S), { ...place(), pick: p, hint: val('k-hint') || null })); note('Pick updated.'); },
+  seal() { const p = val('k-pick'), n = G.now(S); if (late('plan', 'This stop is already picked.')) return; if (!p) return note('Name the place first.'); helping = 0; const c = G.picker(S, n); move(stp(n, { ...place(), peek: null, pick: p, hint: val('k-hint') || null, open: isHush({}) ? null : true, stage: 'guess', crew: c ? c.id : null })); },
+  hush() { hush = !isHush(picking()); render(true); },
+  editpick() { editing = true; hush = null; found = null; const st = G.stop(S, G.now(S)); geo = coords(st) || st.place ? { addr: st.addr, lat: st.lat, lon: st.lon, id: st.place } : null; render(true); },
+  savepick() { const p = val('k-pick'); if (late('guess', 'Too late to change it. You’re already on the way.')) { editing = false; return render(true); } if (!p) return note('Name the place first.'); editing = false; write(stp(G.now(S), { ...place(), pick: p, hint: val('k-hint') || null, open: isHush(G.stop(S, G.now(S))) ? null : true })); hush = null; render(true); note('Pick updated.'); },
   async findaddr() {
     const p = val('k-pick'), a = val('k-addr'), t = [p, a].filter(Boolean).join(', '); if (found === 'busy') return; if (!t) return note('Type the place or address first.');
     found = 'busy'; render(true); let r = await search(t); if (!r.length && p && a) r = await search(a); found = r; render();

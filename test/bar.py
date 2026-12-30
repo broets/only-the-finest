@@ -18,7 +18,7 @@ with sync_playwright() as p:
         g=phone(n); g.goto(link); g.fill('#j-me',n); tap(g,'join',c); g.locator('#nav').wait_for(); P[n]=g
     tap(A,'tab','tonight'); lead={'c1':P['Ann'],'c2':A}; other={'c1':A,'c2':P['Ann']}
     for n in range(1,7):
-        c='c1' if n%2 else 'c2'; L,O=lead[c],other[c]; see(L,f'Stop {n} is yours'); L.fill('#k-pick',f'Place {n}'); L.fill('#k-hint',f'hint {n}'); tap(L,'seal'); see(O,f'hint {n}'); see(P['Far1'],f'hint {n}')
+        c='c1' if n%2 else 'c2'; L,O=lead[c],other[c]; see(L,f'Stop {n} is yours'); tap(L,'hush'); L.fill('#k-pick',f'Place {n}'); L.fill('#k-hint',f'hint {n}'); tap(L,'seal'); see(O,f'hint {n}'); see(P['Far1'],f'hint {n}')
         P['Far1'].fill('#g-t',f'place {n}'); tap(P['Far1'],'guess'); see(L,'1 guess in')
         if n==1: tap(L,'arrive')
         else:

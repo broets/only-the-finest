@@ -1,7 +1,7 @@
 # PROJECT BRAIN: only-the-finest
 
 **What it is:** one front door to two games people play in the same room. *A night out* (Only the Finest) for friends, and *Family time* (Impostor).
-**Status:** v3.3 is live on `main`. v5.4 (City lights, saved crews, clear the game, games in the night, games list, 57 real places, places admin) is on `dev`, waiting for a real-phone test and Capn's word to release.
+**Status:** v3.3 is live on `main`. v5.5 (City lights, saved crews, clear the game, games in the night, games list, 57 real places, places admin) is on `dev`, waiting for a real-phone test and Capn's word to release.
 
 ## Lesson that leads every decision
 First live night, 2026-12-27: used at the first bar, never opened again, and the night was a success. Get people together, then get out of the way. Fewer screens beat more features.
@@ -56,11 +56,17 @@ First live night, 2026-12-27: used at the first bar, never opened again, and the
 - `src/admin.js`, opened with `#admin`: Add or Skip, say what can be played and that it is open, then Make the new list, which writes a checked `places.json`. Decisions live on that phone. The page has no password because it can't change the app: only a commit can.
 - New places carry the note "nobody has confirmed it's open" until the admin ticks it. Map data is OpenStreetMap's (ODbL), credited on the page.
 
+## Changed in v5.5 (Capn asked, 2026-12-30): open stops are the default
+- Capn: "secret locations needs to be an option and not the default. people want to know where they are going."
+- Picking a place tells everyone: name, address, ride button, notes and tonight's trivia, on every phone. The switch "Keep it a secret" on the pick form, off by default, brings back the hint, the guessing and its points for that stop.
+- The stop carries `open: true`. A stop or booking without it is a secret, so nothing saved before this change is given away. Don't flip that rule.
+- An open stop has no guessing or stumped points; ratings, close picks, ideas and games still score. A secret can be opened up later, but not the other way round.
+
 ## Later: trivia nights that keep themselves current
 Capn's idea: crews follow local places, and the list updates from their social feeds. Each event already carries `via`, `source` and `checked` for this. Instagram and Facebook block automatic reading, so the honest first steps are a weekly check of public pages with a person approving changes, then venues or crews posting updates themselves. Reading feeds directly needs a server, official access and accounts, which breaks "no accounts, no cost", so it belongs to the real app. `PLACES_URL` in `src/places.js` is the one line that moves the list to a service.
 
 ## Tests
-`sh test/run.sh` runs everything on a copy: the unit tests, then `e2e`, `bar`, `impostor`, `feel`, `extras`, `places` and `admin`, each with a fresh stand-in database. `sh preview.sh` runs them itself and stops if one fails.
+`sh test/run.sh` runs everything on a copy: the unit tests, then `e2e`, `bar`, `impostor`, `feel`, `extras`, `places`, `admin` and `open`, each with a fresh stand-in database. `sh preview.sh` runs them itself and stops if one fails.
 `test/feel.py` guards the smooth part: boxes and buttons are not replaced when news arrives, the main button clears the tab bar on a small iPhone, sheets pull down, and buttons are thumb-sized.
 
 ## Next
