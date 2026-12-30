@@ -62,6 +62,11 @@ First live night, 2026-12-27: used at the first bar, never opened again, and the
 - The stop carries `open: true`. A stop or booking without it is a secret, so nothing saved before this change is given away. Don't flip that rule.
 - An open stop has no guessing or stumped points; ratings, close picks, ideas and games still score. A secret can be opened up later, but not the other way round.
 
+## Next up: rules for the games (prompt written 2026-12-30)
+- Capn wants instructions plus "defense examples": ready answers for rule arguments, each with a claim, a ruling, why, a worked example and a source.
+- `data/RULES_PROMPT.md` makes `game-rules.json` in another chat; `node data/check-rules.js game-rules.json` checks it. The app does not show rules yet: that gets built when the file arrives.
+- The one-line `how` in `data/games.json` was written without checking sources. The prompt asks for corrections; apply them.
+
 ## Later: trivia nights that keep themselves current
 Capn's idea: crews follow local places, and the list updates from their social feeds. Each event already carries `via`, `source` and `checked` for this. Instagram and Facebook block automatic reading, so the honest first steps are a weekly check of public pages with a person approving changes, then venues or crews posting updates themselves. Reading feeds directly needs a server, official access and accounts, which breaks "no accounts, no cost", so it belongs to the real app. `PLACES_URL` in `src/places.js` is the one line that moves the list to a service.
 

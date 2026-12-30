@@ -1,0 +1,5 @@
+const t=require('node:test'),A=require('assert'),fs=require('fs'),{check}=require('../data/check-rules.js'),D=__dirname+'/../data/';
+const games=JSON.parse(fs.readFileSync(D+'games.json')),txt=fs.readFileSync(D+'RULES_PROMPT.md','utf8'),ex=()=>JSON.parse(txt.slice(txt.indexOf('format only)\n')+13,txt.indexOf('\nLIMITS')));
+t('the example in the rules prompt passes the checker, and every game is in the prompt',()=>{A.deepEqual(check(ex(),games).errors,[]);for(const g of games)A(txt.includes(`- ${g.id}: ${g.how}`),g.id)});
+t('mistakes in a rules file are caught',()=>{const bad=(f,re)=>{const d=ex();f(d.rules[0],d);A.match(check(d,games).errors.join('\n'),re)};
+bad(r=>{r.game='nope'},/known id/);bad(r=>{r.calls.pop()},/2 to 6/);bad(r=>{r.calls[0].source=null},/source/);bad(r=>{r.calls[0].source='https://other.example'},/not in "sources"/);bad(r=>{r.calls[0].basis='sure'},/basis/);bad(r=>{r.steps=['x'.repeat(141),'b']},/steps/);bad((r,d)=>{d.rules.push(r)},/twice/);bad((r,d)=>{d.new_games[0].id='darts'},/already used/);bad(r=>{r.sources=['http://x.y']},/https/);A(check({},games).errors.length)});
